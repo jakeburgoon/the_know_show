@@ -10,8 +10,8 @@ test('developer dashboard includes Question Lab with browser, preview and playte
  assert.match(page,/Question Lab/);
  assert.match(page,/Question browser/);
  assert.match(page,/Live question preview/);
- assert.match(page,/Playtest set builder/);
- assert.match(page,/Build playtest set/);
+ assert.match(page,/Developer playtest/);
+ assert.match(page,/Open playtest/);
 });
 
 test('Question Lab uses full-bank filters and the app answer matcher',()=>{

@@ -2,6 +2,7 @@ import { randomInt, randomUUID, createHash } from 'node:crypto';
 import { CATEGORIES, CATEGORY_FINALS, currentCatalog, getFinalQuestion, availableCategories, getQuestion, type Category, type FinalQuestion } from './questions';
 import {auditSelection,seenCount,type SelectionAudit} from './exposure';
 import {normalize,isCorrect,isCorrectForQuestion} from './answer-matching';
+import {individualCorrectPoints} from './playtest';
 import {AGE_SUPPORT,isAgeBand,isAdultAgeBand,type AgeBand} from './age-support';
 export {isCorrect,isCorrectForQuestion} from './answer-matching';
 
@@ -196,9 +197,7 @@ function correctPoints(s:GameState,a:ActiveQuestion,p:Player,at:number,doubleTak
  const duration=s.settings.answerSeconds*1000;
  const elapsed=Math.max(0,at-(a.startedAt??at));
  const hasChoices=activeChoices(a,p);
- const maxSpeedBonus=hasChoices?0.10:0.25;
- const bonus=duration?Math.round(base*maxSpeedBonus*Math.max(0,1-elapsed/duration)/5)*5:0;
- return base*(doubleTake?2:1)+bonus;
+ return individualCorrectPoints(base,elapsed,duration,hasChoices,doubleTake);
 }
 function storeSubmission(s:GameState,p:Player,answer:string,now:number,useDoubleTake=false){
  const a=s.active!,q=getQuestion(a.questionId)!;

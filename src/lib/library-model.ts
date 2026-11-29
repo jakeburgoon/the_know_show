@@ -30,9 +30,9 @@ export function validateRecord(data:LibraryData,kind:Kind,input:unknown,existing
  const extraTags=list(v.extraTags??[],'Extra tags',14);if(extraTags.some(t=>!SUPER_CATEGORIES.some(x=>x.id===t)))throw Error('Unknown super-category tag.');
  const common={...existing,id,categoryId,prompt,answer,aliases,distractors,enabled:v.enabled,extraTags:[...new Set(extraTags)]};
  const sourceUrl=str(v.sourceUrl??'','Source URL',1500,false);if(sourceUrl&&sourceUrl!==existing?.sourceUrl&&!/^https?:\/\//i.test(sourceUrl))throw Error('Source URL must start with http:// or https://.');
- // Images remain linked to bundled, reviewed assets. This release does not upload files.
+ // Images use local bundled paths or immutable same-origin storage paths.
  const image=v.image===null?undefined:v.image===undefined?existing?.image:rec(v.image);
- let cleanImage:Question['image'];if(image){const src=str(image.src,'Image path',500),alt=str(image.alt,'Image description',300);if(!/^\/[a-zA-Z0-9_./%-]+$/.test(src)||src.split('/').includes('..')||src.startsWith('//'))throw Error('Image must reference a bundled local asset.');if(!Number.isInteger(image.width)||!Number.isInteger(image.height)||Number(image.width)<1||Number(image.height)<1||Number(image.width)>10000||Number(image.height)>10000)throw Error('Invalid image dimensions.');cleanImage={src,alt,width:Number(image.width),height:Number(image.height)};}
+ let cleanImage:Question['image'];if(image){const src=str(image.src,'Image path',500),alt=str(image.alt,'Image description',300);if(!/^\/[a-zA-Z0-9_./%-]+$/.test(src)||src.split('/').includes('..')||src.startsWith('//'))throw Error('Image must reference a local game asset.');if(!Number.isInteger(image.width)||!Number.isInteger(image.height)||Number(image.width)<1||Number(image.height)<1||Number(image.width)>10000||Number(image.height)>10000)throw Error('Invalid image dimensions.');cleanImage={src,alt,width:Number(image.width),height:Number(image.height)};}
  if(category.id==='flags-world'||category.id==='famous-landmarks'||category.id==='classic-movie-posters'||category.id==='picture-this-animals'||category.id==='christmas-movie-scenes'){if(kind==='regular'&&!cleanImage)throw Error('This visual category requires an image.');}
  if(kind==='regular'){
   if(![1,2,3].includes(Number(v.level)))throw Error('Choose Easy, Medium or Hard.');

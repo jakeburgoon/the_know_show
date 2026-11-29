@@ -6,6 +6,8 @@ import {SUPER_CATEGORIES,tagsForCategory,tagsForQuestion} from '@/lib/category-t
 import {SESSION_COOKIE,validDeveloperSession} from '@/lib/feedback-server';
 import {jsonError,noStore} from '@/lib/http';
 import {db} from '@/lib/db';
+import {storedImageName} from '@/lib/trivia-image';
+import {readStoredImage} from '@/lib/trivia-image-server';
 import {readLiveLibrary,readLibraryExport} from '@/lib/library-server';
 import {applyRevisions,assertCoverage,findRecord,validateRecord,type Kind,type LibraryData,type LibraryRecord} from '@/lib/library-model';
 export const runtime='nodejs';
@@ -51,7 +53,10 @@ export async function POST(request:NextRequest){
   let payload:LibraryRecord;const reason=typeof b.reason==='string'?b.reason.trim().slice(0,1000):'';
   try{
    payload=validateRecord(live.data,kind,{...b.payload,id},found?.record);
-   if(payload.image&&payload.image.src!==found?.record.image?.src&&(!/^\/trivia-images\/[a-zA-Z0-9_.-]+\.(png|jpe?g|webp)$/i.test(payload.image.src)||!existsSync(join(process.cwd(),'public',payload.image.src))))throw Error('Image is not in the bundled game assets.');
+   if(payload.image){const name=storedImageName(payload.image.src);
+    if(name){const actual=await readStoredImage(name);if(actual.width!==payload.image.width||actual.height!==payload.image.height)throw Error('Uploaded image dimensions do not match the stored file.');}
+    else if(payload.image.src!==found?.record.image?.src&&(!/^\/trivia-images\/[a-zA-Z0-9_.-]+\.(png|jpe?g|webp)$/i.test(payload.image.src)||!existsSync(join(process.cwd(),'public',payload.image.src))))throw Error('Image is not in the game assets or uploaded image storage.');
+   }
   }catch(e){return jsonError(e instanceof Error?e.message:'Invalid question.');}
   if(b.action==='draft'){
    const {error}=await db().from('know_show_question_drafts').upsert({question_id:id,kind,payload,base_revision:b.baseRevision,reason,updated_at:new Date().toISOString()});if(error)throw error;
