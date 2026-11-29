@@ -615,6 +615,9 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    myHintPrice:regularHintPrice(roundPoints(s,s.active.key)),
    myHintPurchases:me?s.active.hintPurchases?.[me.id]:undefined,
    myChoices:(me&&activeChoices(s.active,me)&&(s.settings.mode==='individual'||(s.active.stealTurn?s.active.stealId:s.active.turnId)===me.id))?visibleOptions(s.active,me,q):undefined,
+   // Only the purchasing player receives the original four choices after 50/50.
+   // myChoices remains the two server-authorized selectable answers.
+   myChoiceLayout:(me&&s.active.hintPurchases?.[me.id]?.fiftyFifty&&(s.settings.mode==='individual'||(s.active.stealTurn?s.active.stealId:s.active.turnId)===me.id))?answerOptions(q.answer,q.distractors,q.id,me.id):undefined,
    // Never send the answer before reveal—even to the host, who may also be playing.
    hostAnswer:undefined,
  }:undefined;

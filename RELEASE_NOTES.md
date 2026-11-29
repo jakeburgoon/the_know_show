@@ -1,3 +1,11 @@
+# v1.14.3 — Advantage controls and gold selection states
+
+- Host-featured categories, category ballots, Topic navigation and Final Word hint tiles use a shared solid gold selected state.
+- Double Take and regular hint purchases are visible before the response area, side by side where space permits. Double Take toggles until submission; the selected state displays the doubled base value for this question, not the board. No scoring changes.
+- A 50/50 purchase remains irreversible and paid at the existing price. The original four choices remain in order, with two disabled, muted and struck through. The server continues to validate only the remaining two choices. The original layout is private to the purchasing player.
+- Final Word hints stay reversible until the wager is locked; labels distinguish Selected and Locked. No changes to hint costs or reveals.
+- No SQL, environment variable, question-bank or asset changes. Category reveal animation is deferred to a separate presentation update. Install over v1.14.2 between shows.
+
 # v1.14.2 — Party voting and Topics
 
 - Keep v1.14.1 support for up to 16 individuals or eight teams.

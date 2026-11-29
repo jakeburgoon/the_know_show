@@ -297,8 +297,8 @@ function BrandedRoomLoading(){
    </div>
  </main>;
 }
-function ChoiceForm({choices,onSubmit,disabled}:{choices:string[];onSubmit:(answer:string)=>void;disabled:boolean}){
- return <div className="v12choices" role="group" aria-label="Choose one answer"><p>Choose your answer — one tap locks it in.</p><div className="v12choicegrid">{choices.map((choice,i)=><button type="button" key={choice} disabled={disabled} className="v12choice" onClick={()=>onSubmit(choice)}><span aria-hidden="true">{String.fromCharCode(65+i)}</span><strong>{choice}</strong></button>)}</div></div>;
+function ChoiceForm({choices,layout,onSubmit,disabled}:{choices:string[];layout?:string[];onSubmit:(answer:string)=>void;disabled:boolean}){
+ return <div className="v12choices" role="group" aria-label="Choose one answer"><p>Choose your answer — one tap locks it in.</p><div className="v12choicegrid">{(layout??choices).map((choice,i)=>{const eliminated=!choices.includes(choice);return <button type="button" key={choice} disabled={disabled||eliminated} className={'v12choice'+(eliminated?' ks-choice-eliminated':'')} aria-label={eliminated?`${String.fromCharCode(65+i)}. ${choice} — eliminated by 50/50`:undefined} onClick={()=>{if(!eliminated)onSubmit(choice);}}><span aria-hidden="true">{String.fromCharCode(65+i)}</span><strong>{choice}</strong>{eliminated&&<small aria-hidden="true">Eliminated</small>}</button>;})}</div></div>;
 }
 function AnswerForm({value,onChange,onSubmit,disabled,label='Your answer'}:{value:string;onChange:(value:string)=>void;onSubmit:(value:string)=>void;disabled:boolean;label?:string;key?:string}){
  return <form className="v2answerform" onSubmit={e=>{e.preventDefault();if(value.trim()){e.currentTarget.querySelector('input')?.blur();onSubmit(value.trim());}}}><label>{label}<input maxLength={200} placeholder="Type your answer" value={value} onChange={e=>onChange(e.target.value)} disabled={disabled}/></label><button type="submit" disabled={disabled||!value.trim()}>Lock answer</button></form>;
@@ -638,19 +638,18 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
        <h2 className="v2prompt">{view.active.prompt}</h2><QuestionVisual image={view.active.image}/>{myDeadline&&<div className="ks-timebar" role="progressbar" aria-label="Question time remaining" aria-valuenow={Math.max(0,Math.ceil((myDeadline-timerNow)/1000))} aria-valuemin={0} aria-valuemax={view.settings.answerSeconds+(me?.bonusTimeSeconds||0)}><span style={{width:`${Math.max(0,Math.min(100,((myDeadline-timerNow)/((view.settings.answerSeconds+(me?.bonusTimeSeconds||0))*1000))*100))}%`}}/></div>}
 
        {activeForPlayer&&!myHasAnswered?<>
-         {view.settings.mode==='individual'&&<label className="v2double v2doublecompact"><input type="checkbox" checked={doubleTake} disabled={busy||!me?.doubleTakesRemaining} onChange={e=>setDoubleTake(e.target.checked)}/> <span><Layers2 size={18} strokeWidth={2.2} aria-hidden="true"/> Double Take <small>({me?.doubleTakesRemaining} left)</small></span></label>}
+         <div className="ks-question-tools" role="group" aria-label="Question advantages">
+           {view.settings.mode==='individual'&&<button type="button" className={'ks-question-tool'+(doubleTake?' ks-tool-selected':'')} aria-pressed={doubleTake} disabled={busy||view.paused||Boolean(myDeadline&&timerNow>=myDeadline)||!me?.doubleTakesRemaining} onClick={()=>setDoubleTake(v=>!v)}><Layers2 size={26} strokeWidth={2.2} aria-hidden="true"/><span><strong>Double Take</strong><small>{doubleTake?'✓ Selected · tap to deselect':me?.doubleTakesRemaining?'Double base points · 1 left':'Used this round'}</small></span></button>}
+           {view.active.myHintPurchases?.fiftyFifty?<div className="ks-question-tool ks-tool-selected ks-tool-locked" role="status"><Lightbulb size={26} aria-hidden="true"/><span><strong>50/50</strong><small>✓ Used · locked</small></span></div>:<button type="button" className="ks-question-tool ks-hint-purchase" disabled={busy||view.paused||Boolean(myDeadline&&timerNow>=myDeadline)||(me?.score??0)<view.active.myHintPrice} onClick={()=>void act({type:'hint',kind:view.active?.myChoices?'fifty-fifty':'options',key:view.active!.key})}><Lightbulb size={26} strokeWidth={2} aria-hidden="true"/><span><strong>{view.active.myChoices?'50/50':'Reveal answer options'}</strong><small>{view.active.myChoices?'Eliminate 2 wrong answers':'See four choices'} · {fmt(view.active.myHintPrice)} pts</small>{(me?.score??0)<view.active.myHintPrice&&<small>Not enough points</small>}</span></button>}
+         </div>
+         {doubleTake&&view.settings.mode==='individual'&&<p className="ks-double-value" role="status">Double Take selected · {fmt(view.active.points*2)} base points if correct</p>}
          {Boolean(view.active.myChoices?.length)
-           ? <ChoiceForm choices={view.active.myChoices!} disabled={busy||view.paused||Boolean(myDeadline&&timerNow>myDeadline)} onSubmit={val=>void act({type:'submit-answer',answer:val,doubleTake})}/>
+           ? <ChoiceForm choices={view.active.myChoices!} layout={view.active.myChoiceLayout} disabled={busy||view.paused||Boolean(myDeadline&&timerNow>myDeadline)} onSubmit={val=>void act({type:'submit-answer',answer:val,doubleTake})}/>
            : <AnswerForm key={view.active.key+(view.active.stealTurn?'-steal':'-first')} value={answerDraft} onChange={v=>{setAnswerDraft(v);setDraftSaved(false);}} disabled={busy||view.paused||Boolean(myDeadline&&timerNow>myDeadline)} onSubmit={val=>void act({type:'submit-answer',answer:val,doubleTake})}/>}
          {!view.active.myChoices&&answerDraft.trim()&&<p className="ks-autosave">{draftSaved?"✓ Draft saved — will count when time runs out":"Saving draft for automatic submission…"}</p>}
        </>:myHasAnswered?<div className="v2locked">✓ Answer locked: {view.active.mySubmission}</div>:<div className="v2locked">{view.settings.mode==='teams'?`${view.players.find(p=>p.id===view.active?.answeringId)?.name} is ${view.active.stealTurn?'attempting a steal':'answering'}.`:'Time to see how everyone does.'}</div>}
      </div>
      {activeForPlayer&&!myHasAnswered&&<>
-       <div className="v2assistance">
-         {view.active.myChoices?.length!==2&&<button type="button" className="v2small ks-hint-purchase" disabled={busy||view.paused||Boolean(myDeadline&&timerNow>=myDeadline)||(me?.score??0)<view.active.myHintPrice} onClick={()=>void act({type:'hint',kind:view.active?.myChoices?'fifty-fifty':'options',key:view.active!.key})}><Lightbulb size={20} strokeWidth={2} aria-hidden="true"/><span>{view.active.myChoices?'50/50 — remove two wrong options':'Reveal answer options'}</span><strong>{fmt(view.active.myHintPrice)} pts</strong></button>}
-         {view.active.myChoices?.length===2&&<div className="v2hint ks-hint-status"><Lightbulb size={18} aria-hidden="true"/> 50/50: two incorrect options removed.</div>}
-         {view.active.myChoices?.length!==2&&(me?.score??0)<view.active.myHintPrice&&<small>Not enough points to purchase this hint.</small>}
-       </div>
        {view.settings.mode==='teams'&&<button className="v2small" disabled={busy} onClick={()=>void act({type:'pass'})}>Pass to next team</button>}
      </>}
      </section>}
@@ -664,8 +663,8 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
          <div className="ks-finaldecision-hints" aria-label={`${finalHintCount} of two hints purchased`}>
            {Array.from({length:view.final?.maxHints??2},(_,i)=>{
              const selected=i<finalHintCount,next=nextFinalHintCount(finalHintCount,i),cost=(next-finalHintCount)*finalHintPrice;
-             return <button key={i} type="button" className={'ks-finalhint-tile'+(selected?' purchased':'')} aria-pressed={selected} aria-label={`Hint ${i+1}, ${selected?'purchased, tap to deselect':`${fmt(cost)} points to select`}`} disabled={busy||view.paused||view.final?.myWager!==undefined||(cost>0&&wagerMax<cost)} onClick={()=>void act({type:'set-final-hints',count:next})}>
-               <Lightbulb size={34} strokeWidth={2} aria-hidden="true"/><strong>Hint {i+1}</strong><small>{selected?'✓ Purchased':`${fmt(finalHintPrice)} pts`}</small>
+             return <button key={i} type="button" className={'ks-finalhint-tile'+(selected?' purchased':'')} aria-pressed={selected} aria-label={`Hint ${i+1}, ${selected?(view.final?.myWager!==undefined?'selected and locked':'selected, tap to deselect'):`${fmt(cost)} points to select`}`} disabled={busy||view.paused||view.final?.myWager!==undefined||(cost>0&&wagerMax<cost)} onClick={()=>void act({type:'set-final-hints',count:next})}>
+               <Lightbulb size={34} strokeWidth={2} aria-hidden="true"/><strong>Hint {i+1}</strong><small>{selected?(view.final?.myWager!==undefined?'✓ Locked':'✓ Selected'):`${fmt(finalHintPrice)} pts`}</small>
              </button>;
            })}
          </div>
@@ -706,7 +705,7 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
      {view.phase==='final-results'&&<section className="ks-results-panel"><AnswerReveal view={view} now={timerNow} final feedback requestPause={requestFeedbackPause}/>{(()=>{const r=view.final?.results?.find(x=>x.id===me?.id);return r&&!r.correct&&r.answer.trim()&&r.answer!=='(no answer)'&&!view.final?.reviewedIds?.includes(me!.id)?<div className="ks-review-prompt"><span>Think you got it right?</span><button className="ks-dispute-button" disabled={busy||Boolean(view.final?.disputeIds.includes(me!.id))} onClick={()=>void act({type:'dispute',questionId:view.final?.questionId})}>{view.final?.disputeIds.includes(me!.id)?'Host is reviewing your answer':'Ask the host to review your answer'}</button></div>:null;})()}</section>}
    </>}
    {!['lobby','results','final-results','final-wager','final-question'].includes(view.phase)&&<section className={'v2card'+(phonesOnly?' v25detailscores':'')}><h3>{phonesOnly?'Full leaderboard':'Live scores'}</h3><Scoreboard players={view.players} chooserId={view.phase==='board'?view.chooserId:undefined}/></section>}
-   <footer className="v2phonefooter">{hostToken&&!phonesOnly&&<Link className="v2small" href={`/display/${code}`}>Open TV display ↗</Link>}<span>The Know Show · v1.14.2</span></footer>
+   <footer className="v2phonefooter">{hostToken&&!phonesOnly&&<Link className="v2small" href={`/display/${code}`}>Open TV display ↗</Link>}<span>The Know Show · v1.14.3</span></footer>
    </>}
  </main>;
 }
