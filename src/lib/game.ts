@@ -1,4 +1,4 @@
-import {initialAudio,publicAudio,validMusic,genreId,setAudioTrack,type GenreId,type RoomAudio,type MusicAction,type CountdownCue} from './room-soundtrack';
+import {initialAudio,publicAudio,validMusic,genreId,setAudioTrack,shuffledGenres,type CountdownMode,type GenreId,type RoomAudio,type MusicAction,type CountdownCue} from './room-soundtrack';
 import {mutateMusic,activeAudioCue,regularAudioDeadline} from './room-soundtrack-server';
 import { randomInt, randomUUID, createHash } from 'node:crypto';
 import { CATEGORIES, CATEGORY_FINALS, currentCatalog, getFinalQuestion, availableCategories, getQuestion, type Category, type FinalQuestion } from './questions';
@@ -23,13 +23,13 @@ export const ROUND_NAMES=['Round 1','Round 2'] as const;
 export const ROUND_VALUES=[[100,300,500],[200,600,1000]] as const;
 export type Phase='lobby'|'draft'|'board'|'intro'|'question'|'results'|'final-wager'|'final-question'|'final-results'|'finished'|'closed';
 export type Mode='individual'|'teams';
-export type MusicStyle=GenreId|'jazz'|'indie'|'retro'|'game'|'bluegrass'|'cinematic'|'off';
+export type MusicStyle=GenreId|'jazz'|'indie'|'retro'|'game'|'bluegrass'|'cinematic'|'off'|'surprise';
 export type DisplayMode='tv'|'phones';
 export type ChoiceAccess='off'|'all'|'medium-hard'|'hard';
 export type AnswerStyle='written'|'choices'|'mixed'|'individual'|'recall';
 export function isChoiceAccess(v:unknown):v is ChoiceAccess{return typeof v==='string'&&['off','all','medium-hard','hard'].includes(v);}
 export function defaultChoiceAccess(s:Settings):ChoiceAccess{return s.answerStyle==='choices'?'all':s.answerStyle==='mixed'?(s.mixedAccess??'hard'):'off';}
-export type Settings={mode:Mode;answerSeconds:number;finalSeconds:number;normalHints:number;music:MusicStyle;arrangement:0|1;effects:boolean;displayMode?:DisplayMode;answerStyle?:AnswerStyle;mixedAccess?:'hard'|'medium-hard';answerFormatConfigured?:boolean;playerMusic?:boolean};
+export type Settings={mode:Mode;answerSeconds:number;finalSeconds:number;normalHints:number;music:MusicStyle;arrangement:0|1;effects:boolean;displayMode?:DisplayMode;answerStyle?:AnswerStyle;mixedAccess?:'hard'|'medium-hard';answerFormatConfigured?:boolean;playerMusic?:boolean;countdownMusic?:CountdownMode};
 export type Player={id:string;name:string;age?:number;ageBand?:AgeBand;score:number;hintsRemaining:number;bonusHints:number;bonusTimeSeconds:number;choiceAccess?:ChoiceAccess;requestedChoiceAccess?:ChoiceAccess;pendingChoiceAccess?:ChoiceAccess;joinedAt:number;doubleTakesRemaining:number};
 export type Submission={answer:string;at:number;correct:boolean;points:number;doubleTake:boolean;hintUsed:boolean;answerFormat?:'written'|'choices';assistance?:'written'|'provided-options'|'purchased-options'|'fifty-fifty';optionsPurchased?:boolean;fiftyFiftyPurchased?:boolean;responseMs?:number;initialCorrect?:boolean;overturned?:boolean;optionIndex?:number;recallBonus?:number;speedBonus?:number;baseAward?:number};
 export type ActiveQuestion={hintPurchases?:Record<string,RegularHintPurchases>;choiceSnapshot?:Record<string,ChoiceAccess>;drafts?:Record<string,{answer:string;doubleTake:boolean}>;key:string;questionId:string;introUntilAt:number;previewStartsAt?:number;startedAt?:number;deadlineAt?:number;answers:Record<string,Submission>;hintUsers:string[];turnId?:string;stealId?:string;stealTurn?:boolean};
@@ -374,14 +374,15 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
  }
  case 'settings':{
    host(actor);const opts=action.settings;
-   assert(s.phase==='lobby'||Object.keys(opts).every(k=>['music','arrangement','effects','displayMode','playerMusic'].includes(k)), 'Only display and sound settings can change during the show.');
+   assert(s.phase==='lobby'||Object.keys(opts).every(k=>['music','arrangement','effects','displayMode','playerMusic','countdownMusic'].includes(k)), 'Only display and sound settings can change during the show.');
    if(opts.mode!==undefined){assert(['individual','teams'].includes(opts.mode),'Invalid mode.');assert(s.players.length<=seatLimit(opts.mode),'Teams support up to eight joined seats. Start a new room to change modes.');s.settings.mode=opts.mode;if(opts.mode==='teams')for(const p of s.players)delete p.ageBand;}
    for(const k of ['answerSeconds','finalSeconds'] as const){const v=opts[k];if(v!==undefined){assert(Number.isInteger(v)&&v>=0&&v<=120,`Invalid ${k}.`);s.settings[k]=v;}}
    if(opts.mixedAccess!==undefined){assert(['hard','medium-hard'].includes(opts.mixedAccess),'Invalid mixture.');s.settings.mixedAccess=opts.mixedAccess;}
    if(opts.answerStyle!==undefined){assert(['written','choices','mixed','individual','recall'].includes(opts.answerStyle),'Invalid answer style.');const changed=!s.settings.answerFormatConfigured||s.settings.answerStyle!==opts.answerStyle||opts.mixedAccess!==undefined&&opts.mixedAccess!==original.settings.mixedAccess;s.settings.answerStyle=opts.answerStyle;s.settings.answerFormatConfigured=true;if(changed)for(const p of s.players){p.choiceAccess=opts.answerStyle==='individual'&&p.requestedChoiceAccess!==undefined?p.requestedChoiceAccess:defaultChoiceAccess(s.settings);delete p.pendingChoiceAccess;}}
    if(s.settings.answerStyle==='recall'&&(opts.answerSeconds!==undefined||opts.finalSeconds!==undefined))assert(validTimingPair(s.settings),'Choose Standard Time (20/45) or Extended Time (30/60).');
    if(opts.displayMode!==undefined){assert(['tv','phones'].includes(opts.displayMode),'Invalid display mode.');if(s.audio&&opts.displayMode!==s.settings.displayMode){s.audio.blockedUntil=s.audio.owner?.until??s.audio.blockedUntil;delete s.audio.owner;delete s.audio.pair;s.audio.playing=false;}s.settings.displayMode=opts.displayMode;}
-   if(opts.music!==undefined){assert(validMusic(opts.music),'Invalid music.');s.settings.music=opts.music;if(s.audio&&s.audio.trackId!==genreId(opts.music))setAudioTrack(s.audio,genreId(opts.music),now);}
+   if(opts.music!==undefined){assert(opts.music==='surprise'||validMusic(opts.music),'Invalid music.');const selected=opts.music==='surprise'?shuffledGenres()[0]:genreId(opts.music);s.settings.music=opts.music==='surprise'?selected:opts.music;if(!s.audio)s.audio=initialAudio(selected);else if(s.audio.trackId!==selected)setAudioTrack(s.audio,selected,now);}
+   if(opts.countdownMusic!==undefined){assert(['all','hard','final','off'].includes(opts.countdownMusic),'Invalid countdown music setting.');s.settings.countdownMusic=opts.countdownMusic;}
    if(opts.arrangement!==undefined){assert(opts.arrangement===0||opts.arrangement===1,'Invalid arrangement.');s.settings.arrangement=opts.arrangement;}
    if(opts.effects!==undefined){assert(typeof opts.effects==='boolean','Invalid effects choice.');s.settings.effects=opts.effects;}
    if(opts.playerMusic!==undefined){assert(typeof opts.playerMusic==='boolean','Invalid music permission.');s.settings.playerMusic=opts.playerMusic;}
@@ -653,7 +654,7 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    results:['final-results','finished'].includes(s.phase)?s.players.map(p=>({id:p.id,name:p.name,answer:s.final!.answers[p.id]?.answer||'(no answer)',correct:s.final!.answers[p.id]?.correct||false,points:s.final!.answers[p.id]?.points||0,wager:s.final!.wagers[p.id]??0})):undefined,
    disputeIds:s.final.disputeIds,reviewedIds:s.final.reviewedIds,questionId:s.phase==='final-results'?s.final.id:undefined,
  }:undefined;
- return {revision,serverNow:now,soundtrack:publicAudio(s.audio??initialAudio(s.settings.music),now,actor.kind==='host'),soundCue:activeAudioCue(s),phase:s.phase,roomId:s.id,role:actor,settings:{...s.settings,displayMode:s.settings.displayMode??'tv'},players:s.players.map((p):Player=>{if(actor.kind==='host'&&s.phase==='lobby')return p;const {ageBand,age,pendingChoiceAccess,requestedChoiceAccess,...publicPlayer}=p;return actor.kind==='host'||me?.id===p.id?{...publicPlayer,pendingChoiceAccess,requestedChoiceAccess}:publicPlayer;}),round:s.round,
+ return {revision,serverNow:now,soundtrack:publicAudio(s.audio??initialAudio(s.settings.music,false),now,actor.kind==='host'),soundCue:activeAudioCue(s),phase:s.phase,roomId:s.id,role:actor,settings:{...s.settings,displayMode:s.settings.displayMode??'tv'},players:s.players.map((p):Player=>{if(actor.kind==='host'&&s.phase==='lobby')return p;const {ageBand,age,pendingChoiceAccess,requestedChoiceAccess,...publicPlayer}=p;return actor.kind==='host'||me?.id===p.id?{...publicPlayer,pendingChoiceAccess,requestedChoiceAccess}:publicPlayer;}),round:s.round,
  maxSeats:seatLimit(s.settings.mode),hostFeaturedCategories:actor.kind==='host'&&s.phase==='lobby'?(s.hostFeaturedCategories??[]):[],featureEligibleCategoryIds:actor.kind==='host'&&s.phase==='lobby'?featureEligible(s,now).map(c=>c.id):[],featuredCategoryIds:s.phase==='lobby'?[]:featuredForRound(s).filter(id=>s.draftPool.includes(id)),
  roundNames:ROUND_NAMES,roundValues:ROUND_VALUES,selected:s.selected,usedKeys:s.usedKeys,chooserId:currentPlayer(s)?.id,
  categories:currentCatalog().categories.filter(c=>!c.activeMonths||availableCategories(new Date(now)).some(x=>x.id===c.id)||(actor.kind==='host'&&s.phase==='lobby'&&s.hostFeaturedCategories?.includes(c.id))||s.draftPool.includes(c.id)||s.selected[0].includes(c.id)||s.selected[1].includes(c.id)).map(c=>({id:c.id,name:c.name,description:c.description,type:c.type})),draftPool:s.draftPool,draftIndex:s.draftIndex,

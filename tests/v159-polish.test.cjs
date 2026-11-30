@@ -27,7 +27,7 @@ test('dispute notification switches to host and scrolls to highlighted review ro
 });
 test('song request closes menu after successful enqueue and audio activation is explained',()=>{
  const music=fs.readFileSync('src/components/RoomMusic.tsx','utf8');
- assert.match(music,/menuRef\.current\.open=false/);assert.match(music,/Song added to the queue/);assert.match(music,/One tap is required by the browser/);assert.match(music,/Generate TV audio code/);
+ assert.match(music,/setOpen\(false\)/);assert.match(music,/Song added to the queue/);assert.match(music,/If playback is blocked, tap Play Music/);assert.match(music,/Generate TV audio code/);
  assert.match(css,/\.v2phonehead:has\(\.ks-room-music\[open\]\)/);
 });
 test('How to Play guide is short, nontechnical and highlights bank size',()=>{

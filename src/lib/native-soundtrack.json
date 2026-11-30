@@ -129,7 +129,7 @@
       "duration": 28.128,
       "sourceFile": "Pressure Countdown 20 seconds.mp3",
       "countdownSeconds": 20,
-      "bellAt": 24.1
+      "bellAt": 23.9
     },
     {
       "id": "regular-30",
@@ -139,7 +139,7 @@
       "duration": 36.048,
       "sourceFile": "Pessure Countdown 30 seconds.mp3",
       "countdownSeconds": 30,
-      "bellAt": 32.1
+      "bellAt": 31.9
     },
     {
       "id": "final-45",

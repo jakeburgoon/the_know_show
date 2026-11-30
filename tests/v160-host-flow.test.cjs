@@ -29,7 +29,7 @@ test('Green Room settings have a short name and no redundant music arrangement',
  assert.doesNotMatch(section,/Extra hints|Standard hints/);
 });
 test('native host music controls are available in Green Room and player header',()=>{
- assert.match(room,/className="ks16-host-music"><MusicControls/);assert.match(room,/phonesOnly&&hostToken&&!audioController.own&&<AudioOutput/);assert.match(room,/<RoomMusicMenu/);assert.match(wizard,/Enable audio once/);
+ assert.match(room,/className="ks-host-soundtrack"><SharedSoundtrack/);assert.match(room,/phonesOnly&&hostToken&&view.soundtrack.trackId!==\x27off\x27&&!audioController.own&&<AudioOutput/);assert.match(room,/<RoomMusicMenu/);assert.match(wizard,/Music starts when you enter the Green Room/);
 });
 test('live support control, welcoming explanation, late review action are present',()=>{
  assert.match(room,/Player answer format/);assert.match(room,/more relaxing and enjoyable/);assert.match(room,/live-support-\$\{p.id\}/);assert.match(room,/Host controls/);assert.match(room,/view.lastReview/);assert.match(room,/requestFeedbackPause/);

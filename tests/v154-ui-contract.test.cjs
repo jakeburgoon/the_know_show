@@ -35,8 +35,8 @@ test('compact header music menu presents requests and host permissions',()=>{
  assert.match(music,/function RoomMusicMenu/);assert.match(music,/Request a Song/);assert.match(music,/Let players request songs/);
  assert.match(show,/ks-room-head-actions/);assert.match(css,/ks-room-music-panel/);
 });
-test('music is on room header with host and player authorizations',()=>{
- assert.match(show,/\(isPlayer\|\|hostToken\)&&<RoomMusicMenu/);
+test('host music settings are in the header; players request from shared soundtrack',()=>{
+ assert.match(show,/hostToken&&<RoomMusicMenu/);
  assert.match(show,/asHost\?hostToken:authToken/);
  const music=fs.readFileSync('src/components/RoomMusic.tsx','utf8');assert.match(music,/type:'music-request'/);assert.match(music,/settings:\{playerMusic:e.target.checked\}/);
 });
