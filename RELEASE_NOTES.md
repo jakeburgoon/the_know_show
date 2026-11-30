@@ -1,3 +1,32 @@
+# v1.15.0 — Question library management (release candidate)
+
+- Consolidates the published question editor, draft and revision history, Recently Revised, image uploads, and isolated targeted playtest with v1.14.1–v1.14.3 party improvements.
+- Up to 16 individuals / 8 teams; private category voting for 9–16 individuals; Topics browser and host-featured categories; gold selection controls; Double Take and 50/50 above the answer area; eliminated options remain visible and disabled.
+- Live library snapshots are pinned at show start; category selection and gameplay use that catalog. Developer playtests read published revisions without recording room or exposure history.
+- The production migration is additive. Use `supabase/upgrade_v1_15_production.sql` only after Preview verification and backup. Do not copy Preview's database or revision watermark into Production.
+- Preview edits must be explicitly approved and imported as baseline question records with any image assets before final production rollout. No Preview records are included in this candidate. Permanent hard deletion is deferred; disable unwanted content and omit experimental IDs from transfer.
+- Future Recall Bonus, Speed Bonus tiers, Final Word redesign and native audio are not included. See V115_RELEASE_CANDIDATE.md.
+
+# v1.14.3 — Advantage controls and gold selection states
+
+- Host-featured categories, category ballots, Topic navigation and Final Word hint tiles use a shared solid gold selected state.
+- Double Take and regular hint purchases are visible before the response area, side by side where space permits. Double Take toggles until submission; the selected state displays the doubled base value for this question, not the board. No scoring changes.
+- A 50/50 purchase remains irreversible and paid at the existing price. The original four choices remain in order, with two disabled, muted and struck through. The server continues to validate only the remaining two choices. The original layout is private to the purchasing player.
+- Final Word hints stay reversible until the wager is locked; labels distinguish Selected and Locked. No changes to hint costs or reveals.
+- No SQL, environment variable, question-bank or asset changes. Category reveal animation is deferred to a separate presentation update. Install over v1.14.2 between shows.
+
+# v1.14.2 — Party voting and Topics
+
+- Keep v1.14.1 support for up to 16 individuals or eight teams.
+- For 9–16 individuals, each round opens a private ballot: choose 1–4 of eight offered categories. Each category receives at most one vote per person. All submissions automatically close voting; a host can close incomplete voting with confirmation. The four highest totals win, with randomized ties (including zero-vote slots if necessary). Totals are hidden until closure.
+- For 2–8 individuals and all supported team counts, retain turn-based drafting.
+- Host-featured picker uses ten approved Topics, a prominent All Topics control, current topic label, persistent global search, and shared selection state for cross-listed categories. Up to four featured picks still distribute across the two rounds; no guaranteed board position or vote bonus.
+- Existing v1.13 exposure journal and JSON room snapshot support the changes without schema migration. Start a fresh room after deployment.
+
+# v1.14.1 — Holiday party patch (private review)
+
+Increases individual capacity to 16 (teams remain at eight), adds optional host-featured categories in the Green Room, and compacts large-group results and scores. Up to four host picks are offered across the two rounds; players still choose four of eight offered categories per round. Existing question bank, database schema and developer dashboard are unchanged. Deploy between shows. See V141_PARTY_SETUP.md for installation and verification.
+
 # v1.14.0 — Shared display foundations (private review)
 
 Persistent TV music iframe, separate display connection, clearer private host pairing and phone controls, and round-boundary answer review fix. See V140_FOUNDATIONS_SETUP.md for deployment, limitations and real-device checks. No new SQL for v1.13.18. Existing content and private-review restrictions remain.

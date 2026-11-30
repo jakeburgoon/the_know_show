@@ -30,3 +30,12 @@ export async function roomCatalog(id?:string):Promise<Catalog>{
  return remember(id,buildCatalog(payload,LEGACY_FINALS));
 }
 export async function withRoomCatalog<T>(id:string|undefined,fn:()=>T):Promise<Awaited<T>>{return await withCatalog(await roomCatalog(id),fn);}
+
+// A host in the Green Room sees the current playable library without creating a snapshot.
+// Short per-instance cache avoids fetching the complete revision export on every poll.
+let lobbyCache:{until:number;catalog:Catalog}|undefined;
+export async function liveLobbyCatalog(fresh=false):Promise<Catalog>{
+ if(!fresh&&lobbyCache&&Date.now()<lobbyCache.until)return lobbyCache.catalog;
+ const {data}=await readLiveLibrary();const catalog=buildCatalog(data,LEGACY_FINALS);
+ lobbyCache={until:Date.now()+5000,catalog};return catalog;
+}

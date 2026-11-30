@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getRole,getRoom,updateRoom } from '@/lib/db';
 import { GameError,tick,type GameState } from '@/lib/game';
-import {withRoomCatalog} from '@/lib/library-server';
+import {withRoomCatalog,liveLobbyCatalog} from '@/lib/library-server';
+import {withCatalog} from '@/lib/library-context';
 import {makeFeedbackView} from '@/lib/feedback-server';
 import { jsonError,noStore } from '@/lib/http';
 export const runtime='nodejs';
@@ -19,6 +20,9 @@ export async function GET(request:Request,{params}:{params:Promise<{code:string}
     }
     const actor=await getRole(row,request);
     const current=row;
+    if(actor.kind==='host'&&(current.snapshot as GameState).phase==='lobby'){
+      return await withCatalog(await liveLobbyCatalog(),()=>NextResponse.json(makeFeedbackView(current.snapshot as GameState,actor,current.revision,Date.now(),true),{headers:noStore}));
+    }
     return await withRoomCatalog((current.snapshot as GameState).catalogId,()=>NextResponse.json(makeFeedbackView(current.snapshot as GameState,actor,current.revision,Date.now(),true),{headers:noStore}));
   } catch(e) {if(e instanceof GameError)return jsonError(e.message,409);console.error('Get room:',e);return jsonError('Could not load the game.',500);}
 }
