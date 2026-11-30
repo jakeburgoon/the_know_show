@@ -1,0 +1,44 @@
+'use client';
+import {useRef,useState} from 'react';
+import {Music2,ChevronDown,Play,Pause,SkipForward,Volume2,ListMusic,X,Monitor} from 'lucide-react';
+import type {GameView,Action} from '@/lib/game';
+import {GENRE_TRACKS,trackById} from '@/lib/native-soundtrack';
+import type {GenreId} from '@/lib/room-soundtrack';
+import type {RoomAudioController} from './useRoomAudio';
+type Props={view:GameView;controller:RoomAudioController;host?:boolean;player?:boolean;busy?:boolean;onAction?:(a:Action,asHost?:boolean)=>Promise<boolean>;now:number;onRequestQueued?:()=>void};
+export function NowPlaying({view,controller,now,compact=false}:{view:GameView;controller?:RoomAudioController;now:number;compact?:boolean}){
+ const a=view.soundtrack;const t=trackById(a.trackId);const local=controller?.own?controller.local:undefined;
+ const cue=view.soundCue,ct=cue&&trackById(cue.trackId);const suspense=['intro','question','final-question'].includes(view.phase)||!!(cue&&ct&&now<cue.deadline+(ct.duration-(ct.bellAt??ct.duration))*1000);
+ const pos=local?local.position:a.position+(a.playing&&!suspense&&!view.paused&&!a.paused?Math.max(0,now-a.reportedAt)/1000:0);const progress=t?Math.min(100,Math.max(0,pos/t.duration*100)):0;
+ const playing=!!a.owner&&!a.paused&&!view.paused&&(local?.playing??a.playing)&&!suspense;
+ return <div className={'ks-native-nowplaying'+(compact?' compact':'')}>
+ {t?.art?<img src={t.art} alt={`${t.title} cover art`}/>:<Music2 size={34}/>}
+ <div className="ks-native-nowtext"><small>{playing?'NOW PLAYING':a.trackId==='off'?'SOUNDTRACK':suspense&&a.owner?'SOUNDTRACK · QUESTION BREAK':a.paused?'PAUSED':a.owner?'SELECTED SOUNDTRACK':'STARTING SOUNDTRACK'}</small><strong>{t?.title??'Music off'}</strong>{!compact&&t&&<div className="ks-native-room-progress" role="progressbar" aria-label="Song progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><span style={{width:`${progress}%`}}/></div>}</div></div>;
+}
+export function AudioOutput({view,controller}:{view:GameView;controller:RoomAudioController}){
+ const [pin,setPin]=useState('');const a=view.soundtrack;
+ if(!controller.eligible)return null;
+ if(controller.own&&!controller.error)return <small className="ks-native-output"><Volume2 size={16}/> Audio connected on this {controller.output==='tv'?'display':'device'}</small>;
+ if(a.owner&&!controller.own)return <small className="ks-native-output">Audio is already connected on another device.</small>;
+ return <div className="ks-native-output ks-native-enable"><strong>{controller.output==='tv'?'Shared display audio':'Host audio'}</strong>{a.blockedUntil&&<small>Previous audio device is disconnecting. Try again shortly.</small>}{controller.output==='tv'&&!controller.own&&<label>TV audio code<input type="text" inputMode="numeric" autoComplete="off" maxLength={8} value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))} placeholder="8-digit code from host"/></label>}
+ <button type="button" disabled={controller.activating||(controller.output==='tv'&&!controller.own&&pin.length!==8)||!!a.blockedUntil} onClick={()=>void controller.activate(pin)}><Volume2 size={18}/>{controller.activating?'Connecting…':controller.own?'Retry audio':'Enable audio'}</button>{controller.error&&<small role="alert">{controller.error}</small>}<small>One tap is required by the browser. Only one device plays the music.</small></div>;
+}
+export function MusicControls({view,controller,host=false,player=false,busy=false,onAction,now,onRequestQueued}:Props){
+ const a=view.soundtrack;const [request,setRequest]=useState('');const [volume,setVolume]=useState<number|null>(null);const [notice,setNotice]=useState('');const [pair,setPair]=useState('');const [library,setLibrary]=useState(false);const ref=useRef<HTMLDetailsElement>(null);
+ const send=async(action:Action,asHost=host)=>{setNotice('');const ok=await onAction?.(action,asHost);if(!ok)setNotice('Could not update the soundtrack. Check the connection or try again.');return !!ok;};
+ const canRequest=(player||host)&&(host||view.settings.playerMusic!==false)&&a.trackId!=='off';const pending=a.queue.find(q=>q.playerId===(host?'host':view.yourPlayer));
+ const selectedOutput=(view.settings.displayMode??'tv')==='tv';
+ return <div className="ks-native-room-panel"><NowPlaying view={view} controller={controller} now={now}/>
+ {host&&<><div className="ks-native-room-actions"><button type="button" disabled={busy||a.trackId==='off'} title={a.paused?'Resume music':'Pause music'} aria-label={a.paused?'Resume music':'Pause music'} onClick={()=>void send({type:'music-pause',paused:!a.paused})}>{a.paused?<Play/>:<Pause/>}</button><button type="button" disabled={busy||a.trackId==='off'} title="Next song" aria-label="Next song" onClick={()=>void send({type:'music-skip'})}><SkipForward/></button><label className="ks-native-volume"><Volume2 size={19}/><input aria-label="Show volume" type="range" min={0} max={1} step={.05} value={volume??a.volume} onChange={e=>setVolume(Number(e.target.value))} onPointerUp={()=>{if(volume!==null){void send({type:'music-volume',volume});setVolume(null);}}} onKeyUp={()=>{if(volume!==null){void send({type:'music-volume',volume});setVolume(null);}}} onBlur={()=>{if(volume!==null){void send({type:'music-volume',volume});setVolume(null);}}}/></label><button type="button" aria-label="Choose a soundtrack" title="Choose a soundtrack" aria-expanded={library} onClick={()=>setLibrary(x=>!x)}><ListMusic/></button></div>
+ {library&&<div className="ks-native-track-picker"><button type="button" disabled={busy} className={a.trackId==='off'?'selected':''} onClick={()=>{void send({type:'music-select',trackId:'off'});setLibrary(false);}}>No music</button>{GENRE_TRACKS.map(t=><button type="button" key={t.id} disabled={busy} className={a.trackId===t.id?'selected':''} onClick={()=>{void send({type:'music-select',trackId:t.id as GenreId});setLibrary(false);}}><img src={t.art} alt=""/>{t.title}</button>)}</div>}
+ <label className="ks-room-music-permission"><input type="checkbox" checked={view.settings.playerMusic!==false} disabled={busy} onChange={e=>void send({type:'settings',settings:{playerMusic:e.target.checked}})}/> Let players request songs</label>
+ {selectedOutput?<div className="ks-native-output"><Monitor size={18}/><div><strong>Audio on shared display</strong>{a.owner?<small>TV audio connected</small>:<small>Generate a private audio code, then enter it on the TV display and tap Enable audio.</small>}{!a.owner&&<button type="button" disabled={busy} onClick={async()=>{if(await send({type:'music-pair'})){setPair('generated');}}}>Generate TV audio code</button>}{a.pairCode&&<strong className="ks-native-pair-code">{a.pairCode}</strong>}{pair&&!a.pairCode&&!a.owner&&view.role.kind!=='host'&&<small>Open Host View to see the private audio code.</small>}</div></div>:<AudioOutput view={view} controller={controller}/>}
+ {a.owner&&<button className="ks-native-release" type="button" disabled={busy} onClick={()=>void send({type:'music-release'})}>Disconnect audio device</button>}
+ </>}
+ {canRequest&&<details ref={ref} className="ks-native-requests"><summary>{pending?'Song requested':'Request a Song'}</summary>{pending?<p>In the queue: {trackById(pending.trackId)?.title}</p>:<><div className="ks-native-track-picker">{GENRE_TRACKS.filter(t=>t.id!==a.trackId).map(t=><button key={t.id} className={request===t.id?'selected':''} type="button" disabled={busy} onClick={()=>setRequest(t.id)}><img src={t.art} alt=""/>{t.title}</button>)}</div><button type="button" disabled={busy||!request} onClick={async()=>{if(await send({type:'music-request',trackId:request as GenreId})){setNotice('Song added to the queue!');setRequest('');if(ref.current)ref.current.open=false;onRequestQueued?.();}}}>Add to queue</button></>}</details>}
+ {a.queue.length>0?<div className="ks-native-queue"><strong>Up next</strong>{a.queue.map(q=><div key={q.id}><span>{trackById(q.trackId)?.title} <small>· {q.name}</small></span>{host&&<button aria-label={`Remove ${trackById(q.trackId)?.title}`} disabled={busy} onClick={()=>void send({type:'music-remove',requestId:q.id})}><X size={16}/></button>}</div>)}{host&&<button type="button" disabled={busy} onClick={()=>void send({type:'music-clear'})}>Clear requests</button>}</div>:<small>Next song plays automatically.</small>}
+ {!host&&!canRequest&&<small>{view.settings.playerMusic===false?'The host is choosing the soundtrack.':'Music is controlled by the host.'}</small>}
+ {notice&&<small role="status">{notice}</small>}
+ </div>;
+}
+export function RoomMusicMenu(props:Props){const menuRef=useRef<HTMLDetailsElement>(null);return <details ref={menuRef} className="ks-room-music" aria-label="Shared show music"><summary><Music2 size={16}/><span>Music</span><ChevronDown size={15}/></summary><div className="ks-room-music-panel ks-native-menu"><MusicControls {...props} onRequestQueued={()=>{if(menuRef.current)menuRef.current.open=false;}}/></div></details>;}

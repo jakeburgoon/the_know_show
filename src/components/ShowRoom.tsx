@@ -1,10 +1,12 @@
 'use client';
-import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useParams,useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {QRCodeSVG} from 'qrcode.react';
 import {Trophy,Play,CheckCircle,Users, RotateCcw, Home, Check, X, Music2, ChevronDown, Lightbulb, Settings as SettingsIcon, BookOpen} from 'lucide-react';
-import {GreenRoomWelcome,SoundtrackCard} from './GreenRoom';
+import {GreenRoomWelcome} from './GreenRoom';
+import {RoomMusicMenu,MusicControls,AudioOutput,NowPlaying} from './RoomMusic';
+import {useRoomAudio} from './useRoomAudio';
 import {DoubleTakeIcon} from './GameplayIcons';
 import {List} from 'lucide-react';
 import HostWizard,{SETUP_STEPS} from './HostWizard';
@@ -14,9 +16,8 @@ import {SUPER_CATEGORIES,tagsForCategory} from '@/lib/category-taxonomy';
 import {nextFormatTip,lobbyFormatSummary} from '@/lib/answer-format-tip';
 import QuestionVisual from './QuestionVisual';
 import {GameBoard,AnswerForm,ChoiceForm} from './GameControls';
-import {SUNO_SOUNDTRACKS,sunoEmbedUrl} from '@/lib/suno-catalog';
 import {AGE_BANDS,AGE_LABELS,AGE_SUPPORT,isAdultAgeBand,type AgeBand} from '@/lib/age-support';
-import type {Action,GameView as BaseGameView,MusicStyle,Player,Settings} from '@/lib/game';
+import type {Action,GameView as BaseGameView,Player,Settings} from '@/lib/game';
 import {actorToken,type DeviceTab} from '@/lib/device-session';
 import {finalStandings} from '@/lib/standings';
 import {nextFinalHintCount,clampFinalWager} from '@/lib/final-decision';
@@ -133,9 +134,7 @@ function DraftStage({view,chooserName,canPick,disabled=false,onChoose}:{view:Gam
    })}</div></div>
  </section>;
 }
-function TV({view,code,origin,now,preview=false,returnToHost=false}:{view:GameView;code:string;origin:string;now:number;preview?:boolean;returnToHost?:boolean}){
- const soundtrack=SUNO_SOUNDTRACKS.find(t=>t.id===view.settings.music);
- const track=soundtrack?.arrangements[view.settings.arrangement];
+function TV({view,code,origin,now,preview=false,returnToHost=false,audioPanel}:{view:GameView;code:string;origin:string;now:number;preview?:boolean;returnToHost?:boolean;audioPanel?:ReactNode}){
  const fullStage=['finished','results','final-results'].includes(view.phase);
  return <main className={"v2tv"+(view.phase==='finished'?" v13tvfinished":"")+(view.phase==='draft'?" ks-tv-draft-compact":"")}>
    <header className="v2tvhead"><Link href="/"><img className="v1brandlogo" src="/know-show-logo.png" alt="The Know Show"/></Link><span>{view.phase==='lobby'?'THE GREEN ROOM':view.phase.startsWith('final')?'THE FINAL WORD':view.phase==='finished'?'THE CURTAIN CALL':view.roundNames[view.round]}</span><div className="ks-tv-head-actions"><span>{view.phase==='finished'?'':code}</span>{returnToHost&&<Link className="ks-tv-back" href={`/room/${code}?view=host`}>← Back to {view.phase==='lobby'?'Green Room':'Host View'}</Link>}</div></header>
@@ -149,7 +148,7 @@ function TV({view,code,origin,now,preview=false,returnToHost=false}:{view:GameVi
      {view.phase==='board'&&<><div className="v2tvsection"><span>THE KNOW SHOW</span><h2>{view.roundNames[view.round]}</h2><p>{view.players.find(p=>p.id===view.chooserId)?.name} chooses the next question</p></div><CategoryVoteResult view={view}/><Board view={view}/></>}
      {view.phase==='intro'&&!view.intro?.prompt&&<div className="v2tvstage"><span className="v2eyebrow">{view.roundNames[view.round]} · {view.round===1&&view.usedKeys.every(k=>!view.selected[1].some(id=>k.startsWith(`${id}:`)))?'Double the pressure. Double the points.':'THE KNOW SHOW'}</span><h2>{view.intro?.category}</h2><div className="v2bigpoints">{fmt(view.intro?.points||0)}</div><span className="v2eyebrow">GET READY</span></div>}
      {view.phase==='intro'&&view.intro?.prompt&&<div className="v2tvstage"><span className="v2eyebrow">{view.intro.category} · {fmt(view.intro.points)} POINTS</span><h2 className="v2question">{view.intro.prompt}</h2><QuestionVisual image={view.intro.image}/><div className="v2timer ks-preview-ready">{view.paused?'PAUSED':'Get ready…'}</div><p className="ks-preview-status">Read the question</p></div>}
-     {view.phase==='question'&&<div className="v2tvstage"><span className="v2eyebrow">{view.active?.category} · {fmt(view.active?.points||0)} POINTS</span><h2 className="v2question">{view.active?.prompt}</h2><QuestionVisual image={view.active?.image}/><div className="v2timer">{view.paused?'PAUSED':remain((view.active?.deadlineAt||0)+Math.max(...view.players.map(p=>p.bonusTimeSeconds||0))*1000,now)}</div><p>{view.settings.mode==='individual'?`${view.active?.submissionCount||0}/${view.players.length} answers received`:`${view.players.find(p=>p.id===view.active?.answeringId)?.name} ${view.active?.stealTurn?'can steal':'is answering'}`}</p></div>}
+     {view.phase==='question'&&<div className="v2tvstage"><span className="v2eyebrow">{view.active?.category} · {fmt(view.active?.points||0)} POINTS</span><h2 className="v2question">{view.active?.prompt}</h2><QuestionVisual image={view.active?.image}/><div className="v2timer">{view.paused?'PAUSED':remain(view.soundCue?.deadline??((view.active?.deadlineAt||0)+(view.settings.mode==='individual'?Math.max(0,...view.players.map(p=>p.bonusTimeSeconds||0))*1000:0)),now)}</div><p>{view.settings.mode==='individual'?`${view.active?.submissionCount||0}/${view.players.length} answers received`:`${view.players.find(p=>p.id===view.active?.answeringId)?.name} ${view.active?.stealTurn?'can steal':'is answering'}`}</p></div>}
      {view.phase==='results'&&view.results&&<AnswerReveal view={view} now={now}/>}
      {view.phase==='final-wager'&&<div className="v2tvstage"><span className="v2eyebrow">ONE LAST QUESTION</span><h2>The Final Word</h2><p>Place your private wager on your phone.</p><p>{view.final?.wagerCount||0} / {view.players.length} wagers locked</p><h3>Category: {view.final?.category}</h3>{view.final?.topicPreview&&<p>{view.final.topicPreview}</p>}</div>}
      {view.phase==='final-question'&&<div className="v2tvstage"><span className="v2eyebrow">THE FINAL WORD · {view.final?.category}</span><h2 className="v2question">{view.final?.prompt}</h2><QuestionVisual image={view.final?.image}/><div className="v2timer">{view.paused?'PAUSED':remain(view.final?.deadlineAt,now)}</div><p>{view.final?.answerCount||0}/{view.players.length} answers</p></div>}
@@ -158,32 +157,11 @@ function TV({view,code,origin,now,preview=false,returnToHost=false}:{view:GameVi
      {(view.feedbackPauseUntil??0)>now&&<p className="v2alert" role="status">A brief feedback break — gameplay resumes in {remain(view.feedbackPauseUntil,now)}.</p>}
      {view.paused&&<div className="v2paused">THE SHOW IS PAUSED</div>}
    </section><aside className={"v2tvside"+(fullStage?" ks-tv-side-parked":"")} aria-hidden={fullStage} inert={fullStage}>{view.phase!=='lobby'&&<><h3>Leaderboard</h3><Scoreboard players={view.players} chooserId={view.phase==='board'?view.chooserId:undefined}/></>}
-   {!preview&&(view.settings.displayMode??'tv')==='tv'&&<div className="v2musicdock"><div className="v2musiclabel">♫ {soundtrack?.label||'Music off'} {soundtrack?`· Arrangement ${view.settings.arrangement+1}`:''}</div>
-     {track?<iframe key={track.id} title={`${soundtrack!.label} arrangement ${view.settings.arrangement+1}`} src={sunoEmbedUrl(track.id)} allow="autoplay; encrypted-media; fullscreen" loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>:<p>Soundtrack disabled by host</p>}
-     {track&&<small>Press Play here to start the music. Suno controls volume and playback.</small>}</div>}
+   {!preview&&audioPanel}
    </aside></div>
  </main>;
 }
 
-// Host phone is the one soundtrack source in Phones Only mode.
-// This stays mounted while the host switches between Player and Host tabs.
-function PhoneSoundtrack({music,arrangement}:{music:MusicStyle;arrangement:0|1}){
- const soundtrack=SUNO_SOUNDTRACKS.find(t=>t.id===music);
- const track=soundtrack?.arrangements[arrangement];
- const [open,setOpen]=useState(Boolean(track));
- const lastTrack=useRef<string|undefined>(track?.id);
- // A newly selected room track opens the host player's panel, including when
- // another player chose it. Suno still requires the host to press Play.
- useEffect(()=>{
-   if(lastTrack.current!==track?.id){lastTrack.current=track?.id;setOpen(Boolean(track));}
- },[track?.id]);
- if(!track)return <div className="v25phoneaudiooff">Music is off. Select a track from the music-note menu.</div>;
- return <details className="v25phoneaudio" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
-   <summary>♫ {soundtrack?.label} · Track {arrangement+1} <span>{open?'Hide music player':'Open music player'}</span></summary>
-   <iframe key={track.id} title={`Host phone music: ${soundtrack?.label} track ${arrangement+1}`} src={sunoEmbedUrl(track.id)} allow="autoplay; encrypted-media; fullscreen" referrerPolicy="strict-origin-when-cross-origin" loading="eager"/>
-   <small>Host: press Play in the music player to start the selected track. You can hide the panel while it plays.</small>
- </details>;
-}
 /** The selected show format is the default; hosts may customize individual seats. */
 const PLAYER_SUPPORT=['off','hard','medium-hard','all'] as const;
 const PLAYER_SUPPORT_LABELS=['Write first','Choices for Hard questions','Choices for Medium and Hard questions','Choices for all regular questions'] as const;
@@ -234,36 +212,6 @@ function PlayerAnswerSupport({player,busy,onSave,individual,onAgeSave,settings}:
  </div>;
 }
 function PlayerAgeOnly({player,busy,onSave}:{player:Player;busy:boolean;onSave:(age:AgeBand|null)=>Promise<boolean>}){const [minor,setMinor]=useState<AgeBand|null>(null);return <label className="ks161-age">Age range (optional)<select aria-label={`Age range for ${player.name}`} value={player.ageBand??minor??'unspecified'} disabled={busy} onChange={async e=>{const age=e.target.value==='unspecified'?null:e.target.value as AgeBand;if(await onSave(age))setMinor(age&&!isAdultAgeBand(age)?age:null);}}><option value="unspecified">Not specified</option>{AGE_BANDS.map(age=><option key={age} value={age}>{AGE_LABELS[age]}</option>)}</select></label>;}
-/** Compact shared music control. Only the host phone or TV actually plays audio. */
-function RoomMusicMenu({settings,canChoose,isHost,busy,onChoose,onPermissionChange}:{settings:Settings;canChoose:boolean;isHost:boolean;busy:boolean;onChoose:(music:MusicStyle,arrangement:0|1)=>void;onPermissionChange:(enabled:boolean)=>void}){
- const menuRef=useRef<HTMLDetailsElement>(null);
- const selected=settings.music==='off'?'off':`${settings.music}:${settings.arrangement}`;
- const soundtrack=SUNO_SOUNDTRACKS.find(t=>t.id===settings.music);
- const label=soundtrack?.label??'Music off';
- const selectTrack=(value:string)=>{
-   // Close the little menu as soon as a track is picked. The host will see
-   // their music player expand in a Phones Only show; TV playback stays on TV.
-   if(menuRef.current)menuRef.current.open=false;
-   if(value==='off')onChoose('off',0);
-   else{const [music,idx]=value.split(':');onChoose(music as MusicStyle,idx==='1'?1:0);}
- };
- return <details ref={menuRef} className="ks-room-music" aria-label="Shared show music">
-   <summary><Music2 size={16} aria-hidden="true"/><span>Music</span><ChevronDown size={15} aria-hidden="true"/></summary>
-   <div className="ks-room-music-panel">
-     <strong>Show soundtrack</strong>
-     <small className="ks-room-music-now">Now selected: {label}{soundtrack?` · Track ${settings.arrangement+1}`:''}</small>
-     {canChoose?<label>Choose a track
-       <select aria-label="Choose music for the whole show" value={selected} disabled={busy} onChange={e=>selectTrack(e.target.value)}>
-         <option value="off">No music</option>
-         {SUNO_SOUNDTRACKS.flatMap(t=>t.arrangements.map((arr,i)=><option key={`${t.id}:${i}`} value={`${t.id}:${i}`}>{t.label} · Track {i+1}</option>))}
-       </select>
-     </label>:<p>The host is choosing the music for this room.</p>}
-     {isHost&&<label className="ks-room-music-permission"><input type="checkbox" checked={settings.playerMusic!==false} disabled={busy} onChange={e=>onPermissionChange(e.target.checked)}/> Let players choose music</label>}
-     {settings.music!=='off'&&<small className="ks-room-music-instructions">{isHost?'Open the music player and press Play to start this track.':'Ask the host to press Play to start your selected music.'}</small>}
-     <small>One room-wide soundtrack plays from the host phone or shared TV—not from every player's phone.</small>
-   </div>
- </details>;
-}
 function BrandedRoomLoading(){
  return <main className="ks-stage-loading" role="status" aria-live="polite" aria-label="Preparing The Know Show">
    <div className="ks-stage-loading-card">
@@ -292,8 +240,6 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
  const formatReviewTargetRef=useRef<HTMLDivElement>(null);
  const [showPlayerSettingsTip,setShowPlayerSettingsTip]=useState(false);
  const firstPlayerSettingsTip=useRef(false);
- const [musicNotice,setMusicNotice]=useState(''),[showMusicTip,setShowMusicTip]=useState(false);
- const firstPlayerMusicTip=useRef(false);
  const disputeTargetRef=useRef<HTMLDivElement>(null);
  const [serverOffset,setServerOffset]=useState(0);
  const serverOffsetRef=useRef(0),serverClockReady=useRef(false);
@@ -301,7 +247,7 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
  const draftRef=useRef(''),finalDraftRef=useRef('');
  draftRef.current=answerDraft;finalDraftRef.current=finalDraft;
  const saveId=useRef(0);
- const lastRev=useRef(-1);const lastKey=useRef('');const lastSharedTrack=useRef('');const [shareMessage,setShareMessage]=useState('');
+ const lastRev=useRef(-1);const lastKey=useRef('');const [shareMessage,setShareMessage]=useState('');
  const authToken=displayOnly?'':actorToken(tab,{hostToken,playerToken});
  const authMarker=`${tab}:${authToken}`;
  const authRef=useRef(authMarker);
@@ -338,7 +284,7 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
  },[code,displayOnly]);
  const switchTab=(next:DeviceTab)=>{
    if(next===tab)return;
-   // Keep the public shell mounted so the host's Suno player does not stop when tabs change.
+   // Audio transport lives above the view branches; switching tabs does not stop it.
    // Role-gated panels remain hidden until the new role-specific view arrives.
    lastRev.current=-1;setError('');setTab(next);
  };
@@ -455,26 +401,6 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
  },[isPlayer,view?.phase,view?.final?.myWager,me?.score,wager]);
  const enteredFinalWager=useRef(false);
  useEffect(()=>{if(view?.phase==='lobby')enteredFinalWager.current=false;if(view?.phase==='final-wager'&&!enteredFinalWager.current){enteredFinalWager.current=true;setFinalDraft('');setDraftSaved(false);setWager(0);setWagerNotice('');}else if(view?.phase==='final-question'&&view.final?.myDraft&&finalDraftRef.current==='')setFinalDraft(view.final.myDraft);},[view?.phase]);
- useEffect(()=>{if(!musicNotice)return;const t=setTimeout(()=>setMusicNotice(''),7000);return()=>clearTimeout(t);},[musicNotice]);
- // Show the music control once when the host first enters Player View.
- useEffect(()=>{
-   if(view?.phase==='lobby'){firstPlayerMusicTip.current=false;setShowMusicTip(false);return;}
-   if(!displayOnly&&hostToken&&tab==='player'&&view&&view.phase!=='finished'&&!firstPlayerMusicTip.current){
-     firstPlayerMusicTip.current=true;setShowMusicTip(true);
-   }
- },[displayOnly,hostToken,tab,view?.phase]);
- useEffect(()=>{if(!showMusicTip)return;const timer=setTimeout(()=>setShowMusicTip(false),9500);return()=>clearTimeout(timer);},[showMusicTip]);
- // The host phone should also be notified when a different player changes
- // the room soundtrack; the embedded Suno player still needs a Play tap.
- useEffect(()=>{
-   if(!hostToken||!view||view.phase==='lobby'||view.settings.displayMode!=='phones')return;
-   const key=`${view.settings.music}:${view.settings.arrangement}`;
-   if(lastSharedTrack.current&&lastSharedTrack.current!==key&&view.settings.music!=='off'){
-     setMusicNotice('A new track was chosen. Press Play in the host music player.');
-   }
-   lastSharedTrack.current=key;
- },[hostToken,view?.settings.music,view?.settings.arrangement,view?.settings.displayMode,view?.phase]);
- const genre=SUNO_SOUNDTRACKS.find(t=>t.id===view?.settings.music);
  // Keep this host's category and question histories between separate rooms.
  // This works even when the host is playing on the same device and using Player View.
  useEffect(()=>{
@@ -493,10 +419,11 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
      }
    }catch{/* Local storage is unavailable; rematches still retain history on the server. */}
  },[hostToken,view?.playedQuestionIds,view?.playedCategoryIds,view?.offeredCategoryIds]);
+ const audioController=useRoomAudio({view,code,hostToken,displayOnly,serverOffset,refresh});
  if(!ready||(!view&&!error))return <BrandedRoomLoading/>;
  if(!view)return <main className="v2loading"><h2>Can't open this room</h2><p>{error}</p><Link href="/">Create a new show</Link></main>;
  if(view.phase==='closed')return <main className="v2loading"><p>Taking everyone back to the homepage…</p><Link href="/">Return home</Link></main>;
- if(displayOnly)return <TV view={view} code={code} origin={origin} now={timerNow} returnToHost={returnToHost}/>;
+ if(displayOnly)return <TV view={view} code={code} origin={origin} now={timerNow} returnToHost={returnToHost} audioPanel={<section className="ks-native-tv-audio"><NowPlaying view={view} controller={audioController} now={clockNow} compact/><AudioOutput view={view} controller={audioController}/></section>}/>;
  if(isHost&&view.phase==='lobby'&&setupStep<SETUP_STEPS)return <HostWizard key={setupStep} step={setupStep} settings={view.settings} busy={busy} error={error} onNext={advanceSetup} hostName={hostName} setHostName={name=>{setHostName(name);try{localStorage.setItem(`knowshow:${code}:hostName`,name);}catch{}}} hostPlaying={hostPlaying} setHostPlaying={playing=>{setHostPlaying(playing);try{localStorage.setItem(`knowshow:${code}:hostOnly`,String(!playing));}catch{}}} alreadyJoined={Boolean(playerToken)} featured={<HostFeaturedPicker view={view} busy={busy} expanded onChange={categoryIds=>void act({type:'set-featured-categories',categoryIds},hostToken)}/>} onBack={()=>{setSetupStep(step=>{const next=Math.max(0,step-1);localStorage.setItem(`knowshow:${code}:setup16`,String(next));return next;});}}/>;
  if(isHost&&view.phase==='lobby'&&setupStep>=SETUP_STEPS){const formatSummary=lobbyFormatSummary(view.settings);const roomUrl=`${origin}/room/${code}`,privateHostUrl=`${roomUrl}#hostToken=${encodeURIComponent(hostToken)}`;
 
@@ -516,14 +443,14 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
       {hostPlaying&&<form onSubmit={e=>{e.preventDefault();if(hostName.trim())void join(hostName.trim(),true);}}><label>{view.settings.mode==='teams'?'Your team name':'Your name'}<input value={hostName} maxLength={28} minLength={2} required placeholder={view.settings.mode==='teams'?'Enter your team name':'Enter your player name'} onChange={e=>setHostName(e.target.value)}/></label>{view.settings.answerStyle==='individual'&&<AnswerFormatPicker value={joinFormat} onChange={setJoinFormat}/>}<button disabled={busy||hostName.trim().length<2}>{view.settings.mode==='teams'?'Join the teams':'Join the players'}</button></form>}</div>:<div className="ks-lobby-hostplay"><CheckCircle size={19}/> You’re playing too! Your player seat is connected to this host device.</div>}
      </section>
      <details className="ks-lobby-extras"><summary>Game Settings · {view.settings.answerSeconds}s questions / {view.settings.finalSeconds}s Final Word</summary><TimerPresets value={timingPreset(view.settings)} disabled={busy} onChange={preset=>void act({type:'settings',settings:TIMING_PRESETS[preset]})}/>{view.players.map(p=><div key={p.id}><strong>{p.name}</strong><label>Extra time<select value={p.bonusTimeSeconds} disabled={busy} onChange={e=>void act({type:'player-bonuses',playerId:p.id,bonusTimeSeconds:Number(e.target.value)})}>{[0,5,10,15,20,30].map(n=><option key={n} value={n}>{n}s</option>)}</select></label></div>)}</details><details className="ks-lobby-pair ks-lobby-host-pair"><summary>Use host controls on another device (private)</summary><p>Scan this QR with your phone’s camera if you started on another device. It grants full host access. Keep it off the TV and never share with players.</p>{origin&&<div className="ks-lobby-qr"><QRCodeSVG value={privateHostUrl} size={180} marginSize={2}/></div>}</details>
-     <section className="ks16-host-music"><SoundtrackCard settings={view.settings}/><RoomMusicMenu settings={view.settings} canChoose isHost busy={busy} onChoose={(music,arrangement)=>void act({type:'choose-music',music,arrangement},hostToken)} onPermissionChange={enabled=>void act({type:'settings',settings:{playerMusic:enabled}},hostToken)}/>{(view.settings.displayMode??'phones')==='phones'&&<PhoneSoundtrack music={view.settings.music} arrangement={view.settings.arrangement}/>}</section>
+     <section className="ks16-host-music"><MusicControls view={view} controller={audioController} now={clockNow} host busy={busy} onAction={(action)=>act(action,hostToken)}/></section>
      <div className="ks-lobby-actions"><button className="ks-start" type="button" disabled={busy||view.players.length<2} onClick={async()=>{if(await act({type:'start-draft'},hostToken))switchTab(playerToken?'player':'host');}}>START THE SHOW! <Play size={23} fill="currentColor"/></button><small>{view.players.length<2?'At least two players or teams are needed to start.':view.settings.mode==='individual'&&view.players.length>8?'The category vote begins immediately. Everyone votes.':view.settings.mode==='teams'?'The category draft begins immediately. Teams take turns choosing categories.':'The category draft begins immediately. Players take turns choosing categories.'}</small><button className="ks-edit-setup" type="button" onClick={()=>{setSetupStep(0);localStorage.setItem(`knowshow:${code}:setup16`,'0');}}>Review show setup</button></div>
      {error&&<p role="alert" className="v2error">{error}</p>}
    </main>;
  }
  if(view.phase==='finished'){const formatTip=nextFormatTip(view.settings);return <main className="v13phonefinish">
    <header className="v13finishhead"><Link href="/"><img src="/know-show-logo.png" alt="The Know Show"/></Link><span>THE CURTAIN CALL</span></header>
-   <CurtainCall players={view.players} mode="phone"/>
+   <CurtainCall players={view.players} mode="phone"/>{hostToken&&<RoomMusicMenu view={view} controller={audioController} now={clockNow} host busy={busy} onAction={action=>act(action,hostToken)}/>}
    <section className="ks-aftershow" aria-label="Play again options"><h2>Ready for another round?</h2>{hostToken?<><p>Rematch keeps everyone in this room, resets the scores, and lets you review the show settings before the next show. A new show brings everyone back to the homepage.</p><div className="ks-aftershow-actions"><button type="button" className="ks-rematch" disabled={busy} onClick={async()=>{if(await act({type:'new-game'},hostToken)){setSetupStep(3);try{localStorage.setItem(`knowshow:${code}:setup16`,'3');}catch{}switchTab('host');}}}><RotateCcw size={20}/> Rematch · Same players</button><button type="button" className="ks-startfresh" disabled={busy} onClick={async()=>{if(await act({type:'close-show'},hostToken))router.replace('/');}}><Home size={19}/> Start a new show</button></div></>:<><p>The host can start a rematch with the same players. Your phone will follow automatically.</p><Link href="/" className="ks-startfresh"><Home size={19}/> Back to homepage</Link></>}{view.settings.answerStyle!=='recall'&&<aside className="ks-next-format-tip"><h3>{formatTip.title}</h3><p>{formatTip.text}</p><small>{hostToken?'Choose your answer format when setting up the rematch or a new show.':'Ask your host about trying a different answer format next show.'}</small></aside>}{error&&<p role="alert">{error}</p>}{view.feedback?.kind==='show'&&<FeedbackLink offer={view.feedback}/>}</section>
  </main>;}
  const stage=view.phase==='lobby'?'Green Room':view.phase==='draft'?'Category Draft':view.phase.startsWith('final')?'The Final Word':view.roundNames[view.round];
@@ -538,16 +465,14 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
  const finalPreviewWager=view.final?.myWager??wagerPreview;
  const finalHintCount=view.final?.myPurchasedHints??0;
  const finalHintPrice=view.final?.hintPrice??500;
- return <main className={'v2phone'+(view.phase==='draft'?' v2draftphase':'')+(phonesOnly?' v25phonesonly':'')+(view.phase==='lobby'?' v11lobby':'')+(tab==='host'?' v11hostmode':'')}><header className="v2phonehead"><Link href="/"><img className="v1brandlogo" src="/know-show-logo.png" alt="The Know Show"/></Link><div className="ks-room-head-actions"><span>{isHost?'HOST':isPlayer?(view.settings.mode==='teams'?'TEAM':'PLAYER'):'GUEST'} · {code}</span>{view.phase!=='lobby'&&<RoomMusicMenu settings={view.settings} canChoose={Boolean(hostToken)||(isPlayer&&view.settings.playerMusic!==false)} isHost={Boolean(hostToken)} busy={busy} onChoose={(music,arrangement)=>{void (async()=>{if(await act({type:'choose-music',music,arrangement},hostToken||authToken)){setMusicNotice(music==='off'?'Music has been turned off.':hostToken?(phonesOnly?'Open the music player and press Play to start the new track.':'Press Play on the shared display to start the new track.'):'Ask the host to press Play to start your selected music.');}})();}} onPermissionChange={enabled=>void act({type:'settings',settings:{playerMusic:enabled}},hostToken)}/>}{isPlayer&&me&&view.phase!=='lobby'&&<details className="ks-player-settings"><summary aria-label={view.settings.answerStyle==='recall'?'How to play':'Player settings'} title={view.settings.answerStyle==='recall'?'How to play':'Player settings'}><SettingsIcon size={19} aria-hidden="true"/>{view.settings.answerStyle!=='recall'&&me.pendingChoiceAccess!==undefined&&<span className="ks-settings-dot" aria-label="Request pending"/>}</summary><div className="ks-player-settings-panel"><h3>{view.settings.answerStyle==='recall'?'How to play':'Player Settings'}</h3>{view.settings.answerStyle!=='recall'&&<><small>Current answer format</small><strong>{formatLabel(me.choiceAccess)}</strong><label>Requested format<select value={requestFormat??me.pendingChoiceAccess??me.choiceAccess??'off'} onChange={e=>setRequestFormat(e.target.value as NonNullable<Player['choiceAccess']>)}>{PLAYER_SUPPORT.map((option,i)=><option key={option} value={option}>{PLAYER_SUPPORT_LABELS[i]}</option>)}</select></label><button type="button" disabled={busy||(requestFormat??me.pendingChoiceAccess??me.choiceAccess??'off')===(me.pendingChoiceAccess??me.choiceAccess??'off')} onClick={()=>void act({type:'request-answer-format',choiceAccess:requestFormat??me.choiceAccess??'off'},authToken,()=>setRequestFormat(null))}>{me.pendingChoiceAccess!==undefined?'Update request':'Request change'}</button><small>Changes require host approval and start with the next question.</small>{me.pendingChoiceAccess!==undefined&&<small role="status">Waiting for host: {formatLabel(me.pendingChoiceAccess)}</small>}</>}<details className="ks-player-quick-rules" open={view.settings.answerStyle==='recall'}><summary><BookOpen size={16} aria-hidden="true"/> How to play</summary><ul><li><strong>See Choices:</strong> {view.settings.answerStyle==='recall'?'Free; correct written answers earn a 25% Recall Bonus.':'Costs 25% of question value.'} 50/50 costs 25% of base points.</li>{view.settings.mode==='individual'&&<li><strong>Double Take:</strong> Double base points once per round.</li>}<li><strong>Review:</strong> Request before the next question or the end of the round.</li><li><strong>Final Word:</strong> Select hints (500 each), wager, then write.</li></ul></details></div></details>}</div></header>
-   {musicNotice&&<div className="ks-music-notice" role="status"><Music2 size={16} aria-hidden="true"/><span>{musicNotice}</span><button type="button" aria-label="Dismiss music message" onClick={()=>setMusicNotice('')}>×</button></div>}
-   {showMusicTip&&hostToken&&tab==='player'&&<div className="ks-music-tip" role="status"><Music2 size={18} aria-hidden="true"/><span>Choose the soundtrack anytime using the <strong>Music</strong> icon at the top right. {phonesOnly?'Press Play in the music player below to start it.':'Press Play on the shared TV display to start it.'} Open <strong>Host View</strong> anytime to adjust settings or scores.{isPlayer&&view.settings.answerStyle!=='recall'&&<> Use the <strong>gear</strong> to request a different answer format.</>}</span><button type="button" aria-label="Dismiss music tip" onClick={()=>setShowMusicTip(false)}>×</button></div>}
+ return <main className={'v2phone'+(view.phase==='draft'?' v2draftphase':'')+(phonesOnly?' v25phonesonly':'')+(view.phase==='lobby'?' v11lobby':'')+(tab==='host'?' v11hostmode':'')}><header className="v2phonehead"><Link href="/"><img className="v1brandlogo" src="/know-show-logo.png" alt="The Know Show"/></Link><div className="ks-room-head-actions"><span>{isHost?'HOST':isPlayer?(view.settings.mode==='teams'?'TEAM':'PLAYER'):'GUEST'} · {code}</span>{(isPlayer||hostToken)&&<RoomMusicMenu view={view} controller={audioController} now={clockNow} host={Boolean(hostToken)} player={isPlayer} busy={busy} onAction={(action,asHost)=>act(action,asHost?hostToken:authToken)}/>}{isPlayer&&me&&view.phase!=='lobby'&&<details className="ks-player-settings"><summary aria-label={view.settings.answerStyle==='recall'?'How to play':'Player settings'} title={view.settings.answerStyle==='recall'?'How to play':'Player settings'}><SettingsIcon size={19} aria-hidden="true"/>{view.settings.answerStyle!=='recall'&&me.pendingChoiceAccess!==undefined&&<span className="ks-settings-dot" aria-label="Request pending"/>}</summary><div className="ks-player-settings-panel"><h3>{view.settings.answerStyle==='recall'?'How to play':'Player Settings'}</h3>{view.settings.answerStyle!=='recall'&&<><small>Current answer format</small><strong>{formatLabel(me.choiceAccess)}</strong><label>Requested format<select value={requestFormat??me.pendingChoiceAccess??me.choiceAccess??'off'} onChange={e=>setRequestFormat(e.target.value as NonNullable<Player['choiceAccess']>)}>{PLAYER_SUPPORT.map((option,i)=><option key={option} value={option}>{PLAYER_SUPPORT_LABELS[i]}</option>)}</select></label><button type="button" disabled={busy||(requestFormat??me.pendingChoiceAccess??me.choiceAccess??'off')===(me.pendingChoiceAccess??me.choiceAccess??'off')} onClick={()=>void act({type:'request-answer-format',choiceAccess:requestFormat??me.choiceAccess??'off'},authToken,()=>setRequestFormat(null))}>{me.pendingChoiceAccess!==undefined?'Update request':'Request change'}</button><small>Changes require host approval and start with the next question.</small>{me.pendingChoiceAccess!==undefined&&<small role="status">Waiting for host: {formatLabel(me.pendingChoiceAccess)}</small>}</>}<details className="ks-player-quick-rules" open={view.settings.answerStyle==='recall'}><summary><BookOpen size={16} aria-hidden="true"/> How to play</summary><ul><li><strong>See Choices:</strong> {view.settings.answerStyle==='recall'?'Free; correct written answers earn a 25% Recall Bonus.':'Costs 25% of question value.'} 50/50 costs 25% of base points.</li>{view.settings.mode==='individual'&&<li><strong>Double Take:</strong> Double base points once per round.</li>}<li><strong>Review:</strong> Request before the next question or the end of the round.</li><li><strong>Final Word:</strong> Select hints (500 each), wager, then write.</li></ul></details></div></details>}</div></header>
    {showPlayerSettingsTip&&isPlayer&&view.settings.answerStyle!=='recall'&&<div className="ks-music-tip" role="status"><SettingsIcon size={18} aria-hidden="true"/><span>Want to change how you answer questions? Use the <strong>settings icon</strong> at the top to request a different answer format.</span><button type="button" aria-label="Dismiss player settings tip" onClick={()=>setShowPlayerSettingsTip(false)}>×</button></div>}
    {hostToken&&<nav className={"v2viewtabs ks-two-tabs"+(view.phase!=='lobby'?" ks-during-show":"")} aria-label="Room views">
      <button type="button" className={tab==='player'?'active':''} aria-current={tab==='player'?'page':undefined} onClick={()=>switchTab('player')}>Player View</button>
      {hostToken&&<button type="button" className={tab==='host'?'active':''} aria-current={tab==='host'?'page':undefined} onClick={()=>switchTab('host')}>Host View</button>}
    </nav>}
    {view.phase==='lobby'&&<div className="v2eyebrow ks-compact-roomlabel">GREEN ROOM</div>}
-   {phonesOnly&&hostToken&&<PhoneSoundtrack music={view.settings.music} arrangement={view.settings.arrangement}/>}
+   {phonesOnly&&hostToken&&!audioController.own&&<AudioOutput view={view} controller={audioController}/>}
    {tab==='tv'&&hostToken?<div className="v2tvpreview"><div className="v2tvpreviewnote"><strong>TV Preview</strong> · For the actual shared TV, open the full-screen TV display from Host Controls. <button type="button" onClick={()=>switchTab(playerToken?'player':hostToken?'host':'player')}>← Back to {playerToken?'Player':'Host'} View</button></div><TV view={view} code={code} origin={origin} now={timerNow} preview/></div>:<>
    {view.phase!=='lobby'&&!['board','draft','results','final-results'].includes(view.phase)&&!(tab==='player'&&['intro','question','final-question','final-wager'].includes(view.phase))&&<div className="v2phonestage"><span>{stage}</span><h1>{view.phase==='intro'?'Up next!':view.phase==='results'?'The answer is in':view.phase==='question'?view.active?.category:stage}</h1></div>}
    {error&&<div className="v2error" role="alert">{error}<button onClick={()=>setError('')}>Dismiss</button></div>}
@@ -569,9 +494,7 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
      {view.settings.answerStyle!=='recall'&&view.players.some(p=>p.pendingChoiceAccess!==undefined)&&<section className="v2card"><h2>Answer format requests</h2>{view.players.filter(p=>p.pendingChoiceAccess!==undefined).map((p,i)=><div key={p.id} ref={i===0?formatReviewTargetRef:undefined} tabIndex={-1} className="v2hostresult ks-host-disputed"><div><b>{p.name}</b><p>Current: {formatLabel(p.choiceAccess)} · Requested: {formatLabel(p.pendingChoiceAccess)}</p></div><div className="v2buttonrow"><button disabled={busy} onClick={()=>void act({type:'resolve-answer-format',playerId:p.id,approve:true},hostToken)}>Approve</button> <button disabled={busy} onClick={()=>void act({type:'resolve-answer-format',playerId:p.id,approve:false},hostToken)}>Decline</button></div></div>)}</section>}
      {view.phase!=='lobby'&&view.settings.answerStyle!=='recall'&&<section className="v2card"><h2>Player answer format</h2><p>Answer choices are a play preference. They can help balance ages and abilities or make the show more relaxing and enjoyable. Change anytime; the new setting takes effect at the next question. Final Word is always written.</p>{view.players.map(p=><div className="ks-live-support" key={p.id}><label htmlFor={`live-support-${p.id}`}><strong>{p.name}</strong></label><select id={`live-support-${p.id}`} value={p.choiceAccess??'off'} disabled={busy} onChange={e=>void act({type:'player-bonuses',playerId:p.id,choiceAccess:e.target.value as Player['choiceAccess']},hostToken)}>{PLAYER_SUPPORT.map((option,i)=><option key={option} value={option}>{PLAYER_SUPPORT_LABELS[i]}</option>)}</select></div>)}</section>}
      <section className="v2card"><h2>Where everyone plays</h2><p>Switch at any time without restarting the game or losing scores. Players will see the board and questions on their phones in either setting.</p><div className="v2form"><label>Display arrangement<select value={view.settings.displayMode??'tv'} disabled={busy} onChange={e=>void act({type:'settings',settings:{displayMode:e.target.value as NonNullable<Settings['displayMode']>}})}><option value="tv">TV + Phones — shared game screen</option><option value="phones">Phones Only — no TV needed</option></select></label></div></section>
-     <section className="v2card"><h2>Soundtrack</h2><p>{phonesOnly?'Music plays only on the host phone. Open the music player above and tap Play. It keeps playing when you switch to Player View.':'Music plays on the TV through Suno. Jazz is the default; track changes may require pressing Play again.'}</p><div className="v2form"><label>Music style<select value={view.settings.music} onChange={e=>void act({type:'settings',settings:{music:e.target.value as MusicStyle}})} disabled={busy}><option value="off">No music</option>{SUNO_SOUNDTRACKS.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
-       {genre&&<label>Arrangement<select value={view.settings.arrangement} onChange={e=>void act({type:'settings',settings:{arrangement:Number(e.target.value) as 0|1}})} disabled={busy}><option value="0">Arrangement 1</option><option value="1">Arrangement 2</option></select></label>}
-       <label className="ks-room-music-permission"><input type="checkbox" checked={view.settings.playerMusic!==false} disabled={busy} onChange={e=>void act({type:'settings',settings:{playerMusic:e.target.checked}})}/> Allow joined players to change the shared soundtrack</label><small>Volume, play/pause, and looping remain inside Suno's embedded player—not remotely controllable.</small></div></section>
+     <section className="v2card"><h2>Soundtrack</h2><MusicControls view={view} controller={audioController} now={clockNow} host busy={busy} onAction={action=>act(action,hostToken)}/></section>
      {view.phase==='lobby'&&<>
        <section className="v2card"><h2>Game settings</h2><div className="v2form"><p><strong>Standard Trivia</strong> — 61 year-round categories plus seasonal categories, with Easy, Medium, and Hard questions in each.</p><small>A separate kid-friendly edition may be added in the future.</small>
         <label>Mode<select value={view.settings.mode} disabled={busy} onChange={e=>void act({type:'settings',settings:{mode:e.target.value as Settings['mode']}})}><option value="individual">Individual — Everyone Answers</option><option value="teams">Team — Turn Based</option></select></label>
@@ -679,7 +602,7 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
      {view.phase==='final-results'&&<section className="ks-results-panel"><AnswerReveal view={view} now={timerNow} final feedback requestPause={requestFeedbackPause}/>{(()=>{const r=view.final?.results?.find(x=>x.id===me?.id);return r&&!r.correct&&r.answer.trim()&&r.answer!=='(no answer)'&&!view.final?.reviewedIds?.includes(me!.id)?<div className="ks-review-prompt"><span>Think you got it right?</span><button className="ks-dispute-button" disabled={busy||Boolean(view.final?.disputeIds.includes(me!.id))} onClick={()=>void act({type:'dispute',questionId:view.final?.questionId})}>{view.final?.disputeIds.includes(me!.id)?'Host is reviewing your answer':'Ask the host to review your answer'}</button></div>:null;})()}</section>}
    </>}
    {!['lobby','results','final-results','final-wager','final-question'].includes(view.phase)&&<section className={'v2card'+(phonesOnly?' v25detailscores':'')}><h3>{phonesOnly?'Full leaderboard':'Live scores'}</h3><Scoreboard players={view.players} chooserId={view.phase==='board'?view.chooserId:undefined}/></section>}
-   <footer className="v2phonefooter">{hostToken&&!phonesOnly&&<Link className="v2small" href={`/display/${code}`}>Open TV display ↗</Link>}<span>The Know Show · v1.16.4</span></footer>
+   <footer className="v2phonefooter">{hostToken&&!phonesOnly&&<Link className="v2small" href={`/display/${code}`}>Open TV display ↗</Link>}<span>The Know Show · v1.17.0</span></footer>
    </>}
  </main>;
 }

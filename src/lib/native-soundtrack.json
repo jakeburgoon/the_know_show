@@ -128,7 +128,8 @@
       "src": "/soundtrack/audio/regular-20.mp3",
       "duration": 28.128,
       "sourceFile": "Pressure Countdown 20 seconds.mp3",
-      "countdownSeconds": 20
+      "countdownSeconds": 20,
+      "bellAt": 24.1
     },
     {
       "id": "regular-30",
@@ -137,7 +138,8 @@
       "src": "/soundtrack/audio/regular-30.mp3",
       "duration": 36.048,
       "sourceFile": "Pessure Countdown 30 seconds.mp3",
-      "countdownSeconds": 30
+      "countdownSeconds": 30,
+      "bellAt": 32.1
     },
     {
       "id": "final-45",
@@ -146,7 +148,8 @@
       "src": "/soundtrack/audio/final-45.mp3",
       "duration": 48.048,
       "sourceFile": "Final Word Countdown 45 seconds.mp3",
-      "countdownSeconds": 45
+      "countdownSeconds": 45,
+      "bellAt": 44.9
     },
     {
       "id": "final-60",
@@ -155,7 +158,8 @@
       "src": "/soundtrack/audio/final-60.mp3",
       "duration": 64.056,
       "sourceFile": "Final Word Countdown 60 seconds.mp3",
-      "countdownSeconds": 60
+      "countdownSeconds": 60,
+      "bellAt": 59.9
     }
   ],
   "unreleasedArt": [

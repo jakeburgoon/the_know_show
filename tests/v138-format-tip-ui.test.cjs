@@ -4,7 +4,7 @@ test('new shows use Recall Bonus rather than asking the host for an answer forma
 test('Curtain Call suggestion is visible to host and players and rematch revisits category curation',()=>{assert.match(room,/if\(view\.phase==='finished'\)\{const formatTip=nextFormatTip\(view.settings\)/);assert.match(room,/ks-next-format-tip[\s\S]*?formatTip.title[\s\S]*?formatTip.text/);assert.match(room,/Ask your host about trying a different answer format next show/);assert.match(room,/type:'new-game'\},hostToken\)\)\{setSetupStep\(3\)/);assert.match(css,/\.ks-aftershow \.ks-next-format-tip/);});
 
 test('Green Room summarizes selected format, hides common-format controls by default and shows overrides',()=>{
- const panel=room.slice(room.indexOf('function PlayerAnswerSupport'),room.indexOf('function RoomMusicMenu'));
+ const panel=room.slice(room.indexOf('function PlayerAnswerSupport'),room.indexOf('function PlayerAgeOnly'));
  assert.match(room,/Answer format: \{formatSummary.title\}/);
  assert.match(panel,/!summary.individual&&PLAYER_SUPPORT\[level\]!==summary.defaultAccess&&<small>Customized/);
  assert.match(panel,/summary.individual\?<div className="ks-player-format-controls">\{controls\}<\/div>:<details className="ks-player-format-customize"><summary>Customize answer format/);

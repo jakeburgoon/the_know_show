@@ -25,12 +25,9 @@ test('dispute notification switches to host and scrolls to highlighted review ro
  assert.match(show,/ks-host-disputed/);
  assert.match(show,/autoReturnFromDispute\.current/);
 });
-test('music dropdown closes after selection and gives host and players instructions',()=>{
- assert.match(show,/menuRef\.current\.open=false/);
- assert.match(show,/Ask the host to press Play to start your selected music/);
- assert.match(show,/Open the music player and press Play/);
- assert.match(show,/Hide music player/);
- assert.match(show,/lastTrack\.current!==track\?\.id/);
+test('song request closes menu after successful enqueue and audio activation is explained',()=>{
+ const music=fs.readFileSync('src/components/RoomMusic.tsx','utf8');
+ assert.match(music,/menuRef\.current\.open=false/);assert.match(music,/Song added to the queue/);assert.match(music,/One tap is required by the browser/);assert.match(music,/Generate TV audio code/);
  assert.match(css,/\.v2phonehead:has\(\.ks-room-music\[open\]\)/);
 });
 test('How to Play guide is short, nontechnical and highlights bank size',()=>{

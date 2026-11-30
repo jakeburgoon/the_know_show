@@ -28,15 +28,9 @@ test('Green Room settings have a short name and no redundant music arrangement',
  assert.match(section,/Extra time/);
  assert.doesNotMatch(section,/Extra hints|Standard hints/);
 });
-test('host music player opens with the first track; tip shows once and fades',()=>{
- assert.match(room,/const \[open,setOpen\]=useState\(Boolean\(track\)\)/);
- assert.match(room,/firstPlayerMusicTip\.current=true;setShowMusicTip\(true\)/);
- assert.match(room,/setTimeout\(\(\)=>setShowMusicTip\(false\),9500\)/);
- assert.match(room,/Music<\/strong> icon at the top right/);
- assert.match(room,/phonesOnly&&hostToken&&<PhoneSoundtrack/);
- assert.match(room,/Press Play on the shared TV display/);
+test('native host music controls are available in Green Room and player header',()=>{
+ assert.match(room,/className="ks16-host-music"><MusicControls/);assert.match(room,/phonesOnly&&hostToken&&!audioController.own&&<AudioOutput/);assert.match(room,/<RoomMusicMenu/);assert.match(wizard,/Enable audio once/);
 });
-
-test('live support control, welcoming explanation, host startup tip and late review action are present',()=>{
- assert.match(room,/Player answer format/);assert.match(room,/more relaxing and enjoyable/);assert.match(room,/live-support-\$\{p.id\}/);assert.match(room,/Open <strong>Host View<\/strong> anytime to adjust settings or scores/);assert.match(room,/view.lastReview/);assert.match(room,/requestFeedbackPause/);
+test('live support control, welcoming explanation, late review action are present',()=>{
+ assert.match(room,/Player answer format/);assert.match(room,/more relaxing and enjoyable/);assert.match(room,/live-support-\$\{p.id\}/);assert.match(room,/Host controls/);assert.match(room,/view.lastReview/);assert.match(room,/requestFeedbackPause/);
 });
