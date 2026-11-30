@@ -5728,17 +5728,20 @@
             "prompt": "Which plate boundary occurs where two tectonic plates move away from each other?",
             "answer": "Divergent boundary",
             "aliases": [
-              "Divergent plate boundary"
+              "Divergent plate boundary",
+              "Divergent"
             ],
             "hint": "Mid-ocean ridges often form here.",
             "categoryId": "earth",
             "sourceStatus": "Not individually source-verified",
-            "sourceUrl": "",
             "distractors": [
               "Convergent boundary",
               "Transform boundary",
               "Subduction zone"
-            ]
+            ],
+            "enabled": true,
+            "extraTags": [],
+            "libraryRevision": 1
           },
           {
             "id": "legacy-earth-2",
