@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "tracks": [
+    {
+      "id": "cool-jazz",
+      "title": "Cool Jazz",
+      "kind": "genre",
+      "src": "/soundtrack/audio/cool-jazz.mp3",
+      "duration": 119.952,
+      "sourceFile": "Cool Jazz.mp3",
+      "art": "/soundtrack/art/cool-jazz.webp",
+      "sourceArt": "Cool Jazz.png"
+    },
+    {
+      "id": "indie-dream-pop",
+      "title": "Indie Dream Pop",
+      "kind": "genre",
+      "src": "/soundtrack/audio/indie-dream-pop.mp3",
+      "duration": 120.0,
+      "sourceFile": "The Know Show Indie Dream Pop Theme.mp3",
+      "art": "/soundtrack/art/indie-dream-pop.webp",
+      "sourceArt": "Indie Dream Pop.png"
+    },
+    {
+      "id": "retro-80s",
+      "title": "Retro 80s",
+      "kind": "genre",
+      "src": "/soundtrack/audio/retro-80s.mp3",
+      "duration": 127.512,
+      "sourceFile": "Retro 80s.mp3",
+      "art": "/soundtrack/art/retro-80s.webp",
+      "sourceArt": "Retro 80s.png"
+    },
+    {
+      "id": "americana",
+      "title": "Americana",
+      "kind": "genre",
+      "src": "/soundtrack/audio/americana.mp3",
+      "duration": 119.64,
+      "sourceFile": "Americana.mp3",
+      "art": "/soundtrack/art/americana.webp",
+      "sourceArt": "Americana.png"
+    },
+    {
+      "id": "cinematic",
+      "title": "Cinematic",
+      "kind": "genre",
+      "src": "/soundtrack/audio/cinematic.mp3",
+      "duration": 122.424,
+      "sourceFile": "The Know Show Cinematic Theme.mp3",
+      "art": "/soundtrack/art/cinematic.webp",
+      "sourceArt": "Cinematic.png"
+    },
+    {
+      "id": "disco-funk",
+      "title": "Disco Funk",
+      "kind": "genre",
+      "src": "/soundtrack/audio/disco-funk.mp3",
+      "duration": 118.8,
+      "sourceFile": "The Know Show Disco Funk Theme.mp3",
+      "art": "/soundtrack/art/disco-funk.webp",
+      "sourceArt": "Disco Funk.png"
+    },
+    {
+      "id": "christmas",
+      "title": "Christmas",
+      "kind": "genre",
+      "src": "/soundtrack/audio/christmas.mp3",
+      "duration": 120.0,
+      "sourceFile": "The Know Show Holiday Theme.mp3",
+      "art": "/soundtrack/art/christmas.webp",
+      "sourceArt": "Christmas.png"
+    },
+    {
+      "id": "90s-grunge-rock",
+      "title": "90s Grunge Rock",
+      "kind": "genre",
+      "src": "/soundtrack/audio/90s-grunge-rock.mp3",
+      "duration": 118.8,
+      "sourceFile": "The Know Show Grunge Rock Theme.mp3",
+      "art": "/soundtrack/art/90s-grunge-rock.webp",
+      "sourceArt": "90s Grunge Rock.png"
+    },
+    {
+      "id": "old-school-hip-hop",
+      "title": "Old School Hip Hop",
+      "kind": "genre",
+      "src": "/soundtrack/audio/old-school-hip-hop.mp3",
+      "duration": 121.224,
+      "sourceFile": "90s Hip Hop.mp3",
+      "art": "/soundtrack/art/old-school-hip-hop.webp",
+      "sourceArt": "Old School Hip Hop.png"
+    },
+    {
+      "id": "8-bit",
+      "title": "8 Bit",
+      "kind": "genre",
+      "src": "/soundtrack/audio/8-bit.mp3",
+      "duration": 119.52,
+      "sourceFile": "8 Bit.m4a",
+      "art": "/soundtrack/art/8-bit.webp",
+      "sourceArt": "8 bit.png"
+    },
+    {
+      "id": "opening-theme",
+      "title": "Opening Theme",
+      "kind": "opening",
+      "src": "/soundtrack/audio/opening-theme.mp3",
+      "duration": 29.232,
+      "sourceFile": "The Know Show Theme Song Intro.mp3",
+      "art": "/soundtrack/art/original-themes.webp",
+      "sourceArt": "Original Themes.png"
+    },
+    {
+      "id": "curtain-call-theme",
+      "title": "Curtain Call Theme",
+      "kind": "closing",
+      "src": "/soundtrack/audio/curtain-call-theme.mp3",
+      "duration": 61.632,
+      "sourceFile": "The Know Show Theme Song.mp3",
+      "art": "/soundtrack/art/original-themes.webp",
+      "sourceArt": "Original Themes.png"
+    },
+    {
+      "id": "regular-20",
+      "title": "Pressure Countdown \u00b7 20 seconds",
+      "kind": "regular",
+      "src": "/soundtrack/audio/regular-20.mp3",
+      "duration": 28.128,
+      "sourceFile": "Pressure Countdown 20 seconds.mp3",
+      "countdownSeconds": 20
+    },
+    {
+      "id": "regular-30",
+      "title": "Pressure Countdown \u00b7 30 seconds",
+      "kind": "regular",
+      "src": "/soundtrack/audio/regular-30.mp3",
+      "duration": 36.048,
+      "sourceFile": "Pessure Countdown 30 seconds.mp3",
+      "countdownSeconds": 30
+    },
+    {
+      "id": "final-45",
+      "title": "Final Word Countdown \u00b7 45 seconds",
+      "kind": "final",
+      "src": "/soundtrack/audio/final-45.mp3",
+      "duration": 48.048,
+      "sourceFile": "Final Word Countdown 45 seconds.mp3",
+      "countdownSeconds": 45
+    },
+    {
+      "id": "final-60",
+      "title": "Final Word Countdown \u00b7 60 seconds",
+      "kind": "final",
+      "src": "/soundtrack/audio/final-60.mp3",
+      "duration": 64.056,
+      "sourceFile": "Final Word Countdown 60 seconds.mp3",
+      "countdownSeconds": 60
+    }
+  ],
+  "unreleasedArt": [
+    {
+      "title": "Ancient Music",
+      "art": "/soundtrack/art/ancient-music.webp",
+      "sourceArt": "Ancient Music.png"
+    },
+    {
+      "title": "Gospel Choir",
+      "art": "/soundtrack/art/gospel-choir.webp",
+      "sourceArt": "Gospel Choir.png"
+    },
+    {
+      "title": "Halloween",
+      "art": "/soundtrack/art/halloween.webp",
+      "sourceArt": "Halloween.png"
+    },
+    {
+      "title": "Ragtime",
+      "art": "/soundtrack/art/ragtime.webp",
+      "sourceArt": "Ragtime.png"
+    },
+    {
+      "title": "Western",
+      "art": "/soundtrack/art/western.webp",
+      "sourceArt": "Western.png"
+    }
+  ]
+}
