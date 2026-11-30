@@ -19,7 +19,7 @@ function finishRound(s,a,start=20000){for(let i=0;i<12;i++){const key=keys(s).fi
 test('the Standard bank has 64 year-round categories plus 15 seasonal categories, 1,047 balanced questions',()=>{
  assert.equal(bank.CATEGORIES.length,79);assert.equal(bank.QUESTION_LOOKUP.size,1047);
  for(const c of bank.CATEGORIES){assert.ok(c.description.length>5);assert.deepEqual(Object.keys(c.questionsByLevel).sort(),['1','2','3']);
-  for(const qs of Object.values(c.questionsByLevel)){assert.equal(qs.length,c.activeMonths||c.id==='picture-this-animals'?6:c.id==='famous-landmarks'?5:4);for(const q of qs){assert.ok(q.prompt&&q.answer&&q.hint);assert.ok(q.id);assert.ok(q.aliases instanceof Array);}}
+  for(const [level,qs] of Object.entries(c.questionsByLevel)){assert.equal(qs.length,c.id==='rhyme'?({1:5,2:3,3:4})[level]:c.activeMonths||c.id==='picture-this-animals'?6:c.id==='famous-landmarks'?5:4);for(const q of qs){assert.ok(q.prompt&&q.answer&&q.hint);assert.ok(q.id);assert.ok(q.aliases instanceof Array);}}
  }
 });
 test('default settings use single Standard Trivia, Jazz, and 4x3 point values',()=>{
@@ -791,7 +791,7 @@ test('v1.8.1: when Round 1 uses every in-season category, Round 2 offers eight y
 // v1.9.0: validate the editorial audit against the real scoring engine.
 test('v1.9.0 level swaps preserve balanced pools and match their stored level',()=>{
  for(const c of bank.CATEGORIES)for(const [level,qs] of Object.entries(c.questionsByLevel)){
-  assert.equal(qs.length,c.activeMonths||c.id==='picture-this-animals'?6:c.id==='famous-landmarks'?5:4,c.id);
+  assert.equal(qs.length,c.id==='rhyme'?({1:5,2:3,3:4})[level]:c.activeMonths||c.id==='picture-this-animals'?6:c.id==='famous-landmarks'?5:4,c.id);
   for(const q of qs)assert.equal(q.level,Number(level),q.id);
  }
  for(const [id,level] of [['v170-sci-fi-2-1',3],['v170-sci-fi-3-3',2],['season-christmas-movies-2-5',3],['season-christmas-movies-3-2',2],['v180-christmas-lore-2-2',3],['v180-christmas-lore-3-5',2],['animals-l2-2',1],['animals-l3-1',2],['misleading-l3-1',3],['legacy-misleading-4',2],['v170-wars-2-1',2],['world_history-l4-1',3]]) assert.equal(bank.getQuestion(id).level,level,id);

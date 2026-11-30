@@ -488,3 +488,6 @@ Replaced the old small winner label and competing score listings with a dedicate
 
 ## v1.13.5 — Paid hints and Final Word clues
 Regular hints are now point-funded Reveal Answer Options and 50/50. Host free-hint controls are removed; regular written hints are archived. Final Word retains two 500-point written hints, with 29 of its 76 hint pairs revised. Exposure statistics now distinguish paid assistance. Apply `supabase/upgrade_v1_13_5.sql` to enable the expanded developer report. See `V135_PAID_HINTS_SETUP.md`.
+
+## v1.16.0 — Host Experience and Recall Bonus
+See V116_HOST_EXPERIENCE_SETUP.md for scope, scoring, installation and verification.

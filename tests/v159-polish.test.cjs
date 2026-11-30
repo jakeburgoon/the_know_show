@@ -19,7 +19,7 @@ test('results grant more time to see answers, and incorrect submissions alone ca
  assert.match(game,/Only submitted answers marked incorrect can be reviewed/);
  assert.match(show,/Think you got it right\?/);
  assert.match(show,/Ask the host to review your answer/);
- assert.match(show,/r&&!r\.correct&&r\.answer\.trim\(\)/);
+ assert.match(show,/r&&!r\.correct&&[^;]*?r\.answer\.trim\(\)/);
 });
 test('dispute notification switches to host and scrolls to highlighted review row',()=>{
  assert.match(show,/setFocusDispute\(true\);switchTab\('host'\)/);

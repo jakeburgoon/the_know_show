@@ -2,7 +2,7 @@ import { randomInt, randomUUID, createHash } from 'node:crypto';
 import { CATEGORIES, CATEGORY_FINALS, currentCatalog, getFinalQuestion, availableCategories, getQuestion, type Category, type FinalQuestion } from './questions';
 import {auditSelection,seenCount,type SelectionAudit} from './exposure';
 import {normalize,isCorrect,isCorrectForQuestion} from './answer-matching';
-import {individualCorrectPoints} from './playtest';
+import {individualCorrectPoints,recallScoring} from './playtest';
 import {AGE_SUPPORT,isAgeBand,isAdultAgeBand,type AgeBand} from './age-support';
 export {isCorrect,isCorrectForQuestion} from './answer-matching';
 
@@ -23,12 +23,12 @@ export type Mode='individual'|'teams';
 export type MusicStyle='jazz'|'indie'|'retro'|'game'|'bluegrass'|'cinematic'|'off';
 export type DisplayMode='tv'|'phones';
 export type ChoiceAccess='off'|'all'|'medium-hard'|'hard';
-export type AnswerStyle='written'|'choices'|'mixed'|'individual';
+export type AnswerStyle='written'|'choices'|'mixed'|'individual'|'recall';
 export function isChoiceAccess(v:unknown):v is ChoiceAccess{return typeof v==='string'&&['off','all','medium-hard','hard'].includes(v);}
 export function defaultChoiceAccess(s:Settings):ChoiceAccess{return s.answerStyle==='choices'?'all':s.answerStyle==='mixed'?(s.mixedAccess??'hard'):'off';}
 export type Settings={mode:Mode;answerSeconds:number;finalSeconds:number;normalHints:number;music:MusicStyle;arrangement:0|1;effects:boolean;displayMode?:DisplayMode;answerStyle?:AnswerStyle;mixedAccess?:'hard'|'medium-hard';answerFormatConfigured?:boolean;playerMusic?:boolean};
 export type Player={id:string;name:string;age?:number;ageBand?:AgeBand;score:number;hintsRemaining:number;bonusHints:number;bonusTimeSeconds:number;choiceAccess?:ChoiceAccess;requestedChoiceAccess?:ChoiceAccess;pendingChoiceAccess?:ChoiceAccess;joinedAt:number;doubleTakesRemaining:number};
-export type Submission={answer:string;at:number;correct:boolean;points:number;doubleTake:boolean;hintUsed:boolean;answerFormat?:'written'|'choices';assistance?:'written'|'provided-options'|'purchased-options'|'fifty-fifty';optionsPurchased?:boolean;fiftyFiftyPurchased?:boolean;responseMs?:number;initialCorrect?:boolean;overturned?:boolean;optionIndex?:number};
+export type Submission={answer:string;at:number;correct:boolean;points:number;doubleTake:boolean;hintUsed:boolean;answerFormat?:'written'|'choices';assistance?:'written'|'provided-options'|'purchased-options'|'fifty-fifty';optionsPurchased?:boolean;fiftyFiftyPurchased?:boolean;responseMs?:number;initialCorrect?:boolean;overturned?:boolean;optionIndex?:number;recallBonus?:number;speedBonus?:number;baseAward?:number};
 export type ActiveQuestion={hintPurchases?:Record<string,RegularHintPurchases>;choiceSnapshot?:Record<string,ChoiceAccess>;drafts?:Record<string,{answer:string;doubleTake:boolean}>;key:string;questionId:string;introUntilAt:number;startedAt?:number;deadlineAt?:number;answers:Record<string,Submission>;hintUsers:string[];turnId?:string;stealId?:string;stealTurn?:boolean};
 export type Resolution={hintPurchases?:Record<string,RegularHintPurchases>;reviewedIds?:string[];resumePhase?:'board'|'draft'|'final-wager';feedbackPauseUntil?:number;round?:0|1;key:string;questionId:string;answer:string;category:string;points:number;answers:Record<string,Submission>;finishedAt:number;endsAt:number;disputeIds:string[];skipped?:boolean;noShow?:boolean;hintUsers?:string[];eligibleSeats?:number;revealedAt?:number};
 export type FinalState={reviewedIds?:string[];feedbackPauseUntil?:number;drafts?:Record<string,string>;purchasedHints?:Record<string,number>;purchasedHintsUsed?:Record<string,number>;revealedHints?:Record<string,number>;id:string;wagers:Record<string,number>;answers:Record<string,Submission>;startedAt?:number;deadlineAt?:number;endsAt?:number;disputeIds:string[];noShow?:boolean};
@@ -211,10 +211,11 @@ function closeQuestion(s:GameState,now:number,skipped=false){
 }
 function correctPoints(s:GameState,a:ActiveQuestion,p:Player,at:number,doubleTake=false){
  const base=roundPoints(s,a.key);
- if(s.settings.mode==='teams')return a.stealTurn?Math.floor(base/2):base;
+ if(s.settings.mode==='teams'){const award=a.stealTurn?Math.floor(base/2):base;return award+(s.settings.answerStyle==='recall'&&!activeChoices(a,p)?Math.round(award/4):0);}
  const duration=s.settings.answerSeconds*1000;
  const elapsed=Math.max(0,at-(a.startedAt??at));
  const hasChoices=activeChoices(a,p);
+ if(s.settings.answerStyle==='recall')return recallScoring(base,elapsed,duration,hasChoices,doubleTake).points;
  return individualCorrectPoints(base,elapsed,duration,hasChoices,doubleTake);
 }
 function storeSubmission(s:GameState,p:Player,answer:string,now:number,useDoubleTake=false){
@@ -227,7 +228,9 @@ function storeSubmission(s:GameState,p:Player,answer:string,now:number,useDouble
  const correct=isCorrectForQuestion(answer,q);
  if(useDoubleTake){assert(s.settings.mode==='individual'&&p.doubleTakesRemaining>0,'No Double Takes remaining.');p.doubleTakesRemaining--;}
  const points=correct?correctPoints(s,a,p,now,useDoubleTake):0;
- a.answers[p.id]={answer,at:now,correct,points,doubleTake:useDoubleTake,hintUsed:a.hintUsers.includes(p.id),answerFormat:usesChoices?'choices':'written',assistance:purchases?.fiftyFifty?'fifty-fifty':purchases?.options?'purchased-options':usesChoices?'provided-options':'written',optionsPurchased:!!purchases?.options,fiftyFiftyPurchased:!!purchases?.fiftyFifty,responseMs:Math.max(0,now-(a.startedAt??now)),initialCorrect:correct,optionIndex:usesChoices?[q.answer,...(q.distractors??[])].indexOf(answer):undefined};
+ const base=roundPoints(s,a.key),teamBase=a.stealTurn?Math.floor(base/2):base;
+ const bonuses=s.settings.answerStyle==='recall'&&correct?(s.settings.mode==='teams'?{recallBonus:usesChoices?0:Math.round(teamBase/4),speedBonus:0}:recallScoring(base,now-(a.startedAt??now),s.settings.answerSeconds*1000,usesChoices,useDoubleTake)):undefined;
+ a.answers[p.id]={answer,at:now,correct,points,baseAward:s.settings.answerStyle==='recall'?(s.settings.mode==='teams'?teamBase:base*(useDoubleTake?2:1)):undefined,recallBonus:bonuses?.recallBonus,speedBonus:bonuses?.speedBonus,doubleTake:useDoubleTake,hintUsed:a.hintUsers.includes(p.id),answerFormat:usesChoices?'choices':'written',assistance:purchases?.fiftyFifty?'fifty-fifty':purchases?.options?'purchased-options':usesChoices?'provided-options':'written',optionsPurchased:!!purchases?.options,fiftyFiftyPurchased:!!purchases?.fiftyFifty,responseMs:Math.max(0,now-(a.startedAt??now)),initialCorrect:correct,optionIndex:usesChoices?[q.answer,...(q.distractors??[])].indexOf(answer):undefined};
  if(s.settings.mode==='teams') {
    if(correct||a.stealTurn||s.players.length<2)closeQuestion(s,now);
    else nextSteal(s,now);
@@ -368,7 +371,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    if(opts.mode!==undefined){assert(['individual','teams'].includes(opts.mode),'Invalid mode.');assert(s.players.length<=seatLimit(opts.mode),'Teams support up to eight joined seats. Start a new room to change modes.');s.settings.mode=opts.mode;if(opts.mode==='teams')for(const p of s.players)delete p.ageBand;}
    for(const k of ['answerSeconds','finalSeconds'] as const){const v=opts[k];if(v!==undefined){assert(Number.isInteger(v)&&v>=0&&v<=120,`Invalid ${k}.`);s.settings[k]=v;}}
    if(opts.mixedAccess!==undefined){assert(['hard','medium-hard'].includes(opts.mixedAccess),'Invalid mixture.');s.settings.mixedAccess=opts.mixedAccess;}
-   if(opts.answerStyle!==undefined){assert(['written','choices','mixed','individual'].includes(opts.answerStyle),'Invalid answer style.');const changed=!s.settings.answerFormatConfigured||s.settings.answerStyle!==opts.answerStyle||opts.mixedAccess!==undefined&&opts.mixedAccess!==original.settings.mixedAccess;s.settings.answerStyle=opts.answerStyle;s.settings.answerFormatConfigured=true;if(changed)for(const p of s.players){p.choiceAccess=opts.answerStyle==='individual'&&p.requestedChoiceAccess!==undefined?p.requestedChoiceAccess:defaultChoiceAccess(s.settings);delete p.pendingChoiceAccess;}}
+   if(opts.answerStyle!==undefined){assert(['written','choices','mixed','individual','recall'].includes(opts.answerStyle),'Invalid answer style.');const changed=!s.settings.answerFormatConfigured||s.settings.answerStyle!==opts.answerStyle||opts.mixedAccess!==undefined&&opts.mixedAccess!==original.settings.mixedAccess;s.settings.answerStyle=opts.answerStyle;s.settings.answerFormatConfigured=true;if(changed)for(const p of s.players){p.choiceAccess=opts.answerStyle==='individual'&&p.requestedChoiceAccess!==undefined?p.requestedChoiceAccess:defaultChoiceAccess(s.settings);delete p.pendingChoiceAccess;}}
    if(opts.displayMode!==undefined){assert(['tv','phones'].includes(opts.displayMode),'Invalid display mode.');s.settings.displayMode=opts.displayMode;}
    if(opts.music!==undefined){assert(['jazz','indie','retro','game','bluegrass','cinematic','off'].includes(opts.music),'Invalid music.');s.settings.music=opts.music;}
    if(opts.arrangement!==undefined){assert(opts.arrangement===0||opts.arrangement===1,'Invalid arrangement.');s.settings.arrangement=opts.arrangement;}
@@ -444,7 +447,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    else if(action.kind==='fifty-fifty'){assert(activeChoices(a,p),'Reveal answer options first.');assert(!purchases.fiftyFifty,'Already purchased 50/50.');}
    else throw new GameError('Unknown hint.');
    const q=getQuestion(a.questionId)!;answerOptions(q.answer,q.distractors,q.id,p.id);
-   const price=regularHintPrice(roundPoints(s,a.key));assert(p.score>=price,`You need at least ${price} points to purchase this hint.`);
+   const price=action.kind==='options'&&s.settings.answerStyle==='recall'?0:regularHintPrice(roundPoints(s,a.key));assert(price===0||p.score>=price,`You need at least ${price} points to purchase this hint.`);
    p.score-=price;
    if(action.kind==='options'){purchases.options=true;if(a.drafts)delete a.drafts[p.id];}
    else purchases.fiftyFifty=true;
@@ -498,6 +501,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    const ids=s.phase==='results'?s.resolution?.disputeIds:s.final?.disputeIds;assert(ids,'No results.');assert(!ids.includes(p.id),'You already requested review.');
    const submitted=s.phase==='results'?s.resolution?.answers[p.id]:s.final?.answers[p.id];
    assert(submitted&&!submitted.correct&&submitted.answer.trim()&&submitted.answer!=='(no answer)','Only submitted answers marked incorrect can be reviewed.');
+   if(s.settings.answerStyle==='recall')assert(submitted.answerFormat!=='choices','Only written answers can be reviewed.');
    if(s.phase==='results'){s.resolution!.disputeIds.push(p.id);}else{s.final!.disputeIds.push(p.id);}log(s,`${p.name} requested a ruling review.`);break;
  }
  case 'resolve-dispute':{
@@ -506,7 +510,8 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    assert(r,'No submitted answer for this player.');
    if(r.correct!==action.correct){r.initialCorrect??=r.correct;r.overturned=true;p.score-=r.points;r.correct=action.correct;
      if(s.phase==='results'){const a=s.resolution!;const base=a.points;r.points=action.correct?(s.settings.mode==='individual'?base*(r.doubleTake?2:1):base):0;
-       // Overrides award only the base: do not award a speculative speed bonus.
+       // A successful written-answer review earns recall, but no speculative speed bonus.
+       if(s.settings.answerStyle==='recall'){r.recallBonus=action.correct&&r.answerFormat==='written'?Math.round((s.settings.mode==='teams'?(r.baseAward??base):base)/4):0;r.speedBonus=0;r.points=action.correct?(r.baseAward??base*(r.doubleTake?2:1))+r.recallBonus:0;}
      }else{r.points=action.correct?(s.final?.wagers[p.id]??0):-(s.final?.wagers[p.id]??0);}
      p.score+=r.points;
    }
@@ -612,7 +617,7 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    mySubmission:me?s.active.answers[me.id]?.answer:undefined,
    myDraft:me?s.active.drafts?.[me.id]?.answer:undefined,
    myDeadlineAt:me?(s.active.deadlineAt??0)+me.bonusTimeSeconds*1000:undefined,
-   myHintPrice:regularHintPrice(roundPoints(s,s.active.key)),
+   myHintPrice:me&&s.settings.answerStyle==='recall'&&!activeChoices(s.active,me)?0:regularHintPrice(roundPoints(s,s.active.key)),
    myHintPurchases:me?s.active.hintPurchases?.[me.id]:undefined,
    myChoices:(me&&activeChoices(s.active,me)&&(s.settings.mode==='individual'||(s.active.stealTurn?s.active.stealId:s.active.turnId)===me.id))?visibleOptions(s.active,me,q):undefined,
    // Only the purchasing player receives the original four choices after 50/50.

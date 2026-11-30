@@ -7,21 +7,11 @@ const game=fs.readFileSync('src/lib/game.ts','utf8');
 const home=fs.readFileSync('src/app/page.tsx','utf8');
 const guide=fs.readFileSync('src/app/guide/page.tsx','utf8');
 const css=fs.readFileSync('src/app/globals.css','utf8');
-test('individual/phones/choices are selected by default, without needing to touch the options',()=>{
- assert.match(game,/mode:'individual'/);
- assert.match(game,/displayMode:'phones',answerStyle:'choices'/);
- assert.match(wizard,/settings\.mode:step===1\?\(settings\.displayMode\?\?'phones'\)/);
- assert.match(wizard,/onClick=\{\(\)=>setSelected\(opt\.value\)\}/);
- assert.match(wizard,/onClick=\{\(\)=>void next\(\)\}/);
+test('individual and phones are defaults; new rooms use recall',()=>{
+ assert.match(game,/mode:'individual'/);assert.match(game,/displayMode:'phones'/);assert.match(wizard,/settings.mode:settings.displayMode/);assert.match(wizard,/setSelected\(o.value\)/);assert.match(wizard,/answerStyle:'recall'/);assert.match(fs.readFileSync('src/app/api/rooms/route.ts','utf8'),/state.settings.answerStyle='recall'/);
 });
-test('onboarding is three questions and the return path is cumulative',()=>{
- assert.match(room,/Math\.min\(3,Math\.max\(0,Number\(localStorage\.getItem/);
- assert.match(room,/setupStep<3/);
- assert.match(room,/setupStep>=3/);
- assert.match(room,/Review the three setup questions/);
- assert.match(home,/Make three quick choices/);
- assert.match(guide,/three quick choices/);
- assert.match(guide,/Review each player’s answer format/);
+test('onboarding is six steps and the return path is cumulative',()=>{
+ assert.match(room,/setupStep<SETUP_STEPS/);assert.match(room,/setupStep>=SETUP_STEPS/);assert.match(room,/Review show setup/);assert.match(room,/setup16/);assert.match(home,/Set up your show/);assert.match(guide,/review game settings/);
 });
 test('support slider changes just the selected player and does not touch global styles',()=>{
  assert.match(room,/PLAYER_SUPPORT=\['off','hard','medium-hard','all'\]/);
@@ -33,7 +23,7 @@ test('Green Room settings have a short name and no redundant music arrangement',
  const start=room.indexOf('<details className="ks-lobby-extras">');
  const end=room.indexOf('</details>',start);
  const section=room.slice(start,end);
- assert.match(section,/<summary>Additional settings<\/summary>/);
+ assert.match(section,/<summary>Game Settings/);assert.match(section,/Final Word time/);
  assert.doesNotMatch(section,/Soundtrack arrangement|Additional settings &amp; accommodations/);
  assert.match(section,/Extra time/);
  assert.doesNotMatch(section,/Extra hints|Standard hints/);

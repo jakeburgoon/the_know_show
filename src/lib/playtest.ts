@@ -11,8 +11,17 @@ export function playtestSelection(entries:PlaytestEntry[],{keys,category,kind,le
 export const playtestBase=(level:number|null,round:1|2)=>(([100,300,500][(level??1)-1])??100)*round;
 // Same speed formula used by individual live-game scoring.
 export function individualCorrectPoints(base:number,elapsedMs:number,durationMs:number,choices:boolean,doubleTake:boolean){const bonus=durationMs?Math.round(base*(choices ? 0.10 : 0.25)*Math.max(0,1-Math.max(0,elapsedMs)/durationMs)/5)*5:0;return base*(doubleTake?2:1)+bonus;}
-export function playtestResult(q:PlaytestEntry,answer:string,config:{base:number;elapsedMs:number;durationMs:number;choices:boolean;doubleTake:boolean;wager:number}){
- const correct=!!answer.trim()&&isCorrectForQuestion(answer,q);return {correct,points:q.kind==='final'?(correct?config.wager:-config.wager):correct?individualCorrectPoints(config.base,config.elapsedMs,config.durationMs,config.choices,config.doubleTake):0};
+/** v1.16 scoring: a fixed recall reward plus a modest time-tier bonus. */
+export function recallScoring(base:number,elapsedMs:number,durationMs:number,choices:boolean,doubleTake:boolean){
+ const recallBonus=choices?0:Math.round(base/4);
+ const fraction=durationMs>0?Math.max(0,elapsedMs)/durationMs:1;
+ const rate=fraction<1/3?0.10:fraction<2/3?0.05:0;
+ const speedBonus=Math.round(base*rate*(choices?0.5:1));
+ const awardedBase=base*(doubleTake?2:1);
+ return {awardedBase,recallBonus,speedBonus,points:awardedBase+recallBonus+speedBonus};
+}
+export function playtestResult(q:PlaytestEntry,answer:string,config:{base:number;elapsedMs:number;durationMs:number;choices:boolean;doubleTake:boolean;wager:number;recall?:boolean}){
+ const correct=!!answer.trim()&&isCorrectForQuestion(answer,q);return {correct,points:q.kind==='final'?(correct?config.wager:-config.wager):correct?(config.recall?recallScoring(config.base,config.elapsedMs,config.durationMs,config.choices,config.doubleTake).points:individualCorrectPoints(config.base,config.elapsedMs,config.durationMs,config.choices,config.doubleTake)):0};
 }
 
 export const PLAYTEST_LEVELS=[1,2,3] as const;

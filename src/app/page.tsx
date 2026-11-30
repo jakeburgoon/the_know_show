@@ -55,7 +55,7 @@ export default function Home() {
       <div className="v11entryheading"><h2 id="v11startheading">Ready to play?</h2></div>
       <div className="v11entrygrid">
         <section className="v11entrycard v11createcard" aria-labelledby="v11createheading"><div className="v11cardtop"><div className="v11cardicon"><Clapperboard size={21}/></div><h3 id="v11createheading">Host a show</h3></div>
-          <p>Make three quick choices, invite players, and start the show.</p>
+          <p>Set up your show, invite players, and get ready to play.</p>
           <form className="ks-host-entry" onSubmit={e=>{e.preventDefault();void createRoom();}}>
             {needsPasscode&&<div className="ks-host-passcode"><label htmlFor="passcode" className="v11fieldlabel">Hosting passcode</label>
               <input id="passcode" className="v11field" type="password" value={passcode} onChange={e=>setPasscode(e.target.value)} autoComplete="off" required autoFocus/></div>}
@@ -74,6 +74,6 @@ export default function Home() {
     <section className="ks-display-entry" aria-label="Connect a TV Display"><h3>Connect a TV Display</h3><p>Use a spare device or compatible TV browser. This does not join as a player.</p><form onSubmit={e=>{e.preventDefault();if(displayCode.length!==6){setDisplayError('Enter the six-character show code.');return;}router.push(`/display/${displayCode}`);}}><label htmlFor="display-code">Show code</label><input id="display-code" className="v11field v11codefield" value={displayCode} onChange={e=>{setDisplayCode(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,6));setDisplayError('');}} maxLength={6} autoCapitalize="characters" placeholder="ABC234"/>{displayError&&<p role="alert">{displayError}</p>}<button type="submit" className="v11action v11actionnavy">Connect display <ArrowRight size={19}/></button></form></section>
     <div className="v11featureline ks-entry-features" aria-label="How the game works"><span><Users size={17}/> 2–16 players</span><span><PenLine size={17}/> Answer your way</span><span><UsersRound size={17}/> Individuals or teams</span></div>
     <section className="v11showstrip" aria-label="Game highlights"><div><Sparkles size={20}/><strong>Choose from over 70 categories</strong><span>Over 1,000 questions, including seasonal and visual trivia.</span></div><div><Check size={20}/><strong>Take on 25 questions</strong><span>Two rounds of 12, plus one final question.</span></div><div><Copy size={20}/><strong>Make it yours</strong><span>Use hints and try to double your points.</span></div></section>
-    <footer className="v11landingfooter"><span>ROUND 1 · ROUND 2 · THE FINAL WORD</span><span>The Know Show v1.15.0</span></footer>
+    <footer className="v11landingfooter"><span>ROUND 1 · ROUND 2 · THE FINAL WORD</span><span>The Know Show v1.16.0</span></footer>
   </main>;
 }

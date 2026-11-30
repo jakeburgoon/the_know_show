@@ -24,7 +24,7 @@ test('host pairing is visible outside additional settings, preserves player cred
  const extras=room.indexOf('<details className="ks-lobby-extras">');
  const pair=room.indexOf('<details className="ks-lobby-pair ks-lobby-host-pair">');
  assert.ok(room.indexOf('</details>',extras)<pair);
- assert.match(room,/if\(paired\)\{setSetupStep\(3\)/);
+ assert.match(room,/if\(paired\)\{setSetupStep\(SETUP_STEPS\)/);
  assert.match(room,/switchTab\(playerToken\?'player':'host'\)/);
  assert.match(room,/if\(p\)localStorage.setItem\(`knowshow:\$\{code\}:player`,p\)/);
 });

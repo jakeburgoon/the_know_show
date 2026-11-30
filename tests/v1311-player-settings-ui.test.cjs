@@ -16,8 +16,7 @@ test('dispute review preserves first disputed player targeting for both regular 
  assert.match(room,/if\(!disputes\.length\)\{setFocusDispute\(false\);return;\}/);
 });
 test('joined-player lobby has names and current format without score or legacy hints',()=>{
- assert.match(room,/ks-joined-waiting[\s\S]*?Waiting for the host to start the show/);
- assert.match(room,/ks-joined-list[\s\S]*?view\.players\.map\(p=>/);
+ const green=fs.readFileSync('src/components/GreenRoom.tsx','utf8');assert.match(room,/<GreenRoomWelcome view=\{view\} meId=/);assert.match(green,/Waiting for the host to start the show/);assert.match(green,/view\.players\.map\(p=>/);
  assert.doesNotMatch(room,/regular-game hints remaining/);
  assert.match(room,/!\['lobby','results','final-results','final-wager','final-question'\]\.includes\(view\.phase\)/);
 });
