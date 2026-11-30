@@ -8,6 +8,6 @@ test('full rules distinguish answer disputes and time-limited feedback breaks',(
  assert.match(guide,/before the next question is selected/);assert.match(guide,/pauses until the host decides/);assert.match(guide,/one shared five-second break/);assert.match(guide,/resumes even if you are still writing/);
 });
 test('gear quick rules are four compact reminders with Double Take only in individual mode',()=>{
- const quick=room.match(/<details className="ks-player-quick-rules">.*?<\/details>/s)[0];
+ const quick=room.match(/<details className="ks-player-quick-rules"[^>]*>.*?<\/details>/s)[0];
  assert.equal((quick.match(/<li>/g)||[]).length,4);assert.match(quick,/50\/50 costs 25% of base points/);assert.match(quick,/Recall Bonus/);assert.match(quick,/view.settings.mode==='individual'&&<li><strong>Double Take/);assert.match(quick,/Review:/);assert.match(quick,/500 each/);assert.ok(quick.replace(/<[^>]+>/g,' ').replace(/\{[^}]+\}/g,' ').trim().split(/\s+/).length<=70);
 });

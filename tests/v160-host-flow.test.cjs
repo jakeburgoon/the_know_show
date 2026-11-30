@@ -23,7 +23,7 @@ test('Green Room settings have a short name and no redundant music arrangement',
  const start=room.indexOf('<details className="ks-lobby-extras">');
  const end=room.indexOf('</details>',start);
  const section=room.slice(start,end);
- assert.match(section,/<summary>Game Settings/);assert.match(section,/Final Word time/);
+ assert.match(section,/<summary>Game Settings/);assert.match(section,/<TimerPresets/);
  assert.doesNotMatch(section,/Soundtrack arrangement|Additional settings &amp; accommodations/);
  assert.match(section,/Extra time/);
  assert.doesNotMatch(section,/Extra hints|Standard hints/);
@@ -38,5 +38,5 @@ test('host music player opens with the first track; tip shows once and fades',()
 });
 
 test('live support control, welcoming explanation, host startup tip and late review action are present',()=>{
- assert.match(room,/Player answer format/);assert.match(room,/more relaxing and enjoyable/);assert.match(room,/live-support-\$\{p.id\}/);assert.match(room,/Open <strong>Host View<\/strong> anytime to adjust settings, answer format, or scores/);assert.match(room,/view.lastReview/);assert.match(room,/requestFeedbackPause/);
+ assert.match(room,/Player answer format/);assert.match(room,/more relaxing and enjoyable/);assert.match(room,/live-support-\$\{p.id\}/);assert.match(room,/Open <strong>Host View<\/strong> anytime to adjust settings or scores/);assert.match(room,/view.lastReview/);assert.match(room,/requestFeedbackPause/);
 });

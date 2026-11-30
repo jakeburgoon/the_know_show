@@ -10,6 +10,6 @@ test('Green Room summarizes selected format, hides common-format controls by def
  assert.match(panel,/summary.individual\?<div className="ks-player-format-controls">\{controls\}<\/div>:<details className="ks-player-format-customize"><summary>Customize answer format/);
  assert.match(panel,/summary.individual&&player.requestedChoiceAccess!==undefined/);
  assert.match(panel,/const controls=<[\s\S]*?Age-based suggestion/);
- assert.match(room,/view.settings.answerStyle==='individual'\?<AnswerFormatPicker/);
+ assert.match(room,/view.settings.answerStyle==='individual'&&<AnswerFormatPicker/);
  assert.match(css,/\.ks-player-format-customize\[open\]>summary svg/);
 });
