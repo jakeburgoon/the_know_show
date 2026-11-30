@@ -8,6 +8,7 @@ import HostWizard from './HostWizard';
 import {SUPER_CATEGORIES,tagsForCategory} from '@/lib/category-taxonomy';
 import {nextFormatTip,lobbyFormatSummary} from '@/lib/answer-format-tip';
 import QuestionVisual from './QuestionVisual';
+import {GameBoard,AnswerForm,ChoiceForm} from './GameControls';
 import {SUNO_SOUNDTRACKS,sunoEmbedUrl} from '@/lib/suno-catalog';
 import {AGE_BANDS,AGE_LABELS,AGE_SUPPORT,isAdultAgeBand,type AgeBand} from '@/lib/age-support';
 import type {Action,GameView as BaseGameView,MusicStyle,Player,Settings} from '@/lib/game';
@@ -81,10 +82,7 @@ function AnswerReveal({view,now,final=false,feedback=false,requestPause}:{view:G
  </section>;
 }
 function Board({view,onChoose}:{view:GameView;onChoose?:(key:string)=>void}){
- return <div className="v2board">{view.selected[view.round].map(id=>{
-  const cat=view.categories.find(c=>c.id===id);return <div className="v2boardcol" key={id}><div className="v2boardcat">{cat?.name||id}</div>
-    {view.roundValues[view.round].map((value,i)=>{const key=`${id}:${i}`,used=view.usedKeys.includes(key);return <button type="button" key={key} disabled={!onChoose||used} className={'v2tile '+(used?'used':'')} onClick={()=>onChoose?.(key)}>{used?'':fmt(value)}</button>;})}</div>;
- })}</div>;
+ return <GameBoard columns={view.selected[view.round].map(id=>({id,name:view.categories.find(c=>c.id===id)?.name||id,tiles:view.roundValues[view.round].map((value,i)=>{const key=`${id}:${i}`;return {key,value,used:view.usedKeys.includes(key)};})}))} onChoose={onChoose}/>;
 }
 function HostFeaturedPicker({view,busy,onChange}:{view:GameView;busy:boolean;onChange:(ids:string[])=>void}){
  const [search,setSearch]=useState('');
@@ -296,12 +294,6 @@ function BrandedRoomLoading(){
      <div className="ks-stage-loading-meter" aria-hidden="true"><span/></div>
    </div>
  </main>;
-}
-function ChoiceForm({choices,layout,onSubmit,disabled}:{choices:string[];layout?:string[];onSubmit:(answer:string)=>void;disabled:boolean}){
- return <div className="v12choices" role="group" aria-label="Choose one answer"><p>Choose your answer — one tap locks it in.</p><div className="v12choicegrid">{(layout??choices).map((choice,i)=>{const eliminated=!choices.includes(choice);return <button type="button" key={choice} disabled={disabled||eliminated} className={'v12choice'+(eliminated?' ks-choice-eliminated':'')} aria-label={eliminated?`${String.fromCharCode(65+i)}. ${choice} — eliminated by 50/50`:undefined} onClick={()=>{if(!eliminated)onSubmit(choice);}}><span aria-hidden="true">{String.fromCharCode(65+i)}</span><strong>{choice}</strong>{eliminated&&<small aria-hidden="true">Eliminated</small>}</button>;})}</div></div>;
-}
-function AnswerForm({value,onChange,onSubmit,disabled,label='Your answer'}:{value:string;onChange:(value:string)=>void;onSubmit:(value:string)=>void;disabled:boolean;label?:string;key?:string}){
- return <form className="v2answerform" onSubmit={e=>{e.preventDefault();if(value.trim()){e.currentTarget.querySelector('input')?.blur();onSubmit(value.trim());}}}><label>{label}<input maxLength={200} placeholder="Type your answer" value={value} onChange={e=>onChange(e.target.value)} disabled={disabled}/></label><button type="submit" disabled={disabled||!value.trim()}>Lock answer</button></form>;
 }
 function activeForDraft(view:GameView,id?:string){return Boolean(view.active&&(view.settings.mode==='individual'||view.active.answeringId===id));}
 export default function ShowRoom(props:{displayOnly?:boolean}){return <FeedbackProvider><ShowRoomContent {...props}/></FeedbackProvider>;}

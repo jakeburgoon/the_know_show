@@ -1,3 +1,12 @@
+# v1.15.0 — Question library management (release candidate)
+
+- Consolidates the published question editor, draft and revision history, Recently Revised, image uploads, and isolated targeted playtest with v1.14.1–v1.14.3 party improvements.
+- Up to 16 individuals / 8 teams; private category voting for 9–16 individuals; Topics browser and host-featured categories; gold selection controls; Double Take and 50/50 above the answer area; eliminated options remain visible and disabled.
+- Live library snapshots are pinned at show start; category selection and gameplay use that catalog. Developer playtests read published revisions without recording room or exposure history.
+- The production migration is additive. Use `supabase/upgrade_v1_15_production.sql` only after Preview verification and backup. Do not copy Preview's database or revision watermark into Production.
+- Preview edits must be explicitly approved and imported as baseline question records with any image assets before final production rollout. No Preview records are included in this candidate. Permanent hard deletion is deferred; disable unwanted content and omit experimental IDs from transfer.
+- Future Recall Bonus, Speed Bonus tiers, Final Word redesign and native audio are not included. See V115_RELEASE_CANDIDATE.md.
+
 # v1.14.3 — Advantage controls and gold selection states
 
 - Host-featured categories, category ballots, Topic navigation and Final Word hint tiles use a shared solid gold selected state.

@@ -19,7 +19,7 @@ test('16 individual seats, 8 teams and mode changes cannot bypass capacity',()=>
  const teams=setup(8,'teams');assert.equal(g.makeView(teams,host,0,now).maxSeats,8);assert.throws(()=>g.joinGame(teams,'Team 9'),/room is full/);
 });
 test('host picks only: validation, seasonal availability, disabled IDs, view privacy',()=>{
- let s=setup();const player={kind:'player',id:s.players[0].id};const off=bank.CATEGORIES.find(c=>c.activeMonths&&!categories.includes(c)).id;
+ let s=setup();const player={kind:'player',id:s.players[0].id};const off=bank.CATEGORIES.find(c=>c.activeMonths&&!categories.some(x=>x.id===c.id)).id;
  for(const ids of [[...regular], [regular[0],regular[0]],['missing'],[off],null])assert.throws(()=>g.mutate(s,{type:'set-featured-categories',categoryIds:ids},host,now),g.GameError);
  assert.throws(()=>g.mutate(s,{type:'set-featured-categories',categoryIds:[regular[0]]},player,now),/Only the host/);
  s.disabledCategoryIds=[regular[0]];assert.throws(()=>g.mutate(s,{type:'set-featured-categories',categoryIds:[regular[0]]},host,now),/unavailable/);
