@@ -28,6 +28,6 @@ test('QR join, manual player join code and host-history persistence are preserve
  assert.match(page,/id="room-code"/);
  assert.match(page,/Join with code/);
  assert.match(page,/knowshow:hostHistoryId/);
- assert.match(page,/The Know Show v1\.16\.2/);
- assert.equal(JSON.parse(fs.readFileSync('package.json','utf8')).version,'1.16.2');
+ assert.match(page,/The Know Show v1\.16\.4/);
+ assert.equal(JSON.parse(fs.readFileSync('package.json','utf8')).version,'1.16.4');
 });

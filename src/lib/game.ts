@@ -5,7 +5,7 @@ import {normalize,isCorrect,isCorrectForQuestion} from './answer-matching';
 import {individualCorrectPoints,recallScoring} from './playtest';
 import {AGE_SUPPORT,isAgeBand,isAdultAgeBand,type AgeBand} from './age-support';
 export {isCorrect,isCorrectForQuestion} from './answer-matching';
-import {TIMING_PRESETS,timingPreset,validTimingPair,RESULT_TIMING,resultDuration} from './timing';
+import {TIMING_PRESETS,timingPreset,validTimingPair,RESULT_TIMING,resultDuration,CATEGORY_PREVIEW_MS,QUESTION_PREVIEW_MS} from './timing';
 
 export const MAX_SEATS=16;
 export const MAX_TEAMS=8;
@@ -30,7 +30,7 @@ export function defaultChoiceAccess(s:Settings):ChoiceAccess{return s.answerStyl
 export type Settings={mode:Mode;answerSeconds:number;finalSeconds:number;normalHints:number;music:MusicStyle;arrangement:0|1;effects:boolean;displayMode?:DisplayMode;answerStyle?:AnswerStyle;mixedAccess?:'hard'|'medium-hard';answerFormatConfigured?:boolean;playerMusic?:boolean};
 export type Player={id:string;name:string;age?:number;ageBand?:AgeBand;score:number;hintsRemaining:number;bonusHints:number;bonusTimeSeconds:number;choiceAccess?:ChoiceAccess;requestedChoiceAccess?:ChoiceAccess;pendingChoiceAccess?:ChoiceAccess;joinedAt:number;doubleTakesRemaining:number};
 export type Submission={answer:string;at:number;correct:boolean;points:number;doubleTake:boolean;hintUsed:boolean;answerFormat?:'written'|'choices';assistance?:'written'|'provided-options'|'purchased-options'|'fifty-fifty';optionsPurchased?:boolean;fiftyFiftyPurchased?:boolean;responseMs?:number;initialCorrect?:boolean;overturned?:boolean;optionIndex?:number;recallBonus?:number;speedBonus?:number;baseAward?:number};
-export type ActiveQuestion={hintPurchases?:Record<string,RegularHintPurchases>;choiceSnapshot?:Record<string,ChoiceAccess>;drafts?:Record<string,{answer:string;doubleTake:boolean}>;key:string;questionId:string;introUntilAt:number;startedAt?:number;deadlineAt?:number;answers:Record<string,Submission>;hintUsers:string[];turnId?:string;stealId?:string;stealTurn?:boolean};
+export type ActiveQuestion={hintPurchases?:Record<string,RegularHintPurchases>;choiceSnapshot?:Record<string,ChoiceAccess>;drafts?:Record<string,{answer:string;doubleTake:boolean}>;key:string;questionId:string;introUntilAt:number;previewStartsAt?:number;startedAt?:number;deadlineAt?:number;answers:Record<string,Submission>;hintUsers:string[];turnId?:string;stealId?:string;stealTurn?:boolean};
 export type Resolution={hintPurchases?:Record<string,RegularHintPurchases>;reviewedIds?:string[];resumePhase?:'board'|'draft'|'final-wager';feedbackPauseUntil?:number;round?:0|1;key:string;questionId:string;answer:string;category:string;points:number;answers:Record<string,Submission>;finishedAt:number;endsAt:number;disputeIds:string[];skipped?:boolean;noShow?:boolean;hintUsers?:string[];eligibleSeats?:number;revealedAt?:number};
 export type FinalState={reviewedIds?:string[];feedbackPauseUntil?:number;drafts?:Record<string,string>;purchasedHints?:Record<string,number>;purchasedHintsUsed?:Record<string,number>;revealedHints?:Record<string,number>;id:string;wagers:Record<string,number>;answers:Record<string,Submission>;startedAt?:number;deadlineAt?:number;endsAt?:number;disputeIds:string[];noShow?:boolean};
 export type CategoryVote={round:0|1;id:string;ballots:Record<string,string[]>;totals?:Record<string,number>};
@@ -283,7 +283,7 @@ function finishFinal(s:GameState,now:number){
  const f=s.final!;for(const p of s.players){const r=f.answers[p.id];if(r)p.score+=r.points;else {const loss=f.wagers[p.id]||0;p.score-=loss;f.answers[p.id]={answer:'(no answer)',at:now,correct:false,points:-loss,doubleTake:false,hintUsed:Boolean(f.revealedHints?.[p.id])};}}
  s.recentQuestionIds=[...s.recentQuestionIds.filter(id=>id!==f.id),f.id].slice(-historyLimit());s.phase='final-results';f.noShow=everyoneMissed(s,f.answers);f.endsAt=now+resultDuration(true);log(s,'Final answers are in.');
 }
-function shiftTimers(s:GameState,delta:number){if(s.active){s.active.introUntilAt+=delta;if(s.active.startedAt)s.active.startedAt+=delta;if(s.active.deadlineAt)s.active.deadlineAt+=delta;}if(s.resolution)s.resolution.endsAt+=delta;if(s.final){if(s.final.startedAt)s.final.startedAt+=delta;if(s.final.deadlineAt)s.final.deadlineAt+=delta;if(s.final.endsAt)s.final.endsAt+=delta;}}
+function shiftTimers(s:GameState,delta:number){if(s.active){s.active.introUntilAt+=delta;if(s.active.previewStartsAt!==undefined)s.active.previewStartsAt+=delta;if(s.active.startedAt)s.active.startedAt+=delta;if(s.active.deadlineAt)s.active.deadlineAt+=delta;}if(s.resolution)s.resolution.endsAt+=delta;if(s.final){if(s.final.startedAt)s.final.startedAt+=delta;if(s.final.deadlineAt)s.final.deadlineAt+=delta;if(s.final.endsAt)s.final.endsAt+=delta;}}
 export function tick(original:GameState,now=Date.now()):GameState {
  if(original.schemaVersion!==3)throw new GameError('This room uses older game rules. Please create a new v1.0 room.');
  if(original.pausedAt)return original;
@@ -435,7 +435,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
  case 'open-question':{
    assert(s.phase==='board','The board is not ready.');assert(actor.kind==='host'||actor.id===currentPlayer(s).id,'Another player is choosing.');
    const key=action.key;const [id,tier]=key.split(':');assert(s.selected[s.round].includes(id)&&/^[0-2]$/.test(tier)&&s.questionMap[key],'Not a question on this board.');assert(!s.usedKeys.includes(key),'That question was already played.');
-   s.resolution=undefined;s.active={key,questionId:s.questionMap[key],introUntilAt:now+2500,answers:{},hintUsers:[],turnId:currentPlayer(s).id};s.phase='intro';log(s,`${currentCatalog().categoryLookup.get(id)!.name} for ${roundPoints(s,key)}!`);break;
+   s.resolution=undefined;s.active={key,questionId:s.questionMap[key],introUntilAt:now+CATEGORY_PREVIEW_MS+(s.settings.answerStyle==='recall'?QUESTION_PREVIEW_MS:0),previewStartsAt:s.settings.answerStyle==='recall'?now+CATEGORY_PREVIEW_MS:undefined,answers:{},hintUsers:[],turnId:currentPlayer(s).id};s.phase='intro';log(s,`${currentCatalog().categoryLookup.get(id)!.name} for ${roundPoints(s,key)}!`);break;
  }
  case 'hint':{
    const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='question'&&!!s.active,'No question is open.');const a=s.active;
@@ -609,7 +609,9 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
 export function makeView(original:GameState,actor:Actor,revision:number,now=Date.now(),committedOnly=false){
  const s=committedOnly?original:tick(original,now),me=actor.kind==='player'?s.players.find(p=>p.id===actor.id):undefined;
  const q=s.active?getQuestion(s.active.questionId):undefined;
- const intro=s.active&&q?{key:s.active.key,category:currentCatalog().categoryLookup.get(q.categoryId)?.name,points:roundPoints(s,s.active.key),until:s.active.introUntilAt}:undefined;
+ const categoryPreview=s.phase==='intro'&&s.active?.previewStartsAt!==undefined&&(s.pausedAt??now)<s.active.previewStartsAt;
+ const showQuestionPreview=s.phase==='intro'&&s.settings.answerStyle==='recall'&&!categoryPreview;
+ const intro=s.active&&q?{key:s.active.key,category:currentCatalog().categoryLookup.get(q.categoryId)?.name,points:roundPoints(s,s.active.key),until:categoryPreview?s.active.previewStartsAt!:s.active.introUntilAt,prompt:showQuestionPreview?q.prompt:undefined,image:showQuestionPreview?q.image:undefined}:undefined;
  const current=s.phase==='question'&&s.active&&q?{
    // An active view always has a question key; do not spread the optional intro view.
    key:s.active.key,category:currentCatalog().categoryLookup.get(q.categoryId)?.name,points:roundPoints(s,s.active.key),until:s.active.introUntilAt,

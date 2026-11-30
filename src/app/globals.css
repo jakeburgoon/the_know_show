@@ -1094,3 +1094,37 @@ body{background:var(--v11cream);color:var(--v11navy)}
 
 /* v1.16.1 — simpler player list, team join, paired time presets */
 .ks161-player-item{grid-template-columns:minmax(0,1fr) minmax(120px,210px);align-items:center;padding:10px 12px;gap:10px}.ks161-player-item:has(>.ks-player-name:only-child){grid-template-columns:1fr}.ks161-age{display:grid;gap:3px;font-size:.75rem;font-weight:600;color:#536b7d;min-width:0}.ks161-age select{width:100%;min-width:0;padding:6px 8px;font-size:.85rem}.ks161-join header{text-align:center;margin-bottom:16px}.ks161-join header img{width:min(180px,60%);height:auto;margin:0 auto 10px;display:block}.ks161-join header h2{margin:5px 0}.ks161-join header p{margin:8px 0;color:#526b7e}.ks161-timers{display:grid;gap:8px;border:0;padding:0;margin:8px 0;min-width:0}.ks161-timers legend{font-weight:750;color:#15354e;padding:0}.ks161-timers p{font-size:.86rem;color:#526b7e;margin:0 0 3px}.ks161-timers .ks161-timer{display:grid;gap:10px;width:100%;text-align:left;padding:12px;border:1px solid #cbb179;border-radius:10px;background:#fffdf7;color:#15354e;box-shadow:none}.ks161-timers .ks161-timer.selected{background:#e8ca80;border-color:#a98139;color:#15354e}.ks161-timer-title{display:flex;align-items:center;gap:8px}.ks161-timer-title strong{flex:1}.ks161-timer-values{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.8rem}.ks161-timer-values span{display:grid;gap:3px}.ks161-timer-values b{font-size:1.3rem;color:#15354e}.ks161-timer:focus-visible{outline:3px solid #15354e;outline-offset:2px}@media(max-width:400px){.ks161-player-item{grid-template-columns:minmax(0,1fr) minmax(110px,45%)}.ks161-timer-values{gap:5px;font-size:.74rem}}
+
+/* v1.16.3 — make the category choices the focus of Build the Board. */
+.v2phone.v2draftphase{max-width:1120px;padding-bottom:18px}
+.v2draftphase .v2phonehead{padding:9px 4px 8px}
+.v2draftphase .v2phonehead .v1brandlogo{height:30px}
+.ks-compact-draft{margin:8px 0 10px;border-radius:14px}
+.ks-compact-draft .v2drafthero{padding:10px 12px}
+.ks-draft-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ks-compact-draft .v2drafthero h1{font-size:clamp(23px,5.5vw,34px);margin:3px 0 7px;line-height:1.1}
+.ks-compact-draft .v2draftprogress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-width:76px;margin:0;align-self:center}
+.ks-compact-draft .v2draftprogress strong{grid-column:1/-1;margin:0;text-align:right;font-size:11px}
+.ks-compact-draft .v2draftprogress>span{width:100%;height:5px;border:0;border-radius:5px}
+.ks-compact-draft .v2draftturn{padding:6px 9px;border:1px solid #a9c1c080;border-radius:7px;box-shadow:none;margin:0}
+.ks-compact-draft .v2draftturn strong{font-size:clamp(14px,3.8vw,19px);line-height:1.2}
+.ks-ballot-count{font-size:12px;color:#ffe099;white-space:nowrap}
+.ks-compact-draft .v2draftavailable{padding:8px}
+.ks-compact-draft .v2draftoptions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ks-compact-draft .v2draftoption{min-height:0;padding:8px;gap:4px;border-radius:8px;line-height:1.2;box-sizing:border-box}
+.ks-compact-draft .v2draftoption strong{font-size:clamp(13px,3.5vw,17px);line-height:1.15}
+.ks-compact-draft .v2draftdescription{font-size:12px;line-height:1.23;overflow-wrap:anywhere}
+.ks-compact-draft .ks-featured-label{font-size:10px!important;padding:2px 4px;margin:0}
+.ks-compact-draft .ks-draft-picked,.ks-compact-draft .ks-vote-picked{background:var(--ks-selection-gold,#e8ca80);border-color:#a47c27;box-shadow:inset 0 0 0 1px #a47c27;color:#173750}
+.ks-draft-check{color:#79551d;font-size:11px;font-weight:850}
+.ks-compact-draft .ks-vote-submit{margin:8px 0 2px;padding:8px 12px}
+.ks-tv-draft-compact .v2tvdraftheader h2{font-size:clamp(28px,3.5vw,48px);margin:4px 0}
+.ks-tv-draft-compact .v2tvdraftheader p{margin:3px 0 8px}
+.ks-tv-draft-compact .v2tvdraftprogress{margin-bottom:8px}
+.ks-tv-draft-compact .v2tvdraftitem small{display:block;overflow:visible;-webkit-line-clamp:unset}
+.ks-tv-draft-compact .ks-tv-draft-picked{background:#e8ca80;border-color:#f6db91}
+.ks-tv-draft-compact .ks-tv-draft-picked strong,.ks-tv-draft-compact .ks-tv-draft-picked small{color:#15354e}
+.ks-preview-ready{color:#f2d895;text-align:center;font-weight:800;line-height:1.3}
+.v2questionheader .v2quicktimer.ks-preview-clock{background:#203e58;color:#e8ca80;box-shadow:none;border-color:#b8a369}
+@media(min-width:760px){.ks-compact-draft .v2draftoptions{grid-template-columns:repeat(4,minmax(0,1fr))}.ks-compact-draft .v2draftoption{padding:12px;min-height:105px}.ks-compact-draft .v2draftdescription{font-size:13px}.ks-compact-draft .v2drafthero{padding:12px 16px}}
+@media(min-width:950px){.ks-tv-draft-compact .v2tvdraftoptions{grid-template-columns:repeat(4,minmax(0,1fr))}}
