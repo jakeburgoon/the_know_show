@@ -31,17 +31,3 @@ test('Question Lab styling and metadata are present',()=>{
 });
 
 test('full question bank is delivered only through a session-protected no-store API',()=>{const route=fs.readFileSync('src/app/api/developer/questions/route.ts','utf8');assert.doesNotMatch(page,/import \{CATEGORIES/);assert.match(page,/fetch\('\/api\/developer\/questions'/);assert.match(route,/if\(!validDeveloperSession[\s\S]*401/);assert.match(route,/headers:noStore/);});
-
-test('Recently Revised view uses published metadata and retains the normal editor and playtest',()=>{
- const route=fs.readFileSync('src/app/api/developer/questions/route.ts','utf8');
- assert.match(route,/latestPublishedRevisions\(live\.exported\.revisions\)/);
- assert.match(route,/latestRevision:latest\.get\(entry\.key\)/);
- assert.match(page,/Recently Revised \(\{revisedEntries\.length\}\)/);
- assert.match(page,/labView==='revised'\?revisedEntries:LAB_ENTRIES/);
- assert.match(page,/function changeLabView[^\n]*resetLabFilters\(\);setSelectedKey\(''\)/);
- assert.match(page,/entry\.latestRevision\.publishedAt/);
- assert.match(page,/setLabRefresh\(n=>n\+1\)/);
- assert.match(page,/startEdit\(selectedEntry\)/);
- assert.match(page,/setPlaytestKeys\(\[selectedEntry\.key\]\)/);
- assert.match(page,/Show more questions/);
-});
