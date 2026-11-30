@@ -3,13 +3,13 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useParams,useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {QRCodeSVG} from 'qrcode.react';
-import {Trophy,Play,CheckCircle,Users, RotateCcw, Home, Check, X, Music2, ChevronDown, Clapperboard, Lightbulb, Settings as SettingsIcon, BookOpen} from 'lucide-react';
+import {Trophy,Play,CheckCircle,Users, RotateCcw, Home, Check, X, Music2, ChevronDown, Lightbulb, Settings as SettingsIcon, BookOpen} from 'lucide-react';
 import {GreenRoomWelcome,SoundtrackCard} from './GreenRoom';
 import {DoubleTakeIcon} from './GameplayIcons';
 import {List} from 'lucide-react';
 import HostWizard,{SETUP_STEPS} from './HostWizard';
 import TimerPresets from './TimerPresets';
-import {TIMING_PRESETS,timingPreset} from '@/lib/timing';
+import {TIMING_PRESETS,timingPreset,RESULT_TIMING} from '@/lib/timing';
 import {SUPER_CATEGORIES,tagsForCategory} from '@/lib/category-taxonomy';
 import {nextFormatTip,lobbyFormatSummary} from '@/lib/answer-format-tip';
 import QuestionVisual from './QuestionVisual';
@@ -50,30 +50,18 @@ function CurtainCall({players,mode='tv'}:{players:Player[];mode?:'tv'|'phone'}){
    </div>
  </section>;
 }
-/** A short, lighthearted easter egg when every player actually missed. */
-function NoShowBeat(){
- return <div className="ks-noshow" key="no-show" aria-label="A Total No-Show! Nobody knew that one!">
-   <div className="ks-noshow-stars" aria-hidden="true">{Array.from({length:7},(_,i)=><span key={i}>✦</span>)}</div>
-   <div className="ks-noshow-content"><Clapperboard size={52} strokeWidth={1.55} aria-hidden="true"/>
-     <h2>A TOTAL NO-SHOW!</h2>
-     <p>Nobody knew that one!</p>
-   </div>
- </div>;
-}
-/** Three beats on a total miss: playful no-show, answer, then standings. */
+/** Reveal the correct answer, then briefly show standings on phones and TV. */
 function AnswerReveal({view,now,final=false,feedback=false,requestPause}:{view:GameView;now:number;final?:boolean;feedback?:boolean;requestPause?:(offer:FeedbackOffer)=>Promise<number>}){
  const results=view.results;
  const finalResults=view.final?.results;
  const disputes=final?(view.final?.disputeIds??[]):(results?.disputeIds??[]);
  const revealNow=Math.max(now,view.feedbackPauseUntil??0);
  const timeLeft=final?(view.final?.endsAt??now)-revealNow:(results?.endsAt??now)-revealNow;
- const standingsBeat=disputes.length===0&&timeLeft<=(final?4700:3000);
- const noShow=final?view.final?.noShow:results?.noShow;
- const noShowBeat=Boolean(noShow)&&disputes.length===0&&timeLeft>(final?14000:8500);
+ const standingsBeat=disputes.length===0&&timeLeft<=(final?RESULT_TIMING.final.standings:RESULT_TIMING.regular.standings);
  const answer=final?view.final?.answer:results?.answer;
  return <section className="ks-reveal" aria-live="polite" aria-label="Question results">
-   {feedback&&!noShowBeat&&view.feedback?.kind==='question'&&<div className="ks-feedback-reveal-action"><FeedbackLink offer={view.feedback} requestPause={requestPause}/></div>}
-   {noShowBeat?<NoShowBeat/>:standingsBeat?<div className="ks-reveal-standings" key="standings"><p className="ks-reveal-kicker">✦ THE SCORES ARE IN</p><h2>Updated leaderboard</h2><Scoreboard players={view.players}/></div>
+   {feedback&&view.feedback?.kind==='question'&&<div className="ks-feedback-reveal-action"><FeedbackLink offer={view.feedback} requestPause={requestPause}/></div>}
+   {standingsBeat?<div className="ks-reveal-standings" key="standings"><p className="ks-reveal-kicker">✦ THE SCORES ARE IN</p><h2>Updated leaderboard</h2><Scoreboard players={view.players}/></div>
    :<div className="ks-reveal-answer" key="answer"><p className="ks-reveal-kicker">✦ THE CORRECT ANSWER</p><h2>{answer}</h2><QuestionVisual image={final?view.final?.image:results?.image} compact/><div className="ks-reveal-rule"/>
     <div className={"ks-reveal-players"+(view.players.length>8?" ks-large-reveal":"")}>{view.players.map(p=>{
       const r=final?finalResults?.find(x=>x.id===p.id):results?.answers[p.id];
@@ -704,7 +692,7 @@ function ShowRoomContent({displayOnly=false}:{displayOnly?:boolean}){
      {view.phase==='final-results'&&<section className="ks-results-panel"><AnswerReveal view={view} now={timerNow} final feedback requestPause={requestFeedbackPause}/>{(()=>{const r=view.final?.results?.find(x=>x.id===me?.id);return r&&!r.correct&&r.answer.trim()&&r.answer!=='(no answer)'&&!view.final?.reviewedIds?.includes(me!.id)?<div className="ks-review-prompt"><span>Think you got it right?</span><button className="ks-dispute-button" disabled={busy||Boolean(view.final?.disputeIds.includes(me!.id))} onClick={()=>void act({type:'dispute',questionId:view.final?.questionId})}>{view.final?.disputeIds.includes(me!.id)?'Host is reviewing your answer':'Ask the host to review your answer'}</button></div>:null;})()}</section>}
    </>}
    {!['lobby','results','final-results','final-wager','final-question'].includes(view.phase)&&<section className={'v2card'+(phonesOnly?' v25detailscores':'')}><h3>{phonesOnly?'Full leaderboard':'Live scores'}</h3><Scoreboard players={view.players} chooserId={view.phase==='board'?view.chooserId:undefined}/></section>}
-   <footer className="v2phonefooter">{hostToken&&!phonesOnly&&<Link className="v2small" href={`/display/${code}`}>Open TV display ↗</Link>}<span>The Know Show · v1.16.1</span></footer>
+   <footer className="v2phonefooter">{hostToken&&!phonesOnly&&<Link className="v2small" href={`/display/${code}`}>Open TV display ↗</Link>}<span>The Know Show · v1.16.2</span></footer>
    </>}
  </main>;
 }

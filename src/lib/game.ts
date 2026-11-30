@@ -5,7 +5,7 @@ import {normalize,isCorrect,isCorrectForQuestion} from './answer-matching';
 import {individualCorrectPoints,recallScoring} from './playtest';
 import {AGE_SUPPORT,isAgeBand,isAdultAgeBand,type AgeBand} from './age-support';
 export {isCorrect,isCorrectForQuestion} from './answer-matching';
-import {TIMING_PRESETS,timingPreset,validTimingPair} from './timing';
+import {TIMING_PRESETS,timingPreset,validTimingPair,RESULT_TIMING,resultDuration} from './timing';
 
 export const MAX_SEATS=16;
 export const MAX_TEAMS=8;
@@ -205,7 +205,7 @@ function closeQuestion(s:GameState,now:number,skipped=false){
  const a=s.active!;const q=getQuestion(a.questionId)!;
  const noShow=!skipped&&everyoneMissed(s,a.answers);
  const resolution:Resolution={key:a.key,questionId:a.questionId,answer:q.answer,category:currentCatalog().categoryLookup.get(q.categoryId)!.name,
-   points:roundPoints(s,a.key),round:s.round,answers:a.answers,finishedAt:now,endsAt:now+(noShow?12000:8500),disputeIds:[],skipped,noShow,revealedAt:a.startedAt??now,hintUsers:[...a.hintUsers],hintPurchases:a.hintPurchases,eligibleSeats:s.settings.mode==='teams'?Math.max(1,new Set([a.turnId,a.stealId].filter(Boolean)).size):s.players.length};
+   points:roundPoints(s,a.key),round:s.round,answers:a.answers,finishedAt:now,endsAt:now+resultDuration(),disputeIds:[],skipped,noShow,revealedAt:a.startedAt??now,hintUsers:[...a.hintUsers],hintPurchases:a.hintPurchases,eligibleSeats:s.settings.mode==='teams'?Math.max(1,new Set([a.turnId,a.stealId].filter(Boolean)).size):s.players.length};
  for(const [id,submission] of Object.entries(a.answers)){const p=s.players.find(x=>x.id===id);if(p)p.score+=submission.points;}
  s.usedKeys.push(a.key);s.recentQuestionIds=[...s.recentQuestionIds.filter(id=>id!==q.id),q.id].slice(-historyLimit());s.resolution=resolution;s.active=undefined;s.phase='results';s.chooserIndex++;
  log(s,skipped?'Question skipped.':`The answer is ${q.answer}.`);
@@ -281,7 +281,7 @@ function openFinalQuestion(s:GameState,now:number){
 }
 function finishFinal(s:GameState,now:number){
  const f=s.final!;for(const p of s.players){const r=f.answers[p.id];if(r)p.score+=r.points;else {const loss=f.wagers[p.id]||0;p.score-=loss;f.answers[p.id]={answer:'(no answer)',at:now,correct:false,points:-loss,doubleTake:false,hintUsed:Boolean(f.revealedHints?.[p.id])};}}
- s.recentQuestionIds=[...s.recentQuestionIds.filter(id=>id!==f.id),f.id].slice(-historyLimit());s.phase='final-results';f.noShow=everyoneMissed(s,f.answers);f.endsAt=now+(f.noShow?17500:14000);log(s,'Final answers are in.');
+ s.recentQuestionIds=[...s.recentQuestionIds.filter(id=>id!==f.id),f.id].slice(-historyLimit());s.phase='final-results';f.noShow=everyoneMissed(s,f.answers);f.endsAt=now+resultDuration(true);log(s,'Final answers are in.');
 }
 function shiftTimers(s:GameState,delta:number){if(s.active){s.active.introUntilAt+=delta;if(s.active.startedAt)s.active.startedAt+=delta;if(s.active.deadlineAt)s.active.deadlineAt+=delta;}if(s.resolution)s.resolution.endsAt+=delta;if(s.final){if(s.final.startedAt)s.final.startedAt+=delta;if(s.final.deadlineAt)s.final.deadlineAt+=delta;if(s.final.endsAt)s.final.endsAt+=delta;}}
 export function tick(original:GameState,now=Date.now()):GameState {
@@ -517,14 +517,14 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
      }else{r.points=action.correct?(s.final?.wagers[p.id]??0):-(s.final?.wagers[p.id]??0);}
      p.score+=r.points;
    }
-   if(s.phase==='results'){if(s.resolution!.disputeIds.includes(p.id))(s.resolution!.reviewedIds??=[]).push(p.id);s.resolution!.disputeIds=s.resolution!.disputeIds.filter(id=>id!==p.id);s.resolution!.noShow=!s.resolution!.skipped&&everyoneMissed(s,s.resolution!.answers);s.resolution!.endsAt=Math.max(now,s.resolution!.feedbackPauseUntil??0)+7000;}
-   else{if(s.final!.disputeIds.includes(p.id))(s.final!.reviewedIds??=[]).push(p.id);s.final!.disputeIds=s.final!.disputeIds.filter(id=>id!==p.id);s.final!.noShow=everyoneMissed(s,s.final!.answers);s.final!.endsAt=Math.max(now,s.final!.feedbackPauseUntil??0)+10000;}
+   if(s.phase==='results'){if(s.resolution!.disputeIds.includes(p.id))(s.resolution!.reviewedIds??=[]).push(p.id);s.resolution!.disputeIds=s.resolution!.disputeIds.filter(id=>id!==p.id);s.resolution!.noShow=!s.resolution!.skipped&&everyoneMissed(s,s.resolution!.answers);s.resolution!.endsAt=Math.max(now,s.resolution!.feedbackPauseUntil??0)+RESULT_TIMING.regular.afterReview;}
+   else{if(s.final!.disputeIds.includes(p.id))(s.final!.reviewedIds??=[]).push(p.id);s.final!.disputeIds=s.final!.disputeIds.filter(id=>id!==p.id);s.final!.noShow=everyoneMissed(s,s.final!.answers);s.final!.endsAt=Math.max(now,s.final!.feedbackPauseUntil??0)+RESULT_TIMING.final.afterReview;}
    log(s,`Host reviewed ${p.name}’s answer.`);break;
  }
  case 'dismiss-dispute':{
    host(actor);assert(s.phase==='results'||s.phase==='final-results','No result dispute to dismiss.');assert(!action.questionId||action.questionId===(s.phase==='results'?s.resolution?.questionId:s.final?.id),'That review window has closed.');
-   if(s.phase==='results'&&s.resolution){if(s.resolution.disputeIds.includes(action.playerId))(s.resolution.reviewedIds??=[]).push(action.playerId);s.resolution.disputeIds=s.resolution.disputeIds.filter(id=>id!==action.playerId);s.resolution.endsAt=Math.max(now,s.resolution.feedbackPauseUntil??0)+7000;}
-   if(s.phase==='final-results'&&s.final){if(s.final.disputeIds.includes(action.playerId))(s.final.reviewedIds??=[]).push(action.playerId);s.final.disputeIds=s.final.disputeIds.filter(id=>id!==action.playerId);s.final.endsAt=Math.max(now,s.final.feedbackPauseUntil??0)+10000;}
+   if(s.phase==='results'&&s.resolution){if(s.resolution.disputeIds.includes(action.playerId))(s.resolution.reviewedIds??=[]).push(action.playerId);s.resolution.disputeIds=s.resolution.disputeIds.filter(id=>id!==action.playerId);s.resolution.endsAt=Math.max(now,s.resolution.feedbackPauseUntil??0)+RESULT_TIMING.regular.afterReview;}
+   if(s.phase==='final-results'&&s.final){if(s.final.disputeIds.includes(action.playerId))(s.final.reviewedIds??=[]).push(action.playerId);s.final.disputeIds=s.final.disputeIds.filter(id=>id!==action.playerId);s.final.endsAt=Math.max(now,s.final.feedbackPauseUntil??0)+RESULT_TIMING.final.afterReview;}
    log(s,'Host closed a dispute.');break;
  }
  case 'skip-question':{

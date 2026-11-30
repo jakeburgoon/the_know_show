@@ -555,7 +555,7 @@ body{background:var(--v11cream);color:var(--v11navy)}
 .ks-wizard-brand img,.ks-lobby-top img{width:119px;height:auto;object-fit:contain}
 .ks-wizard-card{background:#fffdf7;border:1px solid #ebd9b5;border-radius:22px;box-shadow:0 12px 34px #182e4930;padding:clamp(22px,5vw,42px);margin-top:25px}
 .ks-wizard-progress{display:flex;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.09em;font-weight:900;color:#8f7131}
-.ks-step-dots{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0 32px}.ks-step-dots span{height:7px;border-radius:5px;background:#e6e6dc}.ks-step-dots span.done{background:#e2b94f}
+.ks-step-dots{display:flex;gap:clamp(4px,1.5vw,9px);margin:12px 0 24px}.ks-step-dots span{flex:1 1 0;min-width:0;height:7px;border-radius:5px;background:#e6e6dc}.ks-step-dots span.done{background:#e2b94f}.ks-step-dots span.current{background:#e2b94f;outline:1px solid #9c742b;outline-offset:2px}
 .ks-wizard-kicker,.ks-tag{font-size:12px;font-weight:900;letter-spacing:.11em;color:#8c6d2d;display:flex;align-items:center;gap:8px}
 .ks-wizard-card h1,.ks-lobby-hero h1{font-size:clamp(26px,5vw,42px);line-height:1.12;color:#102b48;margin:13px 0 10px;letter-spacing:-.025em}.ks-wizard-card>p,.ks-lobby-hero>p{line-height:1.5;color:#566477;margin:0 0 24px}
 .ks-wizard-options{display:grid;gap:10px}.ks-wizard-options.music{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -751,22 +751,6 @@ body{background:var(--v11cream);color:var(--v11navy)}
 .ks-room-music-permission input {width:1.05rem; height:1.05rem; flex-shrink:0; accent-color:#174264;}
 @media(max-width:420px){.ks-room-head-actions>span {font-size:.61rem;}.ks-room-music>summary {padding:.38rem .45rem;}.ks-room-music>summary span{display:none}}
 
-/* v1.5.8: the short "Total No-Show" wink before an all-incorrect answer reveal. */
-.ks-noshow{min-height:265px;display:grid;place-items:center;text-align:center;isolation:isolate;position:relative;overflow:hidden}
-.ks-noshow:before{content:"";position:absolute;top:-45%;left:12%;width:76%;height:125%;background:radial-gradient(ellipse,#f9d58224 0%,#f9d58209 34%,transparent 68%);transform-origin:50% 0;animation:ks-noshow-lights 2.4s ease-out both;pointer-events:none}
-.ks-noshow-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;animation:ks-noshow-enter .5s ease-out both}
-.ks-noshow-content>svg{color:#f3cb76;transform:rotate(-8deg)}
-.ks-noshow-eyebrow{font-size:11px;letter-spacing:.17em;font-weight:900;color:#e2d7bd!important;margin:3px 0 0!important}
-.ks-noshow h2{font-size:clamp(26px,6vw,49px);line-height:1.12;color:#f9d783;margin:2px 0 1px;letter-spacing:-.025em;text-shadow:0 2px 13px #061724}
-.ks-noshow-content>p:last-child{font-size:clamp(14px,3vw,19px);margin:0!important;color:#fff4d9;font-weight:700}
-.ks-noshow-stars{pointer-events:none;position:absolute;inset:0;z-index:0;overflow:hidden}
-.ks-noshow-stars span{position:absolute;top:4%;font-size:clamp(15px,3vw,24px);color:#f3d28a;opacity:0;animation:ks-noshow-starfall 2.45s ease-in forwards}
-.ks-noshow-stars span:nth-child(1){left:9%;animation-delay:.08s}.ks-noshow-stars span:nth-child(2){left:24%;animation-delay:.23s;font-size:13px}.ks-noshow-stars span:nth-child(3){left:38%;animation-delay:.06s}.ks-noshow-stars span:nth-child(4){left:61%;animation-delay:.31s;font-size:13px}.ks-noshow-stars span:nth-child(5){left:75%;animation-delay:.13s}.ks-noshow-stars span:nth-child(6){left:88%;animation-delay:.26s;font-size:14px}.ks-noshow-stars span:nth-child(7){left:50%;animation-delay:.2s;font-size:13px}
-@keyframes ks-noshow-enter{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes ks-noshow-lights{0%{opacity:.85;transform:rotate(-5deg)}100%{opacity:.05;transform:rotate(7deg)}}
-@keyframes ks-noshow-starfall{0%{opacity:0;transform:translateY(-14px) rotate(-20deg)}15%{opacity:.8}75%{opacity:.8}100%{opacity:0;transform:translateY(270px) rotate(160deg)}}
-@media(prefers-reduced-motion:reduce){.ks-noshow:before,.ks-noshow-content,.ks-noshow-stars span{animation:none}.ks-noshow-stars{display:none}.ks-noshow:before{opacity:.12}}
-
 /* v1.5.9: review requests stay contextual; host jumps to the actual disputed answer. */
 .ks-review-prompt{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 13px;margin:12px auto 5px;color:#22445d;font-size:13px;font-weight:750}
 .ks-review-prompt .ks-dispute-button{margin:0;min-height:38px}
@@ -780,9 +764,6 @@ body{background:var(--v11cream);color:var(--v11navy)}
 /* A slightly more recognizable How to Play link without taking over the hero. */
 .v11howlink{border:1.5px solid #c9a65e;background:#f8ebce;color:#15364e;box-shadow:0 2px 6px #9e814a22}
 .v11howlink:hover{background:#f1daaa;border-color:#ac873d}
-/* No-show's small starfall gets one more second, matching its extra screen time. */
-.ks-noshow:before{animation-duration:3.4s}
-.ks-noshow-stars span{animation-duration:3.4s}
 /* A short, family-facing guide focused on how to play—not implementation details. */
 .ks-simple-guide{max-width:690px;padding:26px 24px 85px}
 .ks-simple-guide .ks-guide-eyebrow{margin:35px 0 5px;color:#9a752f;font-size:11px;font-weight:900;letter-spacing:.14em}

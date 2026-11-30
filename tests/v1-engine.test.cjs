@@ -626,11 +626,11 @@ test('host may reserve music controls and change the soundtrack without a cooldo
  assert.equal(s.settings.music,'game');
 });
 
-test('Total No-Show requires all players to submit incorrect responses and adds 3.5 seconds',()=>{
+test('All-incorrect attempts retain their diagnostic flag without extending results',()=>{
  let {s,a}=setup(3);s=draft(s,a);s=open(s,a[0],keys(s)[0]);
  for(let i=0;i<a.length;i++)s=g.mutate(s,{type:'submit-answer',answer:'incorrect guess'},a[i],23000+i*20);
  assert.equal(s.phase,'results');assert.equal(s.resolution.noShow,true);
- assert.equal(s.resolution.endsAt-s.resolution.finishedAt,12000);
+ assert.equal(s.resolution.endsAt-s.resolution.finishedAt,6000);
  assert.equal(g.makeView(s,a[0],1,23100).results.noShow,true);
  s=g.tick(s,s.resolution.endsAt-1);assert.equal(s.phase,'results');
 });
@@ -641,7 +641,7 @@ test('Total No-Show is suppressed when any player answers correctly',()=>{
  s=g.mutate(s,{type:'submit-answer',answer:'incorrect guess'},a[0],23000);
  s=g.mutate(s,{type:'submit-answer',answer:q.answer},a[1],23010);
  assert.equal(s.phase,'results');assert.equal(s.resolution.noShow,false);
- assert.equal(s.resolution.endsAt-s.resolution.finishedAt,8500);
+ assert.equal(s.resolution.endsAt-s.resolution.finishedAt,6000);
 });
 
 test('Total No-Show is suppressed for unanswered timeouts and skipped questions',()=>{
@@ -667,14 +667,14 @@ test('host correcting a disputed answer removes Total No-Show status',()=>{
  assert.equal(s.resolution.answers[a[0].id].correct,true);
 });
 
-test('Final Word shows a Total No-Show for all wrong written attempts, but not a missing answer',()=>{
+test('Final Word retains all-missed flag without adding result time',()=>{
  let {s,a}=setup(2);s.phase='final-wager';s.final={id:bank.FINALS[0].id,wagers:{},answers:{},disputeIds:[]};
  for(let i=0;i<a.length;i++)s=g.mutate(s,{type:'wager',amount:0},a[i],5000+i*10);
  assert.equal(s.phase,'final-question');
  s=g.mutate(s,{type:'final-answer',answer:'totally incorrect guess'},a[0],5500);
  s=g.mutate(s,{type:'final-answer',answer:'also incorrect'},a[1],5600);
  assert.equal(s.phase,'final-results');assert.equal(s.final.noShow,true);
- assert.equal(s.final.endsAt-5600,17500);
+ assert.equal(s.final.endsAt-5600,10000);
  assert.equal(g.makeView(s,a[0],1,5700).final.noShow,true);
  let missed=setup(2);missed.s.phase='final-wager';missed.s.final={id:bank.FINALS[0].id,wagers:{},answers:{},disputeIds:[]};
  for(let i=0;i<missed.a.length;i++)missed.s=g.mutate(missed.s,{type:'wager',amount:0},missed.a[i],5000+i*10);
