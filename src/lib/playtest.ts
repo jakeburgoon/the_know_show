@@ -14,22 +14,3 @@ export function individualCorrectPoints(base:number,elapsedMs:number,durationMs:
 export function playtestResult(q:PlaytestEntry,answer:string,config:{base:number;elapsedMs:number;durationMs:number;choices:boolean;doubleTake:boolean;wager:number}){
  const correct=!!answer.trim()&&isCorrectForQuestion(answer,q);return {correct,points:q.kind==='final'?(correct?config.wager:-config.wager):correct?individualCorrectPoints(config.base,config.elapsedMs,config.durationMs,config.choices,config.doubleTake):0};
 }
-
-export const PLAYTEST_LEVELS=[1,2,3] as const;
-export type PlaytestSlot={categoryId:string;level:number;question:PlaytestEntry};
-export const playtestSlotKey=(categoryId:string,level:number)=>`${categoryId}:${level}`;
-/** Build a small board from the current published snapshot, not from stale editor records. */
-export function buildPlaytestBoard(entries:PlaytestEntry[],categoryIds:string[],overrides:Record<string,string>,random:()=>number=Math.random):PlaytestSlot[]{
- if(categoryIds.length<1||categoryIds.length>4||new Set(categoryIds).size!==categoryIds.length)throw Error('Select one to four distinct categories.');
- const eligible=entries.filter(q=>q.kind==='regular'&&eligibleForPlaytest(q));
- return categoryIds.flatMap(categoryId=>PLAYTEST_LEVELS.map(level=>{
-  const pool=eligible.filter(q=>q.categoryId===categoryId&&q.level===level),key=playtestSlotKey(categoryId,level),override=overrides[key];
-  if(!pool.length)throw Error(`No enabled level ${level} question in ${categoryId}.`);
-  const question=override?pool.find(q=>q.key===override):shuffleForPlaytest(pool,random)[0];
-  if(!question)throw Error('A selected board question is no longer eligible for its slot. Refresh your selections.');
-  return {categoryId,level,question};
- }));
-}
-export function recentlyRevisedQuestions(entries:PlaytestEntry[],kind:'regular'|'final',limit=24){
- return entries.filter(q=>q.kind===kind&&eligibleForPlaytest(q)&&q.libraryRevision>0).sort((a,b)=>b.libraryRevision-a.libraryRevision).slice(0,limit);
-}

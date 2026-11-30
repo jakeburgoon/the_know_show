@@ -8,7 +8,6 @@ import {jsonError,noStore} from '@/lib/http';
 import {db} from '@/lib/db';
 import {storedImageName} from '@/lib/trivia-image';
 import {readStoredImage} from '@/lib/trivia-image-server';
-import {latestPublishedRevisions} from '@/lib/recent-revisions';
 import {readLiveLibrary,readLibraryExport} from '@/lib/library-server';
 import {applyRevisions,assertCoverage,findRecord,validateRecord,type Kind,type LibraryData,type LibraryRecord} from '@/lib/library-model';
 export const runtime='nodejs';
@@ -33,8 +32,7 @@ export async function GET(request:NextRequest){
    return NextResponse.json({draft:data??null,history:live.exported.revisions.filter(r=>r.question_id===id).reverse()},{headers:noStore});
   }
   const {data:drafts,error}=await db().from('know_show_question_drafts').select('question_id,kind,payload,base_revision,reason,updated_at').order('updated_at',{ascending:false});if(error)throw error;
-  const latest=latestPublishedRevisions(live.exported.revisions);
-  return NextResponse.json({categories:live.data.categories.map(c=>({id:c.id,name:c.name,tags:tagsForCategory(c.id)})).sort((a,b)=>a.name.localeCompare(b.name)),superCategories:SUPER_CATEGORIES,entries:entries(live.data).map(entry=>({...entry,latestRevision:latest.get(entry.key)})),drafts:drafts??[],watermark:live.exported.watermark},{headers:noStore});
+  return NextResponse.json({categories:live.data.categories.map(c=>({id:c.id,name:c.name,tags:tagsForCategory(c.id)})).sort((a,b)=>a.name.localeCompare(b.name)),superCategories:SUPER_CATEGORIES,entries:entries(live.data),drafts:drafts??[],watermark:live.exported.watermark},{headers:noStore});
  }catch(e){console.error('Library read:',e);return jsonError('Could not load the question library. Verify the v1.15 migration.',503);}
 }
 export async function POST(request:NextRequest){
