@@ -1,5 +1,6 @@
 /** Pure library merge/validation shared by server and release tooling. */
 import type {Category,Question,FinalQuestion} from './questions';
+import {hiddenAnswer,letterPositions,type FinalPuzzle} from './final-puzzle';
 import {normalize} from './answer-matching';
 import {SUPER_CATEGORIES} from './category-taxonomy';
 export type Kind='regular'|'final';
@@ -38,12 +39,28 @@ export function validateRecord(data:LibraryData,kind:Kind,input:unknown,existing
   if(![1,2,3].includes(Number(v.level)))throw Error('Choose Easy, Medium or Hard.');
   return {...common,sourceStatus:existing&&existing.prompt===prompt&&existing.answer===answer&&existing.sourceUrl===sourceUrl?('sourceStatus' in existing?existing.sourceStatus:undefined):'Developer revision — source requires review',level:Number(v.level),hint:str(v.hint??'','Hint',500,false),sourceUrl:sourceUrl||undefined,image:cleanImage} as Question;
  }
- if(!['family','teen','adult'].includes(String(v.tier)))throw Error('Choose Final Word audience tier.');
+ // New-format questions have one hint and an explicit display pattern. Historical records retain their original format.
+ if(v.puzzle||('puzzle' in (existing??{})&&(existing as FinalQuestion).puzzle)){
+  const raw=rec(v.puzzle??(existing as FinalQuestion).puzzle),segmentsRaw=raw.segments;
+  if(!Array.isArray(segmentsRaw)||segmentsRaw.length<1||segmentsRaw.length>20)throw Error('Provide a valid Final Word display pattern.');
+  const segments=segmentsRaw.map(x=>{const seg=rec(x);if(typeof seg.hidden!=='boolean'||typeof seg.text!=='string'||!seg.text.trim()||seg.text.length>300)throw Error('Invalid display segment.');return {text:seg.text,hidden:seg.hidden};});
+  const puzzle:FinalPuzzle={format:str(raw.format??'Trivia','Format',80),segments,requiresImage:raw.requiresImage===true,reviewStatus:str(raw.reviewStatus??'Playtest draft','Review status',200,false),editorialDifficulty:str(raw.editorialDifficulty??v.difficulty,'Editorial difficulty',80,false)};
+  const hidden=hiddenAnswer(puzzle),n=letterPositions(puzzle).length;
+  if(n<10||n>24||hidden.split(/\s+/).length>4||hidden.normalize('NFC').toLowerCase()!==answer.normalize('NFC').toLowerCase())throw Error('Hidden portion must match the answer and contain 10–24 letters across at most four words.');
+  if(!['medium-hard','hard'].includes(String(v.difficulty)))throw Error('Choose Final Word difficulty.');
+  if(typeof v.finalEligible!=='boolean')throw Error('Choose Final Word eligibility.');
+  if(puzzle.requiresImage&&v.enabled&&v.finalEligible&&(!cleanImage||puzzle.reviewStatus!=='Image reviewed — playtest draft'))throw Error('Attach an approved image and complete image review before enabling this visual question.');
+  const hints=list(v.hints,'Final Word hint',1);if(hints.length!==1||normalize(hints[0])===normalize(answer))throw Error('Provide one contextual hint that is not the answer.');
+  const result={...common,category:category.name,difficulty:v.difficulty,topicPreview:str(v.topicPreview,'Topic preview',250),hint:hints[0],hints,puzzle,finalEligible:v.finalEligible,finalExclusionReason:v.finalEligible?undefined:str(v.finalExclusionReason??'','Exclusion reason',500),sourceUrl:sourceUrl||undefined,image:cleanImage} as FinalQuestion;
+  delete result.tier;return result;
+ }
+ const legacyTier=v.tier??(existing as FinalQuestion|undefined)?.tier??'teen';
+ if(!['family','teen','adult'].includes(String(legacyTier)))throw Error('Invalid legacy audience tier.');
  if(!['medium-hard','hard'].includes(String(v.difficulty)))throw Error('Choose Final Word difficulty.');
  if(typeof v.finalEligible!=='boolean')throw Error('Choose Final Word eligibility.');
  const hints=list(v.hints,'Final Word hints',2);if(hints.length!==2||normalize(hints[0])===normalize(hints[1]))throw Error('Provide two distinct hints.');
  if(hints.some(h=>normalize(h)===normalize(answer)))throw Error('A hint cannot be the answer.');
- return {...common,category:category.name,difficulty:v.difficulty,tier:v.tier,topicPreview:str(v.topicPreview??'','Topic preview',250,false)||undefined,hint:hints[0],hints:[hints[0],hints[1]],finalEligible:v.finalEligible,finalExclusionReason:v.finalEligible?undefined:str(v.finalExclusionReason??'','Exclusion reason',500),sourceUrl:sourceUrl||undefined,image:cleanImage} as FinalQuestion;
+ return {...common,category:category.name,difficulty:v.difficulty,tier:legacyTier,topicPreview:str(v.topicPreview??'','Topic preview',250,false)||undefined,hint:hints[0],hints:[hints[0],hints[1]],finalEligible:v.finalEligible,finalExclusionReason:v.finalEligible?undefined:str(v.finalExclusionReason??'','Exclusion reason',500),sourceUrl:sourceUrl||undefined,image:cleanImage} as FinalQuestion;
 }
 /** Merge by stable ID. Disabled records remain present for history and future restoration. */
 export function applyRevisions(base:LibraryData,rows:Revision[]):LibraryData{
@@ -71,3 +88,6 @@ export function coverage(data:LibraryData,disabled:string[]){
  return {yearRoundPlayable,yearRoundFinals,blockedCategories:data.categories.filter(c=>!playable(c)).map(c=>c.id)};
 }
 export function assertCoverage(data:LibraryData,disabled:string[]){const c=coverage(data,disabled);if(c.yearRoundPlayable<12)throw Error('Keep at least 12 year-round playable categories (four enabled questions at each difficulty).');if(c.yearRoundFinals<9)throw Error('Keep at least 9 year-round Final Word eligible categories.');return c;}
+
+/** Preview library for newly started rooms. Legacy records remain editable and preserved, but excluded from new draws. */
+export function previewLibrary(data:LibraryData):LibraryData{return {...data,finals:data.finals.map(q=>q.puzzle?q:{...q,finalEligible:false,finalExclusionReason:'Legacy Final Word — retained for history'})};}

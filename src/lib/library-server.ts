@@ -1,15 +1,16 @@
 import {createHash} from 'node:crypto';
 import {db} from './db';
-import {CATEGORIES,CATEGORY_FINALS,LEGACY_FINALS,currentCatalog} from './questions';
+import {CATEGORIES,RELEASE_FINALS,LEGACY_FINALS,currentCatalog} from './questions';
 import {applyRevisions,type LibraryData,type RevisionExport} from './library-model';
 import {buildCatalog,withCatalog,type Catalog} from './library-context';
+import {previewLibrary} from './library-model';
 import sync from './library-sync.json';
-const BASE={categories:CATEGORIES,finals:CATEGORY_FINALS};
+const BASE={categories:CATEGORIES,finals:RELEASE_FINALS};
 export async function readLibraryExport():Promise<RevisionExport>{
  const {data,error}=await db().rpc('ks_library_export');if(error)throw error;
  const result=data as RevisionExport;if(!result||result.schemaVersion!==1||!Number.isSafeInteger(result.watermark)||!Array.isArray(result.revisions)||result.watermark<sync.appliedThrough)throw Error('Library export is invalid or older than the checked-in bank.');return result;
 }
-export async function readLiveLibrary(){const exported=await readLibraryExport();return {exported,data:applyRevisions(BASE,exported.revisions.filter(r=>r.revision>sync.appliedThrough))};}
+export async function readLiveLibrary(){const exported=await readLibraryExport();return {exported,data:previewLibrary(applyRevisions(BASE,exported.revisions.filter(r=>r.revision>sync.appliedThrough)))};}
 const cache=new Map<string,Catalog>();
 function remember(id:string,catalog:Catalog){cache.set(id,catalog);while(cache.size>12)cache.delete(cache.keys().next().value!);return catalog;}
 export async function pinLiveLibrary(data:LibraryData){

@@ -1154,3 +1154,12 @@ body{background:var(--v11cream);color:var(--v11navy)}
 .ks-music-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 0}.ks-music-menu-heading button{border:1px solid #c5a159;background:#fffdf7;color:#15354e;border-radius:7px;display:grid;place-items:center;padding:5px;cursor:pointer}.ks-player-settings-panel .ks-music-menu-heading{padding:0}.ks-player-settings-panel .ks-music-menu-heading h3{margin:0}
 /* Size the QR itself to the panel, not merely the SVG's parent. */
 .ks-host-invite .ks-lobby-qr{width:min(100%,215px)}
+
+/* Final Word preview: group letters by word, not by editable fields. */
+.ks-fw-tiles{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.55rem 1rem;padding:.8rem .4rem;background:#102a40;border-radius:12px;margin:.7rem 0;color:#fff8e6;max-width:100%;box-sizing:border-box}
+.ks-fw-word{display:inline-flex;gap:3px;max-width:100%;flex-wrap:wrap;justify-content:center;align-items:center}
+.ks-fw-cell{display:inline-flex;align-items:center;justify-content:center;width:clamp(13px,4.2vw,30px);height:clamp(24px,6vw,40px);box-sizing:border-box;border:1px solid #c5a159;background:#31536c;color:#fff;font-size:clamp(.78rem,2.7vw,1.35rem);font-weight:800;border-radius:3px;user-select:none}
+.ks-fw-cell.lit{background:#e8ca80;color:#15354e}.ks-fw-cell.punctuation{background:transparent;border:0;width:auto}.ks-fw-visible{font-weight:750;color:#fff8e6;font-size:1.1rem}
+.ks-fw-revealed .ks-fw-cell.lit{animation:ks-fw-light .25s both}@keyframes ks-fw-light{from{opacity:.3;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.ks-fw-revealed .ks-fw-cell.lit{animation:none}}
+.ks-fw-tutorial{padding:.8rem;border:1px solid #c5a159;border-radius:12px;margin:.7rem 0;background:rgba(197,161,89,.08)}.ks-fw-tutorial h3{margin:.4rem 0}.ks-fw-tutorial p{margin:.4rem 0;font-size:.93rem}.ks-fw-tutorial-nav{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;justify-content:center}.ks-fw-tutorial-nav .selected{background:#e8ca80;color:#15354e}

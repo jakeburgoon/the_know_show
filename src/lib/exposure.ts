@@ -50,7 +50,7 @@ export function exposureJournal(before:GameState,after:GameState,now=Date.now())
  }
  if(after.phase==='final-question'&&after.final?.startedAt!==undefined&&before.phase!=='final-question')add(after.final.id,true,after.final.startedAt,null);
  if((after.phase==='final-results'||after.phase==='finished')&&after.final?.startedAt!==undefined&&(before.phase==='final-question'||before.phase==='final-wager'||(before.phase==='final-results'&&JSON.stringify(before.final?.answers)!==JSON.stringify(after.final.answers)))){
-  const hints=Object.values(after.final.revealedHints??{});add(after.final.id,true,after.final.startedAt,{...counts(after.final.answers,after.players.length,false,hints.filter(n=>n>0).length,hints.reduce((a,b)=>a+b,0)),ageSummary:ageSummary(after,after.final.answers)});
+  const hints=after.players.map(p=>(after.final?.revealedHints?.[p.id]??0)+(after.final?.purchasedLetters?.[p.id]?.length??0));add(after.final.id,true,after.final.startedAt,{...counts(after.final.answers,after.players.length,false,hints.filter(n=>n>0).length,hints.reduce((a,b)=>a+b,0)),ageSummary:ageSummary(after,after.final.answers)});
  }
  const seed=before.seedHistory??before;
  return {showId,hostKey:historyKey(after),historyKeys:historyKeys(after),started,complete,at:new Date(now).toISOString(),seats:after.players.length,mode:after.settings.mode,selected:after.selected,offers:draft?{[String(after.round+1)]:after.draftPool}:{},newSelected:selected,offerDiagnostics:draft?{[String(after.round+1)]:after.categoryAudit?.[String(after.round+1)]??[]}: {},historyScopes:after.historyScopeCount??historyKeys(after).length,exposures,seed:started?{questions:seed.recentQuestionIds,categories:seed.recentCategoryIds??[],offers:seed.recentCategoryOffers??[]}:null};

@@ -1,6 +1,7 @@
+import type {FinalPuzzle} from './final-puzzle';
 import {isCorrectForQuestion} from './answer-matching';
 import type {QuestionImage} from './questions';
-export type PlaytestEntry={key:string;id:string;kind:'regular'|'final';categoryId:string;categoryName:string;level:number|null;prompt:string;answer:string;aliases:string[];distractors:string[];hintText:string[];enabled:boolean;finalEligible?:boolean;topicPreview?:string;image?:QuestionImage;libraryRevision:number};
+export type PlaytestEntry={puzzle?:FinalPuzzle;key:string;id:string;kind:'regular'|'final';categoryId:string;categoryName:string;level:number|null;prompt:string;answer:string;aliases:string[];distractors:string[];hintText:string[];enabled:boolean;finalEligible?:boolean;topicPreview?:string;image?:QuestionImage;libraryRevision:number};
 export function eligibleForPlaytest(q:PlaytestEntry){return q.enabled&&(q.kind==='regular'||q.finalEligible!==false);}
 export function shuffleForPlaytest<T>(items:readonly T[],random:()=>number=Math.random):T[]{const result=[...items];for(let i=result.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;}
 export function playtestSelection(entries:PlaytestEntry[],{keys,category,kind,level,count}:{keys:string[];category:string;kind:'regular'|'final';level:string;count:number},random:()=>number=Math.random){

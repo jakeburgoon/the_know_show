@@ -1,3 +1,4 @@
+import {FINAL_LETTER_PRICE,pickLetter,maskPuzzle} from './final-puzzle';
 import {initialAudio,publicAudio,validMusic,genreId,setAudioTrack,shuffledGenres,type CountdownMode,type GenreId,type RoomAudio,type MusicAction,type CountdownCue} from './room-soundtrack';
 import {mutateMusic,activeAudioCue,regularAudioDeadline} from './room-soundtrack-server';
 import { randomInt, randomUUID, createHash } from 'node:crypto';
@@ -34,7 +35,7 @@ export type Player={id:string;name:string;age?:number;ageBand?:AgeBand;score:num
 export type Submission={answer:string;at:number;correct:boolean;points:number;doubleTake:boolean;hintUsed:boolean;answerFormat?:'written'|'choices';assistance?:'written'|'provided-options'|'purchased-options'|'fifty-fifty';optionsPurchased?:boolean;fiftyFiftyPurchased?:boolean;responseMs?:number;initialCorrect?:boolean;overturned?:boolean;optionIndex?:number;recallBonus?:number;speedBonus?:number;baseAward?:number};
 export type ActiveQuestion={hintPurchases?:Record<string,RegularHintPurchases>;choiceSnapshot?:Record<string,ChoiceAccess>;drafts?:Record<string,{answer:string;doubleTake:boolean}>;key:string;questionId:string;introUntilAt:number;previewStartsAt?:number;startedAt?:number;deadlineAt?:number;answers:Record<string,Submission>;hintUsers:string[];turnId?:string;stealId?:string;stealTurn?:boolean};
 export type Resolution={audioTail?:CountdownCue;hintPurchases?:Record<string,RegularHintPurchases>;reviewedIds?:string[];resumePhase?:'board'|'draft'|'final-wager';feedbackPauseUntil?:number;round?:0|1;key:string;questionId:string;answer:string;category:string;points:number;answers:Record<string,Submission>;finishedAt:number;endsAt:number;disputeIds:string[];skipped?:boolean;noShow?:boolean;hintUsers?:string[];eligibleSeats?:number;revealedAt?:number};
-export type FinalState={audioTail?:CountdownCue;reviewedIds?:string[];feedbackPauseUntil?:number;drafts?:Record<string,string>;purchasedHints?:Record<string,number>;purchasedHintsUsed?:Record<string,number>;revealedHints?:Record<string,number>;id:string;wagers:Record<string,number>;answers:Record<string,Submission>;startedAt?:number;deadlineAt?:number;endsAt?:number;disputeIds:string[];noShow?:boolean};
+export type FinalState={purchasedLetters?:Record<string,number[]>;extraLetterUsed?:Record<string,boolean>;audioTail?:CountdownCue;reviewedIds?:string[];feedbackPauseUntil?:number;drafts?:Record<string,string>;purchasedHints?:Record<string,number>;purchasedHintsUsed?:Record<string,number>;revealedHints?:Record<string,number>;id:string;wagers:Record<string,number>;answers:Record<string,Submission>;startedAt?:number;deadlineAt?:number;endsAt?:number;disputeIds:string[];noShow?:boolean};
 export type CategoryVote={round:0|1;id:string;ballots:Record<string,string[]>;totals?:Record<string,number>};
 export type GameState={audio?:RoomAudio;schemaVersion:3;catalogId?:string;id:string;feedbackShowId?:string;createdAt:number;phase:Phase;settings:Settings;players:Player[];round:0|1;selected:[string[],string[]];draftPool:string[];draftIndex:number;categoryVote?:CategoryVote;usedKeys:string[];questionMap:Record<string,string>;chooserIndex:number;active?:ActiveQuestion;resolution?:Resolution;final?:FinalState;pausedAt?:number;announcement?:string;eventLog:string[];recentQuestionIds:string[];recentCategoryIds?:string[];recentCategoryOffers?:string[];hostHistoryId?:string;musicChangedAt?:number;disabledCategoryIds?:string[];hostFeaturedCategories?:string[];selectionAudit?:Record<string,SelectionAudit>;guestHistoryKeys?:Record<string,string>;questionSeenCounts?:Record<string,number>;historyScopeCount?:number;seedHistory?:{recentQuestionIds:string[];recentCategoryIds:string[];recentCategoryOffers:string[]};categoryAudit?:Record<string,{id:string;unseenByLevel:number[];seasonalGuaranteed:boolean;weight:number}[]>};
 export type Actor={kind:'host'|'player'|'spectator';id?:string};
@@ -53,7 +54,7 @@ export type Action=
  |{type:'hint';kind:RegularHintKind;key:string}|{type:'pass'}
  |{type:'dispute';questionId?:string}|{type:'feedback-pause';questionId:string}|{type:'resolve-dispute';playerId:string;correct:boolean;questionId?:string}|{type:'dismiss-dispute';playerId:string;questionId?:string}|{type:'skip-question'}
  |{type:'pause'}|{type:'adjust-score';playerId:string;delta:number}
- |{type:'start-final'}|{type:'buy-final-hint'}|{type:'set-final-hints';count:number}|{type:'final-hint'}|{type:'wager';amount:number}|{type:'final-answer';answer:string}|{type:'finish'}|{type:'new-game'}|{type:'close-show'};
+ |{type:'start-final'}|{type:'buy-final-hint'}|{type:'buy-final-letter'}|{type:'set-final-hints';count:number}|{type:'final-hint'}|{type:'wager';amount:number}|{type:'final-answer';answer:string}|{type:'finish'}|{type:'new-game'}|{type:'close-show'};
 export class GameError extends Error {constructor(message:string){super(message);this.name='GameError';}}
 function assert(x:unknown,message:string):asserts x {if(!x)throw new GameError(message);}
 const log=(s:GameState,m:string)=>{s.announcement=m;s.eventLog=[m,...s.eventLog].slice(0,30);};
@@ -284,7 +285,7 @@ function openFinalQuestion(s:GameState,now:number){
  f.startedAt=now;f.deadlineAt=now+s.settings.finalSeconds*1000;s.phase='final-question';log(s,'The Final Word begins!');
 }
 function finishFinal(s:GameState,now:number){
- const f=s.final!;if(f.deadlineAt!==undefined&&now>=f.deadlineAt)f.audioTail=activeAudioCue(s);for(const p of s.players){const r=f.answers[p.id];if(r)p.score+=r.points;else {const loss=f.wagers[p.id]||0;p.score-=loss;f.answers[p.id]={answer:'(no answer)',at:now,correct:false,points:-loss,doubleTake:false,hintUsed:Boolean(f.revealedHints?.[p.id])};}}
+ const f=s.final!;if(f.deadlineAt!==undefined&&now>=f.deadlineAt)f.audioTail=activeAudioCue(s);for(const p of s.players){const r=f.answers[p.id];if(r)p.score+=r.points;else {const loss=f.wagers[p.id]||0;p.score-=loss;f.answers[p.id]={answer:'(no answer)',at:now,correct:false,points:-loss,doubleTake:false,hintUsed:Boolean(f.revealedHints?.[p.id]||f.purchasedLetters?.[p.id]?.length)};}}
  s.recentQuestionIds=[...s.recentQuestionIds.filter(id=>id!==f.id),f.id].slice(-historyLimit());s.phase='final-results';f.noShow=everyoneMissed(s,f.answers);f.endsAt=now+resultDuration(true);log(s,'Final answers are in.');
 }
 function shiftTimers(s:GameState,delta:number){if(s.active){s.active.introUntilAt+=delta;if(s.active.previewStartsAt!==undefined)s.active.previewStartsAt+=delta;if(s.active.startedAt)s.active.startedAt+=delta;if(s.active.deadlineAt)s.active.deadlineAt+=delta;}if(s.resolution)s.resolution.endsAt+=delta;if(s.final){if(s.final.startedAt)s.final.startedAt+=delta;if(s.final.deadlineAt)s.final.deadlineAt+=delta;if(s.final.endsAt)s.final.endsAt+=delta;}}
@@ -330,7 +331,7 @@ export function tick(original:GameState,now=Date.now()):GameState {
        const draft=s.final.drafts?.[p.id]?.trim();
        if(!s.final.answers[p.id]&&draft){
          const correct=isCorrectForQuestion(draft,q),wager=s.final.wagers[p.id]??0;
-         s.final.answers[p.id]={answer:draft,at:s.final.deadlineAt??now,correct,points:correct?wager:-wager,doubleTake:false,hintUsed:Boolean(s.final.revealedHints?.[p.id]),answerFormat:'written',responseMs:Math.max(0,(s.final.deadlineAt??now)-(s.final.startedAt??now)),initialCorrect:correct};
+         s.final.answers[p.id]={answer:draft,at:s.final.deadlineAt??now,correct,points:correct?wager:-wager,doubleTake:false,hintUsed:Boolean(s.final.revealedHints?.[p.id]||s.final.purchasedLetters?.[p.id]?.length),answerFormat:'written',responseMs:Math.max(0,(s.final.deadlineAt??now)-(s.final.startedAt??now)),initialCorrect:correct};
        }
      }
    }
@@ -553,15 +554,28 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    assert(s.final.wagers[p.id]===undefined,'Purchase hints before locking your wager.');
    const bought=s.final.purchasedHints?.[p.id]??0;
    // Final Word is a separate hint economy: regular-round hints never carry over.
-   assert(bought<MAX_FINAL_HINTS,'You already purchased both Final Word hints.');
+   assert(bought<(getFinalQuestion(s.final.id)?.puzzle?1:MAX_FINAL_HINTS),getFinalQuestion(s.final.id)?.puzzle?'You already purchased the contextual hint.':'You already purchased both Final Word hints.');
    assert(p.score>=FINAL_HINT_PRICE,'You need at least 500 points to buy a hint.');
    p.score-=FINAL_HINT_PRICE;(s.final.purchasedHints??={})[p.id]=bought+1;
-   // Purchases reserve hints; their contents stay hidden until the question opens.
+   // New format reveals the paid contextual hint immediately; legacy hints remain reserved.
    break;
+ }
+ case 'buy-final-letter':{
+   const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');const f=s.final,q=f&&getFinalQuestion(f.id);assert(f&&q?.puzzle,'Letter assistance is not available.');
+   assert(s.phase==='final-wager'||s.phase==='final-question','Letter purchases are closed.');
+   const prior=f.purchasedLetters?.[p.id]??[];
+   if(s.phase==='final-wager'){
+    assert(f.wagers[p.id]===undefined,'Your wager is already locked.');assert(prior.length<2,'You already purchased two letters.');assert(p.score>=FINAL_LETTER_PRICE,'Not enough points.');
+   }else{
+    assert(!f.answers[p.id]&&now<(f.deadlineAt??0),'Your answer window is closed.');assert(!f.extraLetterUsed?.[p.id],'You already purchased your additional letter.');assert(p.score-(f.wagers[p.id]??0)>=FINAL_LETTER_PRICE,'You need 250 unwagered points.');
+   }
+   const letter=pickLetter(q.puzzle,prior,()=>randomInt(0,1000000)/1000000);assert(letter!==undefined,'No letters remain.');
+   p.score-=FINAL_LETTER_PRICE;(f.purchasedLetters??={})[p.id]=[...prior,letter];if(s.phase==='final-question')(f.extraLetterUsed??={})[p.id]=true;break;
  }
  case 'set-final-hints':{
    const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='final-wager'&&!!s.final,'Final hint purchases are closed.');
    assert(s.final.wagers[p.id]===undefined,'Select hints before locking your wager.');
+   assert(!getFinalQuestion(s.final.id)?.puzzle,'Use the contextual hint purchase for this question.');
    assert(Number.isInteger(action.count)&&action.count>=0&&action.count<=MAX_FINAL_HINTS,'Select zero, one or two hints.');
    const bought=s.final.purchasedHints?.[p.id]??0;
    const cost=(action.count-bought)*FINAL_HINT_PRICE;
@@ -573,6 +587,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='final-question'&&!!s.final,'Final Word hints are not available yet.');
    assert(!s.final.answers[p.id],'Your final answer is already locked.');
    assert(now<=(s.final.deadlineAt??0),'Final Word time has expired.');
+   assert(!getFinalQuestion(s.final.id)?.puzzle,'Contextual hints are purchased before wagering.');
    const shown=s.final.revealedHints?.[p.id]??0;
    assert(shown<MAX_FINAL_HINTS,'Both hints are already revealed.');
    const used=s.final.purchasedHintsUsed?.[p.id]??0;
@@ -596,7 +611,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    const q=getFinalQuestion(s.final!.id)!;const ans=String(action.answer||'').trim();assert(ans.length>0&&ans.length<=200,'Enter an answer.');
    // Final Word is always independently typed, regardless of any regular-round accommodation.
    const correct=isCorrectForQuestion(ans,q);const points=(s.final.wagers[p.id]??0)*(correct?1:-1);
-   s.final.answers[p.id]={answer:ans,at:now,correct,points,doubleTake:false,hintUsed:Boolean(s.final.revealedHints?.[p.id]),answerFormat:'written',responseMs:Math.max(0,now-(s.final.startedAt??now)),initialCorrect:correct};
+   s.final.answers[p.id]={answer:ans,at:now,correct,points,doubleTake:false,hintUsed:Boolean(s.final.revealedHints?.[p.id]||s.final.purchasedLetters?.[p.id]?.length),answerFormat:'written',responseMs:Math.max(0,now-(s.final.startedAt??now)),initialCorrect:correct};
    if(s.players.every(p=>s.final!.answers[p.id]))finishFinal(s,now);break;
  }
  case 'finish':{host(actor);assert(s.phase==='final-results'&&!s.final?.disputeIds.length&&now>=(s.final?.feedbackPauseUntil??0),'Resolve all disputes and let the feedback break finish before finishing.');s.phase='finished';break;}
@@ -646,11 +661,17 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    deadlineAt:s.final.deadlineAt,endsAt:s.final.endsAt,noShow:s.final.noShow,wagerCount:Object.keys(s.final.wagers).length,answerCount:Object.keys(s.final.answers).length,
    myWager:me?s.final.wagers[me.id]:undefined,myAnswer:me?s.final.answers[me.id]?.answer:undefined,
    myDraft:me?s.final.drafts?.[me.id]:undefined,
-   hintPrice:FINAL_HINT_PRICE, maxHints:MAX_FINAL_HINTS,
+   hintPrice:FINAL_HINT_PRICE, maxHints:finalQ.puzzle?1:MAX_FINAL_HINTS,
+   puzzleMode:!!finalQ.puzzle,
+   tiles:finalQ.puzzle&&['final-question','final-results','finished'].includes(s.phase)?maskPuzzle(finalQ.puzzle,me?s.final.purchasedLetters?.[me.id]??[]:[],s.phase!=='final-question'):undefined,
+   myPurchasedLetters:me&&finalQ.puzzle?(s.final.purchasedLetters?.[me.id]?.length??0):0,
+   myCanBuyExtraLetter:!!(me&&finalQ.puzzle&&s.phase==='final-question'&&!s.final.answers[me.id]&&!s.final.extraLetterUsed?.[me.id]&&me.score-(s.final.wagers[me.id]??0)>=FINAL_LETTER_PRICE),
+   myExtraLetterUsed:!!(me&&s.final.extraLetterUsed?.[me.id]),
+   myUnwageredPoints:me&&s.phase==='final-question'?Math.max(0,me.score-(s.final.wagers[me.id]??0)):undefined,
    myPurchasedHints:me?(s.final.purchasedHints?.[me.id]??0):undefined,
-   myPurchasableHints:me&&s.phase==='final-wager'&&s.final.wagers[me.id]===undefined?Math.max(0,MAX_FINAL_HINTS-(s.final.purchasedHints?.[me.id]??0)):0,
-   myRevealedHints:me&&['final-question','final-results','finished'].includes(s.phase)?finalQ.hints.slice(0,s.final.revealedHints?.[me.id]??0):[],
-   myAvailableHints:me&&s.phase==='final-question'?Math.max(0,Math.min(MAX_FINAL_HINTS-(s.final.revealedHints?.[me.id]??0),(s.final.purchasedHints?.[me.id]??0)-(s.final.purchasedHintsUsed?.[me.id]??0))):0,
+   myPurchasableHints:me&&s.phase==='final-wager'&&s.final.wagers[me.id]===undefined?Math.max(0,(finalQ.puzzle?1:MAX_FINAL_HINTS)-(s.final.purchasedHints?.[me.id]??0)):0,
+   myRevealedHints:me&&(finalQ.puzzle||['final-question','final-results','finished'].includes(s.phase))?finalQ.hints.slice(0,finalQ.puzzle?s.final.purchasedHints?.[me.id]??0:s.final.revealedHints?.[me.id]??0):[],
+   myAvailableHints:me&&!finalQ.puzzle&&s.phase==='final-question'?Math.max(0,Math.min(MAX_FINAL_HINTS-(s.final.revealedHints?.[me.id]??0),(s.final.purchasedHints?.[me.id]??0)-(s.final.purchasedHintsUsed?.[me.id]??0))):0,
    results:['final-results','finished'].includes(s.phase)?s.players.map(p=>({id:p.id,name:p.name,answer:s.final!.answers[p.id]?.answer||'(no answer)',correct:s.final!.answers[p.id]?.correct||false,points:s.final!.answers[p.id]?.points||0,wager:s.final!.wagers[p.id]??0})):undefined,
    disputeIds:s.final.disputeIds,reviewedIds:s.final.reviewedIds,questionId:s.phase==='final-results'?s.final.id:undefined,
  }:undefined;
