@@ -113,11 +113,11 @@ test('Hard-only accommodations affect regular hard questions, but Final Word alw
  assert.equal(g.makeView(s,a[1],1,60100).final.myChoices,undefined);
  assert.equal(g.makeView(s,host,1,60100).final.myChoices,undefined);
  // Free text cannot be rejected for failing to match a multiple-choice option.
- s=g.mutate(s,{type:'final-answer',answer:'my own written guess'},a[0],60200);
+ s=g.mutate(s,{type:'final-answer',answer:'my own written guess'},a[0],63200);
  assert.equal(s.final.answers[a[0].id].answerFormat,'written');
  assert.equal(s.final.answers[a[0].id].correct,false);
  const good=bank.FINALS.find(q=>q.id==='f7').answer;
- s=g.mutate(s,{type:'final-answer',answer:good},a[1],60300);
+ s=g.mutate(s,{type:'final-answer',answer:good},a[1],63300);
  assert.equal(s.final.answers[a[1].id].answerFormat,'written');
  assert.equal(s.final.answers[a[1].id].correct,true);
 });
@@ -127,7 +127,7 @@ test('all written Final Word submissions work even when every player has always-
  s.phase='final-wager';s.final={id:'f1',wagers:{},answers:{},disputeIds:[]};
  for(const p of a)s=g.mutate(s,{type:'wager',amount:0},p,5000);
  for(const p of a)assert.equal(g.makeView(s,p,1,5100).final.myChoices,undefined);
- for(const [i,p] of a.entries())s=g.mutate(s,{type:'final-answer',answer:i?'Africa':'a written guess'},p,5500+i);
+ for(const [i,p] of a.entries())s=g.mutate(s,{type:'final-answer',answer:i?'Africa':'a written guess'},p,8500+i);
  assert.equal(s.phase,'final-results');
  for(const r of Object.values(s.final.answers))assert.equal(r.answerFormat,'written');
 });
@@ -184,9 +184,9 @@ test('full 24-question game advances automatically to Final Word and auto-reveal
  assert.equal(new Set([...s.selected[0],...s.selected[1]]).size,8);
  s=g.mutate(s,{type:'wager',amount:0},a[0],600000);assert.equal(s.phase,'final-wager');
  s=g.mutate(s,{type:'wager',amount:0},a[1],600100);assert.equal(s.phase,'final-question');
- assert.equal(s.final.deadlineAt,600100+s.settings.finalSeconds*1000);
- s=g.mutate(s,{type:'final-answer',answer:'wrong'},a[0],600200);
- s=g.mutate(s,{type:'final-answer',answer:'wrong'},a[1],600300);assert.equal(s.phase,'final-results');
+ assert.equal(s.final.deadlineAt,600100+3000+s.settings.finalSeconds*1000);
+ s=g.mutate(s,{type:'final-answer',answer:'wrong'},a[0],603200);
+ s=g.mutate(s,{type:'final-answer',answer:'wrong'},a[1],603300);assert.equal(s.phase,'final-results');
  s=g.tick(s,s.final.endsAt+1);assert.equal(s.phase,'finished');
  function draftFromSecond(state,actors){for(let i=0;i<4;i++)state=g.mutate(state,{type:'draft-category',categoryId:state.draftPool[i]},actors[(i+4)%actors.length],280000+i);return state;}
 });
@@ -388,17 +388,17 @@ test('purchased Final Word hints remain hidden until all wagers lock, reveal pri
  const q=bank.FINALS.find(q=>q.id==='f15');
  assert.equal(v.final.prompt,q.prompt);
  assert.deepEqual(v.final.myRevealedHints,q.hints);
- assert.equal(v.final.deadlineAt,4001+s.settings.finalSeconds*1000);
+ assert.equal(v.final.deadlineAt,4001+3000+s.settings.finalSeconds*1000);
  assert.deepEqual(g.makeView(s,a[1],1,4001).final.myRevealedHints,[]);
  assert.deepEqual(g.makeView(s,host,1,4001).final.myRevealedHints,[]);
  assert.deepEqual(g.makeView(s,{kind:'display'},1,4001).final.myRevealedHints,[]);
- assert.throws(()=>g.mutate(s,{type:'final-hint'},a[0],4002),/Both hints are already revealed/);
+ assert.throws(()=>g.mutate(s,{type:'final-hint'},a[0],7002),/Both hints are already revealed/);
  assert.equal(s.players[0].hintsRemaining,1);
  assert.equal(s.players[1].hintsRemaining,3);
  assert.equal(s.final.purchasedHintsUsed[a[0].id],2);
- s=g.mutate(s,{type:'final-answer',answer:'Gabriel García Márquez'},a[0],4500);
+ s=g.mutate(s,{type:'final-answer',answer:'Gabriel García Márquez'},a[0],7500);
  assert.equal(s.final.answers[a[0].id].hintUsed,true);
- assert.throws(()=>g.mutate(s,{type:'final-hint'},a[0],4600),/already locked/);
+ assert.throws(()=>g.mutate(s,{type:'final-hint'},a[0],7600),/already locked/);
 });
 test('regular hints are independent from Final Word purchases and only two can be bought',()=>{
  let {s,a}=setup(2);s.phase='final-wager';s.final={id:'f12',wagers:{},answers:{},disputeIds:[]};
@@ -671,14 +671,14 @@ test('Final Word retains all-missed flag without adding result time',()=>{
  let {s,a}=setup(2);s.phase='final-wager';s.final={id:bank.FINALS[0].id,wagers:{},answers:{},disputeIds:[]};
  for(let i=0;i<a.length;i++)s=g.mutate(s,{type:'wager',amount:0},a[i],5000+i*10);
  assert.equal(s.phase,'final-question');
- s=g.mutate(s,{type:'final-answer',answer:'totally incorrect guess'},a[0],5500);
- s=g.mutate(s,{type:'final-answer',answer:'also incorrect'},a[1],5600);
+ s=g.mutate(s,{type:'final-answer',answer:'totally incorrect guess'},a[0],8500);
+ s=g.mutate(s,{type:'final-answer',answer:'also incorrect'},a[1],8600);
  assert.equal(s.phase,'final-results');assert.equal(s.final.noShow,true);
- assert.equal(s.final.endsAt-5600,10000);
- assert.equal(g.makeView(s,a[0],1,5700).final.noShow,true);
+ assert.equal(s.final.endsAt-8600,10000);
+ assert.equal(g.makeView(s,a[0],1,8700).final.noShow,true);
  let missed=setup(2);missed.s.phase='final-wager';missed.s.final={id:bank.FINALS[0].id,wagers:{},answers:{},disputeIds:[]};
  for(let i=0;i<missed.a.length;i++)missed.s=g.mutate(missed.s,{type:'wager',amount:0},missed.a[i],5000+i*10);
- missed.s=g.mutate(missed.s,{type:'final-answer',answer:'incorrect guess'},missed.a[0],5500);
+ missed.s=g.mutate(missed.s,{type:'final-answer',answer:'incorrect guess'},missed.a[0],8500);
  missed.s=g.tick(missed.s,missed.s.final.deadlineAt+10);
  assert.equal(missed.s.phase,'final-results');assert.equal(missed.s.final.noShow,false);
 });
@@ -704,7 +704,7 @@ test('final review rejects unanswered and already correct entries',()=>{
  let {s,a}=setup(2);s.phase='final-wager';s.final={id:bank.FINALS[0].id,wagers:{},answers:{},disputeIds:[]};
  for(const p of a)s=g.mutate(s,{type:'wager',amount:0},p,5000);
  const answer=bank.FINALS[0].answer;
- s=g.mutate(s,{type:'final-answer',answer},a[0],5500);
+ s=g.mutate(s,{type:'final-answer',answer},a[0],8500);
  s=g.tick(s,s.final.deadlineAt+10);
  assert.equal(s.phase,'final-results');
  assert.throws(()=>g.mutate(s,{type:'dispute'},a[0],s.final.endsAt-1000),/Only submitted answers marked incorrect/);
@@ -785,7 +785,7 @@ test('v1.8.1: when Round 1 uses every in-season category, Round 2 offers eight y
    const v=g.makeView(s,actor,1,4000);assert.equal(v.final.prompt,q.prompt);assert.deepEqual(v.final.myRevealedHints,q.hints.slice(0,[1,2,0][i]));assert.equal(v.final.myAvailableHints,0);assert.equal(v.final.myPurchasableHints,0);
  }
  assert.deepEqual(g.makeView(s,host,1,4000).final.myRevealedHints,[]);
- assert.equal(s.final.deadlineAt,4000+s.settings.finalSeconds*1000);
+ assert.equal(s.final.deadlineAt,4000+3000+s.settings.finalSeconds*1000);
  });
 
 // v1.9.0: validate the editorial audit against the real scoring engine.
@@ -869,7 +869,7 @@ test('question feedback grants one shared five-second result break, never extend
 });
 
 test('feedback break also delays Final Word finish but never overrides an unresolved dispute',()=>{
- let {s,a}=setup(2);s.phase='final-wager';s.final={id:bank.FINALS[0].id,wagers:{},answers:{},disputeIds:[]};for(const p of a)s=g.mutate(s,{type:'wager',amount:0},p,5000);for(const p of a)s=g.mutate(s,{type:'final-answer',answer:'wrong answer'},p,5500);const end=s.final.endsAt;
+ let {s,a}=setup(2);s.phase='final-wager';s.final={id:bank.FINALS[0].id,wagers:{},answers:{},disputeIds:[]};for(const p of a)s=g.mutate(s,{type:'wager',amount:0},p,5000);for(const p of a)s=g.mutate(s,{type:'final-answer',answer:'wrong answer'},p,8500);const end=s.final.endsAt;
  s=g.mutate(s,{type:'feedback-pause',questionId:s.final.id},a[0],end-1000);assert.equal(s.final.endsAt,end+5000);assert.throws(()=>g.mutate(s,{type:'finish'},host,end),/feedback break/);s=g.mutate(s,{type:'dispute',questionId:s.final.id},a[1],end+1);assert.equal(g.tick(s,end+100000).phase,'final-results');s=g.mutate(s,{type:'dismiss-dispute',playerId:a[1].id},host,end+100001);assert.equal(g.tick(s,s.final.endsAt+1).phase,'finished');
 });
 

@@ -99,7 +99,37 @@
       "duration": 119.52,
       "sourceFile": "8 Bit.m4a",
       "art": "/soundtrack/art/8-bit.webp",
-      "sourceArt": "8 bit.png"
+      "sourceArt": "The Know Show_ Bushes and Blooms.webp"
+    },
+    {
+      "id": "ancient-music",
+      "title": "Ancient Worlds",
+      "kind": "genre",
+      "src": "/soundtrack/audio/ancient-music.mp3",
+      "duration": 121.632,
+      "sourceFile": "The Know Show Ancients Theme.mp3",
+      "art": "/soundtrack/art/ancient-music.webp",
+      "sourceArt": "Ancient Ruins Knowledge Show Badge.webp"
+    },
+    {
+      "id": "ragtime",
+      "title": "Ragtime & Early Jazz",
+      "kind": "genre",
+      "src": "/soundtrack/audio/ragtime.mp3",
+      "duration": 119.64,
+      "sourceFile": "The Know Show Ragtime Theme.mp3",
+      "art": "/soundtrack/art/ragtime.webp",
+      "sourceArt": "Ragtime.webp"
+    },
+    {
+      "id": "western",
+      "title": "Spaghetti Western",
+      "kind": "genre",
+      "src": "/soundtrack/audio/western.mp3",
+      "duration": 120.0,
+      "sourceFile": "The Know Show Western Theme.mp3",
+      "art": "/soundtrack/art/western.webp",
+      "sourceArt": "Vintage Western The Know Show Sign.webp"
     },
     {
       "id": "opening-theme",
@@ -164,11 +194,6 @@
   ],
   "unreleasedArt": [
     {
-      "title": "Ancient Music",
-      "art": "/soundtrack/art/ancient-music.webp",
-      "sourceArt": "Ancient Music.png"
-    },
-    {
       "title": "Gospel Choir",
       "art": "/soundtrack/art/gospel-choir.webp",
       "sourceArt": "Gospel Choir.png"
@@ -177,16 +202,6 @@
       "title": "Halloween",
       "art": "/soundtrack/art/halloween.webp",
       "sourceArt": "Halloween.png"
-    },
-    {
-      "title": "Ragtime",
-      "art": "/soundtrack/art/ragtime.webp",
-      "sourceArt": "Ragtime.png"
-    },
-    {
-      "title": "Western",
-      "art": "/soundtrack/art/western.webp",
-      "sourceArt": "Western.png"
     }
   ]
 }

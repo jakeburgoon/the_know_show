@@ -31,10 +31,10 @@ test('support slider has a 44px hit area, 12px track and 32px thumb on both brow
  }
 });
 
- test('Final Word wagering UI reveals the new contextual hint while keeping legacy hints reserved',()=>{
+ test('Final Word wagering UI reserves contextual and legacy hints until reveal',()=>{
  const fs=require('node:fs');const room=fs.readFileSync('src/components/ShowRoom.tsx','utf8');
  const wager=room.slice(room.indexOf("{view.phase==='final-wager'&&<section className=\"ks-finaldecision\""),room.indexOf("{view.phase==='final-question'&&<section className=\"v2card v2questioncard ks-finalquestion\""));
- assert.ok(wager.length>0);assert.match(wager,/Purchased hints will be revealed alongside the Final Word question/);assert.match(wager,/view.final\?\.puzzleMode\?<FinalWordPurchases/);assert.match(wager,/hint=\{view.final.myRevealedHints\[0\]\}/);
+ assert.ok(wager.length>0);assert.match(wager,/Purchased hints will be revealed alongside the Final Word question/);assert.match(wager,/view.final\?\.puzzleMode\?<FinalWordPurchases/);assert.doesNotMatch(wager,/hint=\{view.final.myRevealedHints\[0\]\}/);
  const question=room.slice(room.indexOf("{view.phase==='final-question'&&<section className=\"v2card v2questioncard ks-finalquestion\""));
  assert.ok(question.indexOf('myRevealedHints')<question.indexOf('<AnswerForm key="final-word"'));assert.match(room,/THE SHOW’S CHAMPION/);assert.doesNotMatch(room,/TONIGHT’S CHAMPION/);
  });

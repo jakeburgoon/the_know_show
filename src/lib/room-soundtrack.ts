@@ -1,11 +1,11 @@
 import {GENRE_TRACKS,trackById,countdownTrack} from './native-soundtrack';
-export type GenreId='cool-jazz'|'indie-dream-pop'|'retro-80s'|'americana'|'cinematic'|'disco-funk'|'christmas'|'90s-grunge-rock'|'old-school-hip-hop'|'8-bit';
+export type GenreId='cool-jazz'|'indie-dream-pop'|'retro-80s'|'americana'|'cinematic'|'disco-funk'|'christmas'|'90s-grunge-rock'|'old-school-hip-hop'|'8-bit'|'ancient-music'|'ragtime'|'western';
 const legacy:Record<string,GenreId>={jazz:'cool-jazz',indie:'indie-dream-pop',retro:'retro-80s',bluegrass:'americana',game:'8-bit',cinematic:'cinematic'};
 export const isGenre=(id:unknown):id is GenreId=>typeof id==='string'&&GENRE_TRACKS.some(t=>t.id===id);
 export const genreId=(id:string):GenreId|'off'=>id==='off'?'off':isGenre(id)?id:legacy[id]??'cool-jazz';
 export const validMusic=(id:unknown)=>typeof id==='string'&&(id==='off'||isGenre(id)||Object.hasOwn(legacy,id));
 export type CountdownMode='all'|'hard'|'final'|'off';
-export const countdownEnabled=(mode:CountdownMode|undefined,kind:'regular'|'final',hard=false)=>mode!=='off'&&(kind==='final'||(mode??'all')==='all'||(mode==='hard'&&hard));
+export const countdownEnabled=(mode:CountdownMode|undefined,kind:'regular'|'final',hard=false)=>mode!=='off'&&(kind==='final'||(mode??'hard')==='all'||((mode??'hard')==='hard'&&hard));
 export type SongRequest={id:string;trackId:GenreId;playerId:string;name:string};
 export type OutputKind='host'|'tv';
 export type AudioOwner={id:string;secret:string;kind:OutputKind;until:number};

@@ -45,3 +45,5 @@ test('Recently Revised view uses published metadata and retains the normal edito
  assert.match(page,/setPlaytestKeys\(\[selectedEntry\.key\]\)/);
  assert.match(page,/Show more questions/);
 });
+
+test('reported question navigation waits for exact loaded question and scrolls to editing preview',()=>{const source=require('node:fs').readFileSync('src/app/developer/page.tsx','utf8');require('node:assert/strict').match(source,/labLoading\|\|labError/);require('node:assert/strict').match(source,/selectedEntry.key!==reportedKey/);require('node:assert/strict').match(source,/ref=\{labPreviewRef\} tabIndex=\{-1\}/);require('node:assert/strict').match(source,/target.scrollIntoView/);});

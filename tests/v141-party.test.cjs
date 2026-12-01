@@ -61,5 +61,5 @@ test('16 players complete both rounds and Final Word, all receive scores and a q
   }
  }
  assert.equal(choosers.size,16);assert.equal(s.phase,'final-wager');for(const a of actors)s=g.mutate(s,{type:'wager',amount:100},a,++t);assert.equal(s.phase,'final-question');const final=bank.FINALS.find(f=>f.id===s.final.id);
- for(const a of actors)s=g.mutate(s,{type:'final-answer',answer:final.answer},a,++t);assert.equal(s.phase,'final-results');assert.equal(g.makeView(s,host,0,t).final.results.length,16);s=g.tick(s,s.final.endsAt+1);assert.equal(s.phase,'finished');assert.ok(s.players.every(p=>p.score>0));
+ t=s.final.startedAt;for(const a of actors)s=g.mutate(s,{type:'final-answer',answer:final.answer},a,++t);assert.equal(s.phase,'final-results');assert.equal(g.makeView(s,host,0,t).final.results.length,16);s=g.tick(s,s.final.endsAt+1);assert.equal(s.phase,'finished');assert.ok(s.players.every(p=>p.score>0));
 });
