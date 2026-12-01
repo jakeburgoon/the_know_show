@@ -1,4 +1,5 @@
 import {buildCatalog,scopedCatalog} from './library-context';
+import type {FinalPuzzle} from './final-puzzle';
 import bank from './question-bank.json';
 import categoryFinalBank from './final-category-bank.json';
 export type QuestionImage = {src:string;alt:string;width:number;height:number};
@@ -17,7 +18,7 @@ export const CATEGORY_LOOKUP = new Map(CATEGORIES.map(c=>[c.id,c]));
 export const QUESTION_LOOKUP = new Map(CATEGORIES.flatMap(c=>Object.values(c.questionsByLevel).flat()).map(q=>[q.id,q]));
 export function cellKey(categoryId:string,level:number){return `${categoryId}:${level}`;}
 export function getQuestion(id:string){return currentCatalog().questionLookup.get(id);}
-export type FinalQuestion = {enabled?:boolean;extraTags?:string[];libraryRevision?:number; id: string; category: string; categoryId?: string; difficulty?: 'medium-hard'|'hard'; prompt: string; answer: string; hint: string; hints: [string,string]; tier: 'family'|'teen'|'adult'; topicPreview?:string; finalEligible?:boolean; finalExclusionReason?:string; aliases?: string[]; distractors?:string[]; image?:QuestionImage; sourceUrl?:string };
+export type FinalQuestion = {enabled?:boolean;extraTags?:string[];libraryRevision?:number; id: string; category: string; categoryId?: string; difficulty?: 'medium-hard'|'hard'; prompt: string; answer: string; hint: string; hints: string[]; tier?: 'family'|'teen'|'adult'; puzzle?:FinalPuzzle; topicPreview?:string; finalEligible?:boolean; finalExclusionReason?:string; aliases?: string[]; distractors?:string[]; image?:QuestionImage; sourceUrl?:string };
 // Legacy entries are retained solely so rooms already in Final Word can finish safely on deployment.
 // New shows draw exclusively from the category-linked Final Word bank below.
 export const LEGACY_FINALS: FinalQuestion[] = [
@@ -40,7 +41,9 @@ export const LEGACY_FINALS: FinalQuestion[] = [
   {id:'f17',distractors:['Titanium', 'Tantalum', 'Tin'],category:'Chemistry',prompt:'This element, atomic number 74, has the chemical symbol W.',answer:'Tungsten',hint:'The symbol comes from the name wolfram.',hints:["Its very high melting point makes this metal useful in extreme heat.", "Traditional incandescent lightbulbs commonly used it in their filaments."],tier:'adult',aliases:['Wolfram']},
   {id:'f18',distractors:['Lluís Domènech i Montaner', 'Josep Puig i Cadafalch', 'Rafael Moneo'],category:'Architecture',prompt:'This Catalan architect designed Barcelona’s Sagrada Família basilica.',answer:'Antoni Gaudí',hint:'His surname begins with G.',hints:["This architect was a leading figure in Catalan Modernisme.", "His designs often feature flowing organic shapes and colorful mosaic surfaces."],tier:'adult',aliases:['Gaudi','Antoni Gaudi']},
 ];
-export const CATEGORY_FINALS: FinalQuestion[] = categoryFinalBank as unknown as FinalQuestion[];
+export const RELEASE_FINALS = categoryFinalBank as unknown as FinalQuestion[];
+export const CATEGORY_FINALS: FinalQuestion[] = RELEASE_FINALS.filter(q=>!q.puzzle);
+export const REBUILT_FINALS = RELEASE_FINALS.filter(q=>q.puzzle);
 export const ELIGIBLE_CATEGORY_FINALS = CATEGORY_FINALS.filter(q=>q.enabled!==false&&q.finalEligible!==false);
 export const FINALS: FinalQuestion[] = [...LEGACY_FINALS,...CATEGORY_FINALS];
 

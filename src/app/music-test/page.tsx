@@ -1,110 +1,45 @@
-"use client";
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import {GENRE_TRACKS,SHOW_CUES,UNRELEASED_ART,clockSeconds,nextGenre,type NativeTrack} from '../../lib/native-soundtrack';
+import './soundtrack-test.css';
 
-import { useEffect, useState } from "react";
-import type { CSSProperties } from "react";
-import { SUNO_SOUNDTRACKS, sunoEmbedUrl } from "../../lib/suno-catalog";
-
-// Experimental standalone page. This does not change existing rooms/gameplay.
-// Suno's iframe is cross-origin: playback, volume, looping, and autoplay cannot
-// be programmatically controlled with this simple supported embedding method.
-const STORAGE_KEY = "know-show-suno-catalog-v2";
-const pill: CSSProperties = {
-  border: "1px solid #b7d1c9",
-  borderRadius: 12,
-  padding: "12px 16px",
-  fontWeight: 700,
-  cursor: "pointer",
-  fontSize: 14,
-};
-
-export default function MusicTestPage() {
-  const [genreIndex, setGenreIndex] = useState(0);
-  const [version, setVersion] = useState<0 | 1>(0);
-  const [showPlayer, setShowPlayer] = useState(true);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    try {
-      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (data && Number.isInteger(data.genreIndex) && data.genreIndex >= 0 && data.genreIndex < SUNO_SOUNDTRACKS.length) {
-        setGenreIndex(data.genreIndex);
-      }
-      if (data && (data.version === 0 || data.version === 1)) setVersion(data.version);
-    } catch { /* Local preferences are optional. */ }
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ genreIndex, version })); } catch { /* optional */ }
-  }, [genreIndex, version, ready]);
-
-  const genre = SUNO_SOUNDTRACKS[genreIndex];
-  const track = genre.arrangements[version];
-
-  function selectGenre(index: number) {
-    setGenreIndex(index);
-    setVersion(0);
-    setShowPlayer(true);
-  }
-
-  function selectVersion(next: 0 | 1) {
-    setVersion(next);
-    setShowPlayer(true);
-  }
-
-  return (
-    <main style={{ minHeight: "100vh", background: "#f3f6f4", color: "#173a3a", padding: "30px 16px 72px" }}>
-      <div style={{ maxWidth: 1040, margin: "auto" }}>
-        <a href="/" style={{ color: "#17685d", fontWeight: 700, textDecoration: "none" }}>← Back to The Know Show</a>
-        <header style={{ margin: "32px 0 25px" }}>
-          <p style={{ color: "#17685d", fontWeight: 800, fontSize: 12, letterSpacing: "0.14em", textTransform: "uppercase" }}>Free Suno soundtrack experiment</p>
-          <h1 style={{ fontSize: "clamp(2rem,5vw,3.3rem)", margin: "10px 0" }}>Trivia Time Warp</h1>
-          <p style={{ maxWidth: 780, lineHeight: 1.6, color: "#5b6b69" }}>
-            Your twelve tracks, organized into six musical styles. Choose a genre and either arrangement, then press Play inside the embedded Suno player.
-          </p>
-        </header>
-        <section aria-label="Choose soundtrack genre" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 10, marginBottom: 24 }}>
-          {SUNO_SOUNDTRACKS.map((item, index) => (
-            <button key={item.id} type="button" onClick={() => selectGenre(index)} aria-pressed={index === genreIndex}
-              style={{ ...pill, minHeight: 86, textAlign: "left", background: index === genreIndex ? "#174d4c" : "#fff", color: index === genreIndex ? "#fff" : "#174d4c", borderColor: index === genreIndex ? "#174d4c" : "#c8d8d3" }}>
-              <span style={{ display: "block", fontSize: 15 }}>{item.label}</span>
-              <span style={{ display: "block", opacity: 0.75, fontSize: 12, marginTop: 7, fontWeight: 500 }}>2 arrangements</span>
-            </button>
-          ))}
-        </section>
-        <section style={{ background: "#fff", border: "1px solid #d8e4dd", borderRadius: 18, padding: "clamp(18px,3vw,32px)" }}>
-          <h2 style={{ margin: 0, fontSize: 28 }}>{genre.label}</h2>
-          <p style={{ color: "#5b6b69", margin: "8px 0 22px" }}>{genre.description}</p>
-          <div role="group" aria-label="Choose song arrangement" style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 22 }}>
-            {genre.arrangements.map((arrangement, index) => (
-              <button key={arrangement.id} type="button" onClick={() => selectVersion(index as 0 | 1)} aria-pressed={version === index}
-                style={{ ...pill, background: version === index ? "#dbece6" : "#fff", color: "#173a3a", borderColor: version === index ? "#257864" : "#c8d8d3" }}>
-                Arrangement {index + 1}
-              </button>
-            ))}
-          </div>
-          <p style={{ fontWeight: 700, marginBottom: 12 }}>{track.title}</p>
-          {showPlayer ? (
-            <iframe key={track.id} src={sunoEmbedUrl(track.id)} title={`${genre.label} – ${track.title}`}
-              allow="autoplay; encrypted-media; fullscreen" loading="eager"
-              style={{ display: "block", width: "100%", maxWidth: 760, height: 245, border: 0, background: "#eef4f0", borderRadius: 12 }}/>
-          ) : (
-            <div style={{ display: "grid", placeItems: "center", width: "100%", maxWidth: 760, minHeight: 180, borderRadius: 12, background: "#eef4f0", color: "#546c64" }}>Suno player unloaded; audio stopped.</div>
-          )}
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20 }}>
-            <button type="button" onClick={() => setShowPlayer((value) => !value)} style={{ ...pill, color: "#173a3a", background: "#fff" }}>
-              {showPlayer ? "Stop / unload player" : "Reload player"}
-            </button>
-            <a href={track.shareUrl} target="_blank" rel="noopener noreferrer" style={{ ...pill, display: "inline-flex", alignItems: "center", background: "#fff", color: "#17685d", textDecoration: "none" }}>
-              Open this song on Suno ↗
-            </a>
-          </div>
-        </section>
-        <p style={{ marginTop: 24, color: "#637571", lineHeight: 1.6, fontSize: 13 }}>
-          Switching genres or arrangements reloads the Suno player and stops the previous track. You may need to click Play again. This is a preview page only: it does not yet enable host-phone remote playback or in-game music. Suno controls the embedded audio, including volume and looping. Classical is not yet part of this 12-track collection.
-        </p>
-      </div>
-    </main>
-  );
+// Isolated native-audio laboratory. No room actions, production settings or timers.
+// Single mounted element prevents overlapping audio, even when controls are hidden.
+export default function MusicTestPage(){
+ const audio=useRef<HTMLAudioElement>(null);
+ const active=useRef<NativeTrack|null>(null);
+ const suspended=useRef<{track:NativeTrack;position:number;playing:boolean}|null>(null);
+ const request=useRef(0);
+ const deadline=useRef<number|null>(null);
+ const [track,setTrack]=useState<NativeTrack>(GENRE_TRACKS[0]);
+ const [playing,setPlaying]=useState(false),[message,setMessage]=useState('Choose a soundtrack to begin.'),[remaining,setRemaining]=useState<number|null>(null),[position,setPosition]=useState(0),[autoNext,setAutoNext]=useState(true),[hidden,setHidden]=useState(false),[volume,setVolume]=useState(0.8);
+ useEffect(()=>{const timer=window.setInterval(()=>{if(deadline.current!==null)setRemaining(clockSeconds(deadline.current,performance.now()));},100);return()=>{window.clearInterval(timer);request.current++;};},[]);
+ async function start(t:NativeTrack,offset=0,shouldPlay=true){
+  const el=audio.current;if(!el)return;
+  const token=++request.current;deadline.current=null;el.pause();active.current=t;setTrack(t);setPosition(offset);setRemaining(t.countdownSeconds??null);setPlaying(false);setMessage(shouldPlay?'Loading audio…':'Ready to resume');
+  el.src=t.src;el.currentTime=offset;el.volume=volume;
+  if(!shouldPlay)return;
+  try{await el.play();if(token!==request.current)return;setPlaying(true);setMessage('Playing');if(t.countdownSeconds!==undefined)deadline.current=performance.now()+t.countdownSeconds*1000;}
+  catch{if(token===request.current){setPlaying(false);setMessage('Playback blocked or unavailable. Tap Play to try again.');}}
+ }
+ function selectGenre(t:NativeTrack){suspended.current=null;void start(t);}
+ function selectCue(t:NativeTrack){const el=audio.current;if(!el)return;if(active.current?.kind==='genre')suspended.current={track:active.current,position:el.currentTime,playing:!el.paused};void start(t);}
+ function finishCue(){const previous=suspended.current;suspended.current=null;deadline.current=null;setRemaining(null);if(previous){void start(previous.track,previous.position,previous.playing);}else{stop();}}
+ function stop(){request.current++;deadline.current=null;suspended.current=null;const el=audio.current;if(el){el.pause();el.currentTime=0;}active.current=null;setPosition(0);setPlaying(false);setRemaining(null);setMessage('Stopped');}
+ async function toggle(){const el=audio.current;if(!el)return;if(!active.current){void start(track);return;}if(!el.paused){request.current++;el.pause();setPlaying(false);setMessage('Paused');return;}if(el.ended){void start(track);return;}const token=++request.current;try{await el.play();if(token!==request.current)return;setPlaying(true);setMessage('Playing');if(track.countdownSeconds!==undefined&&deadline.current===null)deadline.current=performance.now()+track.countdownSeconds*1000;}catch{if(token===request.current)setMessage('Playback blocked or unavailable. Tap Play to retry.');}}
+ function ended(){if(active.current?.kind==='genre'){if(autoNext)void start(nextGenre(active.current.id));else{setPlaying(false);setMessage('Track ended');}}else finishCue();}
+ return <main className="ks-native-test"><div className="ks-native-wrap">
+  <a href="/">← The Know Show</a><header><img src="/know-show-logo.png" alt="The Know Show"/><p className="ks-native-kicker">v1.17.0 · Native audio development preview</p><h1>Soundtrack Lab</h1><p>Test the original soundtrack, transitions and countdown cues. This page is independent of live shows.</p></header>
+  <audio ref={audio} preload="none" onEnded={ended} onTimeUpdate={()=>setPosition(audio.current?.currentTime??0)} onPause={()=>setPlaying(false)} onPlaying={()=>setPlaying(true)} onError={()=>{setPlaying(false);setMessage('Audio could not be loaded. Check the asset upload.');}}/>
+  <section className="ks-native-panel"><div className="ks-native-now">{track.art&&<img src={track.art} alt={`${track.title} cover`}/>}<div><p className="ks-native-kicker">{playing?'Now playing':'Selected track'}</p><h2>{track.title}</h2><p role="status">{message} · {Math.floor(position)} / {Math.round(track.duration)} sec</p>{remaining!==null&&<div className="ks-native-timer" aria-label="Preview countdown">{remaining===0?'Time’s up':remaining}<small>{remaining===0?' Audio may continue into its ending.':' seconds remaining'}</small></div>}</div></div>
+   <div className="ks-native-progress" role="progressbar" aria-label="Audio progress" aria-valuenow={Math.min(100,Math.round(position/track.duration*100))}><span style={{width:`${Math.min(100,position/track.duration*100)}%`}}/></div>
+   <div className="ks-native-actions">{track.countdownSeconds===undefined||(!playing&&deadline.current===null)?<button onClick={()=>void toggle()}>{playing?'Pause':'Play'}</button>:null}{track.kind==='genre'?<button onClick={()=>selectGenre(nextGenre(track.id))}>Next song</button>:<button onClick={finishCue}>End cue / resume music</button>}<button onClick={stop}>Stop audio</button><button onClick={()=>setHidden(v=>!v)}>{hidden?'Show library':'Hide library'}</button></div>
+   <label className="ks-native-control">Volume <input type="range" min="0" max="1" step="0.05" value={volume} onChange={e=>{const value=Number(e.target.value);setVolume(value);if(audio.current)audio.current.volume=value;}}/></label>
+   <label className="ks-native-control"><input type="checkbox" checked={autoNext} onChange={e=>setAutoNext(e.target.checked)}/> Automatically play next genre track</label>
+  </section>
+  {!hidden&&<><section><h2>Genre soundtracks</h2><div className="ks-native-grid">{GENRE_TRACKS.map(t=><button className="ks-native-track" key={t.id} aria-pressed={track.id===t.id} onClick={()=>selectGenre(t)}><img src={t.art} alt="" loading="lazy"/><strong>{t.title}</strong><small>{Math.floor(Math.round(t.duration)/60)}:{String(Math.round(t.duration)%60).padStart(2,'0')}</small></button>)}</div></section>
+  <section><h2>Signature themes and countdown cues</h2><p>Start a cue while a genre track is playing. The genre track should resume at its previous position when the cue ends, or when you select End cue. The preview timer is independent of the audio duration.</p><div className="ks-native-cues">{SHOW_CUES.map(t=><button key={t.id} onClick={()=>selectCue(t)} aria-pressed={t.id===track.id}><strong>{t.title}</strong><small>{t.duration.toFixed(2)} sec audio{t.countdownSeconds?` · ${t.countdownSeconds} sec timer`:''}</small></button>)}</div></section>
+  <section><h2>Artwork awaiting tracks</h2><div className="ks-native-grid">{UNRELEASED_ART.map(a=><div className="ks-native-track ks-native-pending" key={a.title}><img src={a.art} alt="" loading="lazy"/><strong>{a.title}</strong><small>Not playable yet</small></div>)}</div></section></>}
+  <p className="ks-native-note">Lab only. Playback starts on this device after a tap; shared requests, host permissions, server-clock synchronization and TV ownership are not connected yet. Some mobile devices use hardware volume controls.</p>
+ </div></main>;
 }

@@ -50,20 +50,20 @@
             "id": "space-l2-2",
             "level": 1,
             "prompt": "What is the name of the first human-made satellite launched into orbit in 1957?",
-            "answer": "Sputnik 1",
+            "answer": "Sputnik",
             "aliases": [
-              "Sputnik",
-              "Sputnik I"
+              "Sputnik"
             ],
             "hint": "It was launched by the Soviet Union.",
             "categoryId": "space",
-            "sourceStatus": "Not individually source-verified",
-            "sourceUrl": "",
+            "sourceStatus": "Developer revision — source requires review",
             "distractors": [
-              "Vanguard 1",
-              "Explorer 1",
-              "Sputnik 2"
-            ]
+              "Vanguard",
+              "Explorer",
+              "Intrepid"
+            ],
+            "enabled": true,
+            "extraTags": []
           },
           {
             "id": "v023-space-family-1",
@@ -1597,24 +1597,23 @@
             "id": "legacy-movies-0",
             "level": 1,
             "prompt": "In Toy Story, what kind of toy is Buzz Lightyear?",
-            "answer": "Space ranger action figure",
+            "answer": "Space ranger",
             "aliases": [
-              "Action figure",
               "Space ranger",
-              "action figure",
-              "toy action figure",
               "space ranger",
-              "Buzz Lightyear action figure"
+              "ranger",
+              "Ranger"
             ],
-            "hint": "The answer is a plastic, poseable toy modeled after a fictional space explorer.",
+            "hint": "He is a toy modeled after a fictional explorer and protector of starry worlds.",
             "categoryId": "movies",
-            "sourceStatus": "Not individually source-verified",
-            "sourceUrl": "",
+            "sourceStatus": "Developer revision — source requires review",
             "distractors": [
-              "Toy robot",
-              "Toy cowboy doll",
-              "Toy astronaut"
-            ]
+              "Robot",
+              "Cowboy doll",
+              "Astronaut"
+            ],
+            "enabled": true,
+            "extraTags": []
           },
           {
             "id": "movies-l1-1",
@@ -4317,6 +4316,23 @@
               "Nappy",
               "Zappy"
             ]
+          },
+          {
+            "id": "legacy-rhyme-1",
+            "level": 1,
+            "prompt": "Which farm animal, often kept for milk, rhymes with boat?",
+            "answer": "Goat",
+            "aliases": [],
+            "hint": "It may have a beard and horns.",
+            "categoryId": "rhyme",
+            "sourceStatus": "Not individually source-verified",
+            "distractors": [
+              "Stoat",
+              "Coat",
+              "Moat"
+            ],
+            "enabled": true,
+            "extraTags": []
           }
         ],
         "2": [
@@ -4368,22 +4384,6 @@
               "Trance",
               "Chance",
               "Prance"
-            ]
-          },
-          {
-            "id": "legacy-rhyme-1",
-            "level": 2,
-            "prompt": "Which farm animal, often kept for milk, rhymes with boat?",
-            "answer": "Goat",
-            "aliases": [],
-            "hint": "It may have a beard and horns.",
-            "categoryId": "rhyme",
-            "sourceStatus": "Not individually source-verified",
-            "sourceUrl": "",
-            "distractors": [
-              "Stoat",
-              "Coat",
-              "Moat"
             ]
           }
         ],
@@ -5728,17 +5728,20 @@
             "prompt": "Which plate boundary occurs where two tectonic plates move away from each other?",
             "answer": "Divergent boundary",
             "aliases": [
-              "Divergent plate boundary"
+              "Divergent plate boundary",
+              "Divergent"
             ],
             "hint": "Mid-ocean ridges often form here.",
             "categoryId": "earth",
             "sourceStatus": "Not individually source-verified",
-            "sourceUrl": "",
             "distractors": [
               "Convergent boundary",
               "Transform boundary",
               "Subduction zone"
-            ]
+            ],
+            "enabled": true,
+            "extraTags": [],
+            "libraryRevision": 1
           },
           {
             "id": "legacy-earth-2",
@@ -10917,19 +10920,21 @@
           {
             "id": "season-christmas-music-1-6",
             "level": 1,
-            "prompt": "Which traditional carol describes three kings traveling with gifts?",
+            "prompt": "Which traditional carol describes kings traveling with gifts?",
             "answer": "We Three Kings",
             "aliases": [],
             "hint": "The travelers are associated with gifts for the infant Jesus.",
             "categoryId": "christmas-music",
-            "sourceStatus": "Editorially reviewed; reference recorded",
+            "sourceStatus": "Developer revision — source requires review",
             "sourceUrl": "https://www.loc.gov/collections/american-sheet-music-1820-to-1860/articles-and-essays/greatest-hits-1820-60-variety-music-cavalcade/1850-to-1860/",
             "distractors": [
-              "The First Noel",
-              "Angels We Have Heard on High",
-              "O Come, All Ye Faithful"
+              "What Child is This? (Christ the King)",
+              "O Come, All Ye Faithful",
+              "The Gift of the Magi"
             ],
-            "editorialStatus": "Reviewed for answer type, wrong-answer plausibility, single defensible answer, hint leakage"
+            "editorialStatus": "Reviewed for answer type, wrong-answer plausibility, single defensible answer, hint leakage",
+            "enabled": true,
+            "extraTags": []
           }
         ],
         "2": [
@@ -14928,18 +14933,20 @@
           {
             "id": "v170-sci-fi-2-4",
             "level": 2,
-            "prompt": "Which long-running British sci-fi series features the Doctor and enemies called Daleks?",
+            "prompt": "Which long-running British sci-fi series features \"the Doctor \" and enemies called Daleks?",
             "answer": "Doctor Who",
             "aliases": [],
             "hint": "Its time-traveling protagonist uses a blue police-box-shaped ship.",
             "categoryId": "sci-fi",
-            "sourceStatus": "Editorial check; reference source provided at category level, not individually corroborated",
+            "sourceStatus": "Developer revision — source requires review",
             "sourceUrl": "https://sf-encyclopedia.com/entry/psychohistory",
             "distractors": [
-              "Red Dwarf",
-              "Blake's 7",
+              "Doctor Tennant",
+              "Doctor Strange",
               "Torchwood"
-            ]
+            ],
+            "enabled": true,
+            "extraTags": []
           }
         ],
         "3": [
@@ -18244,10 +18251,12 @@
             "sourceStatus": "Lyric wording checked against linked public-domain text; editorial difficulty estimate",
             "sourceUrl": "https://caroling.app/carol/what-child-is-this",
             "distractors": [
-              "voices clear",
-              "songs of praise",
-              "music soft"
-            ]
+              "praise complete",
+              "songs that treat",
+              "holy heat"
+            ],
+            "enabled": true,
+            "extraTags": []
           },
           {
             "id": "v192-christmas-sing-along-3-4",
@@ -19183,18 +19192,20 @@
             "hint": "An enormous woman terrorizes a small town.",
             "categoryId": "classic-movie-posters",
             "distractors": [
-              "The Incredible Shrinking Man",
-              "The Amazing Colossal Man",
-              "The Giant Gila Monster"
+              "She Came From Another World",
+              "The Amazing Colossal Woman",
+              "Gigantic Girl Versus The World"
             ],
             "sourceStatus": "User-supplied edited poster; exact edition rights not cleared; private review only",
             "sourceUrl": "https://www.publicdomainpictures.net/en/view-image.php?image=552855&picture=attack-of-the-50-ft-woman",
             "image": {
               "src": "/trivia-images/db2651d85c1ec6e6.jpg",
+              "alt": "Vintage movie poster with its title replaced by a trivia prompt.",
               "width": 1024,
-              "height": 1536,
-              "alt": "Vintage movie poster with its title replaced by a trivia prompt."
-            }
+              "height": 1536
+            },
+            "enabled": true,
+            "extraTags": []
           },
           {
             "id": "classic-poster-03",

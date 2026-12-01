@@ -1,60 +1,27 @@
 'use client';
-import {useState} from 'react';
-import {ArrowLeft,ArrowRight,Check,Clapperboard,MonitorPlay,Smartphone,Users} from 'lucide-react';
-import type {DisplayMode,Mode,Settings} from '@/lib/game';
-
-const stages=['Who is playing?','How will everyone see the show?','How will players answer questions?'];
-type Props={step:number;settings:Settings;busy:boolean;error?:string;onBack:()=>void;onNext:(update:Partial<Settings>)=>Promise<void>};
-export default function HostWizard({step,settings,busy,error,onBack,onNext}:Props){
- const options: {value:string;title:string;details:string;recommendation?:string;icon?:React.ReactNode}[] =
-   step===0?[
-    {value:'individual',title:'Individual players',details:'Everyone answers every question and earns their own points.',icon:<Users/>},
-    {value:'teams',title:'Teams',details:'Each team joins under one team name. Teams take turns answering and can steal.',icon:<Users/>}]:
-   step===1?[
-    {value:'tv',title:'Use your TV as a shared game board',details:'Show the shared game board on a TV using a spare phone, tablet, laptop or compatible TV browser. Players answer on their phones.',icon:<MonitorPlay/>},
-    {value:'phones',title:'Everyone plays on their phone',details:'Everyone sees the board, questions, and scores on their own phone. No TV or laptop needed.',icon:<Smartphone/>}]:[
-    {value:'choices',title:'Everyone chooses',details:'Four answer options are given. Players select the answer they think is correct.',recommendation:'Recommended for your first show'},
-    {value:'written',title:'Everyone writes',details:'No answer options are given. Players must recall and write their own answers.'},
-    {value:'mixed',title:'Everyone uses the same mixture',details:'For example, players choose from options for Hard questions but recall and write their answers for Easy and Medium questions.'},
-    {value:'individual',title:'Individual answer preferences',details:'Let players choose how they answer. Great for relaxed games or groups with different ages and experience levels. Players may have different advantages when earning points.'}];
- // Keep a choice visible for review. Only Next saves it and advances setup.
- const initialChoice=step===0?settings.mode:step===1?(settings.displayMode??'phones'):(settings.answerStyle??'choices');
- const [selected,setSelected]=useState<string>(initialChoice);
- const [mixed,setMixed]=useState<'hard'|'medium-hard'>(settings.mixedAccess??'hard');
- const next=async()=>{
-   if(step===0)await onNext({mode:selected as Mode});
-   else if(step===1)await onNext({displayMode:selected as DisplayMode});
-   else await onNext({answerStyle:selected as Settings['answerStyle'],mixedAccess:mixed});
- };
- return <main className="ks-wizard">
-   <header className="ks-wizard-brand"><img src="/know-show-logo.png" alt="The Know Show"/><span>HOST SETUP</span></header>
-   <section className="ks-wizard-card">
-    <div className="ks-wizard-progress"><span>QUESTION {step+1} OF 3</span><span>{Math.round((step/3)*100)}% complete</span></div>
-    <div className="ks-step-dots" aria-label={`Setup step ${step+1} of 3`}>{stages.map((_,i)=><span key={i} className={i<=step?'done':''}/>)}</div>
-    <div className="ks-wizard-kicker"><Clapperboard size={18}/> MAKE YOUR SHOW YOUR OWN</div>
-    <h1>{stages[step]}</h1>
-    <p>Choose what works for your group. You can review your choice before moving on.</p>
-    <div className="ks-wizard-options">
-      {options.map(opt=><button key={opt.value} type="button" disabled={busy} className={'ks-wizard-option'+(selected===opt.value?' selected':'')} onClick={()=>setSelected(opt.value)} aria-pressed={selected===opt.value}>
-       {opt.icon&&<span className="ks-wizard-icon">{opt.icon}</span>}
-       <span className="ks-wizard-option-text"><strong>{opt.title}</strong>{opt.recommendation&&<span className="ks-format-recommendation">{opt.recommendation}</span>}<small>{opt.details}</small></span>
-       <span className="ks-wizard-check">{selected===opt.value?<Check size={20}/>:<ArrowRight size={19}/>}</span>
-      </button>)}
-    </div>
-    {step===1&&selected==='tv'&&<aside className="ks-wizard-tv-help" aria-label="How TV mode works">
-      <strong>Setting up the shared TV display</strong>
-      <p>Keep hosting on this device. In the Green Room you’ll get a show code. On a spare phone, tablet or laptop, open The Know Show and choose <b>Connect a TV Display</b>. Connect that device by HDMI or screen casting, if supported. A compatible smart-TV browser can open the display directly. You can also join as a player on your host device.</p>
-      <small>Mirroring someone’s Player View shows their personal screen, not the shared game board.</small>
-    </aside>}
-    {step===2&&selected==='mixed'&&<aside className="ks-wizard-tv-help"><strong>When should answer options be available?</strong><label><input type="radio" name="mix" checked={mixed==='hard'} onChange={()=>setMixed('hard')}/> Hard questions only</label><label><input type="radio" name="mix" checked={mixed==='medium-hard'} onChange={()=>setMixed('medium-hard')}/> Medium and Hard questions</label></aside>}
-    {step===2&&<p><strong>The final question requires a written answer from everyone.</strong></p>}
-    {error&&<p className="ks-wizard-error" role="alert">{error}</p>}
-    <nav className="ks-wizard-nav" aria-label="Setup navigation">
-      {step>0?<button className="ks-back" type="button" disabled={busy} onClick={onBack}><ArrowLeft size={18}/> Previous</button>:<span aria-hidden="true"/>}
-      <button className="ks-next" type="button" disabled={busy||!selected} onClick={()=>void next()}>
-        {busy?'Saving…':step===2?'Continue to Green Room':'Next'} <ArrowRight size={18}/>
-      </button>
-    </nav>
-   </section>
- </main>;
+import {useState,type ReactNode} from 'react';
+import {ArrowLeft,ArrowRight,Check,Clapperboard,MonitorPlay,Smartphone,Users,Music2,Shuffle} from 'lucide-react';
+import type {DisplayMode,Mode,Settings,MusicStyle} from '@/lib/game';
+import {GENRE_TRACKS} from '@/lib/native-soundtrack';
+import {genreId} from '@/lib/room-soundtrack';
+import {RuleCards} from './GreenRoom';
+import TimerPresets from './TimerPresets';
+import {TIMING_PRESETS,timingPreset} from '@/lib/timing';
+export const SETUP_STEPS=6;
+const stages=['Choose your game','Meet the host','Set the stage','It’s Your Show…','Set the mood','Game settings'];
+type Props={step:number;settings:Settings;busy:boolean;error?:string;onBack:()=>void;onNext:(update:Partial<Settings>)=>Promise<void>;hostName:string;setHostName:(name:string)=>void;hostPlaying:boolean;setHostPlaying:(playing:boolean)=>void;alreadyJoined:boolean;featured:ReactNode;displayConnection?:ReactNode;prepareAudio:()=>void};
+export default function HostWizard({step,settings,busy,error,onBack,onNext,hostName,setHostName,hostPlaying,setHostPlaying,alreadyJoined,featured,displayConnection,prepareAudio}:Props){
+ const [selected,setSelected]=useState<string>(step===0?settings.mode:settings.displayMode??'phones');
+ const [music,setMusic]=useState<MusicStyle>(settings.music==='jazz'?'surprise':genreId(settings.music));
+ const [timing,setTiming]=useState(timingPreset(settings)),[playerMusic,setPlayerMusic]=useState(settings.playerMusic!==false),[countdownMusic,setCountdownMusic]=useState<NonNullable<Settings['countdownMusic']>>(settings.countdownMusic??'hard');
+ const options=step===0?[{value:'individual',title:'Individual players',details:'Everyone answers every question and earns their own points.',icon:<Users/>},{value:'teams',title:'Teams',details:'Gather your teammates and share one device per team. Teams take turns answering and can steal.',icon:<Users/>}]:[{value:'phones',title:'Everyone plays on their phone',details:'Everyone sees the board, questions and scores on their own device.',icon:<Smartphone/>},{value:'tv',title:'Use your TV as a shared game board',details:'Players answer on their phones while a shared screen shows the game.',icon:<MonitorPlay/>}];
+ const next=()=>{if((step===4&&music!=='off'||step===5&&settings.music!=='off')&&settings.displayMode==='phones')prepareAudio();return onNext(step===0?{mode:selected as Mode,answerStyle:'recall'}:step===2?{displayMode:selected as DisplayMode}:step===4?{music,arrangement:0}:step===5?{...TIMING_PRESETS[timing],playerMusic,countdownMusic}:{});};
+ return <main className="ks-wizard"><header className="ks-wizard-brand"><img src="/know-show-logo.png" alt="The Know Show"/><span>HOST SETUP</span></header><section className={`ks-wizard-card ks-wizard-step-${step}`}><div className="ks-wizard-progress"><span>STEP {step+1} OF {SETUP_STEPS}</span></div><div className="ks-step-dots" aria-label={`Setup step ${step+1} of ${SETUP_STEPS}`}>{stages.map((_,i)=><span key={i} className={i<step?'done':i===step?'current':''} aria-current={i===step?'step':undefined}/>)}</div><div className="ks-wizard-kicker"><Clapperboard size={18}/> MAKE YOUR SHOW YOUR OWN</div><h1>{stages[step]}</h1><div className="ks-wizard-content">
+ {(step===0||step===2)&&<div className="ks-wizard-options">{options.map(o=><button key={o.value} type="button" className={'ks-wizard-option'+(selected===o.value?' selected':'')} aria-pressed={selected===o.value} disabled={busy} onClick={()=>setSelected(o.value)}><span className="ks-wizard-icon">{o.icon}</span><span className="ks-wizard-option-text"><strong>{o.title}</strong><small>{o.details}</small></span><span className="ks-wizard-check">{selected===o.value?<Check/>:<ArrowRight/>}</span></button>)}</div>}
+ {step===1&&(alreadyJoined?<p>Your player seat is already connected.</p>:<div className="ks16-host-name">{hostPlaying&&<label>{settings.mode==='teams'?'Your team name':'Your player name'}<input autoComplete="nickname" maxLength={28} value={hostName} onChange={e=>setHostName(e.target.value)} placeholder={settings.mode==='teams'?'Enter your team name':'Enter your name'}/></label>}<label className="ks-host-checkbox"><input type="checkbox" checked={!hostPlaying} onChange={e=>setHostPlaying(!e.target.checked)}/> I’m hosting but not playing.</label></div>)}
+ {step===2&&selected==='tv'&&<aside className="ks-wizard-tv-help"><strong>Connect your shared display before the Green Room</strong><p>Keep hosting on this device. Open The Know Show on a spare phone, tablet, laptop or compatible TV browser, select Connect a TV Display, and enter your show code. Mirror or cast the spare device if supported; don’t mirror your personal Player View.</p></aside>}
+ {step===3&&<><p>Optional — feature categories here or in the Green Room.</p>{featured}</>}
+ {step===4&&<><p>Choose the soundtrack that welcomes your players. Songs rotate automatically afterward.</p><div className="ks-native-track-picker ks-native-setup-tracks"><button type="button" className={music==='surprise'?'selected':''} aria-pressed={music==='surprise'} onClick={()=>setMusic('surprise')}><Shuffle size={24}/> Surprise Me! {music==='surprise'&&<Check size={18}/>}</button>{GENRE_TRACKS.map(t=><button key={t.id} type="button" className={music===t.id?'selected':''} aria-pressed={music===t.id} onClick={()=>setMusic(t.id as MusicStyle)}><img src={t.art} alt=""/><span>{t.title}</span>{music===t.id&&<Check size={18}/>}</button>)}<button type="button" className={music==='off'?'selected':''} aria-pressed={music==='off'} onClick={()=>setMusic('off')}><Music2 size={20}/> No music</button></div><small>Music starts when you enter the Green Room. Shared displays may need one tap to enable audio.</small></>}
+ {step===5&&<><p>Set the pace and sound of your show. The defaults are ready to play.</p><div className="ks-setup-review-grid"><section className="ks-setup-review-card ks-setup-timing"><span className="ks-setup-section-kicker">01 · SET THE PACE</span><TimerPresets value={timing} onChange={setTiming} disabled={busy}/></section><section className="ks-setup-review-card ks-setup-sound"><span className="ks-setup-section-kicker">02 · SET THE SOUND</span><h2><Music2 size={21}/> Soundtrack settings</h2><label className="ks-setup-countdown">Countdown music<select value={countdownMusic} disabled={busy} onChange={e=>setCountdownMusic(e.target.value as NonNullable<Settings['countdownMusic']>)}><option value="hard">Hard questions and Final Word</option><option value="all">All questions</option><option value="final">Final Word only</option><option value="off">Off</option></select></label><small>Build suspense during the toughest questions, with quieter background music for the rest by default.</small><label className="ks-host-checkbox"><input type="checkbox" checked={playerMusic} onChange={e=>setPlayerMusic(e.target.checked)}/> Let players request songs</label></section></div>{settings.displayMode==='tv'&&displayConnection}<details className="ks-wizard-rules"><summary>How to Play</summary><RuleCards settings={settings}/></details></>}
+ {error&&<p className="ks-wizard-error" role="alert">{error}</p>}</div><nav className="ks-wizard-nav" aria-label="Setup navigation">{step>0?<button className="ks-back" disabled={busy} onClick={onBack}><ArrowLeft size={18}/> Previous</button>:<span/>}<button className="ks-next" disabled={busy||(step===1&&hostPlaying&&!alreadyJoined&&hostName.trim().length<2)} onClick={()=>void next()}>{busy?'Saving…':step===5?'Continue to Green Room':step===3?'Continue':'Next'} <ArrowRight size={18}/></button></nav></section></main>;
 }

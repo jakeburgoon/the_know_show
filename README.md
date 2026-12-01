@@ -1,3 +1,21 @@
+# The Know Show — v1.17.0 Stage 3 refinement 4 (synchronized Preview candidate)
+
+A multiplayer trivia game for phones or a shared TV. Two rounds, four selected categories per round, Easy/Medium/Hard, and a written wagering finale (Final Word). Supports 2–16 individuals or 2–8 teams, with turn-based drafting or private category voting for large individual groups. Host and player credentials remain separate; display-only devices are spectators.
+
+**Stack:** Next.js / TypeScript, Supabase (room state, library revisions, feedback and exposure), Vercel. GitHub contains the versioned source and question bank. Keep Preview and Production databases separate; retain library synchronization prebuild checks and never commit secrets. Finish shows before deploying. Private-review media rights must be cleared before public or commercial distribution.
+
+**Testing branch synchronization:** current main baseline plus all approved Stage 3 changes. Preview uses its own library revision sequence; production keeps its own watermark. See [testing synchronization and installation](V117_TESTING_SYNC.md) before deploying.
+
+**Question screen refinement:** TV and player regular and Final Word questions share a cream/navy/gold design, larger approved logo, solid gold metadata pill and TV-only flourish, and a deadline-driven circular timer crossed by a gold divider. Public room code is hidden during gameplay; Host Controls retains it for rejoining. Multiple-choice buttons display answer text without letters. Build the Board uses eight equal, text-first navy/gold cards. Final Word tiles sit below the timer; the TV draft header is streamlined. See [refinement 4](V117_STAGE3_REFINEMENT_4.md).
+
+**Current package:** Stage 3 shared display & connection preview — guided TV pairing before Green Room, single-output audio lease improvements, same-browser reconnect/draft restoration, eight-card TV draft, four-panel 2×2 round board, full-width question screens, refined setup and direct host Green Room playback controls. The all-inclusive refinement 4 archive includes the consolidated v1.17.0 update and all approved Stage 3 changes; see [Stage 3 setup and playtest](V117_STAGE3_SHARED_DISPLAY.md). Preview validation required; not a confirmed production deployment. No new SQL; the earlier consolidated soundtrack assets are included.
+
+**Previous milestones:** v1.15 library management and developer tools; v1.16 host setup, recall scoring and pacing; v1.17 native soundtrack, question and Final Word preview, review navigation and soundtrack expansion. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for cumulative history, and [consolidated update](V117_CONSOLIDATED_UPDATE.md) for the preceding patch. The roadmap is maintained separately.
+
+---
+
+## Earlier README history
+
 # v1.14.0 — Shared display foundations (private review)
 
 Persistent TV music iframe, separate display connection, clearer private host pairing and phone controls, and round-boundary answer review fix. See V140_FOUNDATIONS_SETUP.md for deployment, limitations and real-device checks. No new SQL for v1.13.18. Existing content and private-review restrictions remain.

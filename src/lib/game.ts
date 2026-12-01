@@ -1,10 +1,14 @@
+import {FINAL_LETTER_PRICE,pickLetter,maskPuzzle} from './final-puzzle';
+import {initialAudio,publicAudio,validMusic,genreId,setAudioTrack,shuffledGenres,type CountdownMode,type GenreId,type RoomAudio,type MusicAction,type CountdownCue} from './room-soundtrack';
+import {mutateMusic,activeAudioCue,regularAudioDeadline} from './room-soundtrack-server';
 import { randomInt, randomUUID, createHash } from 'node:crypto';
 import { CATEGORIES, CATEGORY_FINALS, currentCatalog, getFinalQuestion, availableCategories, getQuestion, type Category, type FinalQuestion } from './questions';
 import {auditSelection,seenCount,type SelectionAudit} from './exposure';
 import {normalize,isCorrect,isCorrectForQuestion} from './answer-matching';
-import {individualCorrectPoints} from './playtest';
+import {individualCorrectPoints,recallScoring} from './playtest';
 import {AGE_SUPPORT,isAgeBand,isAdultAgeBand,type AgeBand} from './age-support';
 export {isCorrect,isCorrectForQuestion} from './answer-matching';
+import {TIMING_PRESETS,timingPreset,validTimingPair,RESULT_TIMING,resultDuration,CATEGORY_PREVIEW_MS,QUESTION_PREVIEW_MS} from './timing';
 
 export const MAX_SEATS=16;
 export const MAX_TEAMS=8;
@@ -20,22 +24,23 @@ export const ROUND_NAMES=['Round 1','Round 2'] as const;
 export const ROUND_VALUES=[[100,300,500],[200,600,1000]] as const;
 export type Phase='lobby'|'draft'|'board'|'intro'|'question'|'results'|'final-wager'|'final-question'|'final-results'|'finished'|'closed';
 export type Mode='individual'|'teams';
-export type MusicStyle='jazz'|'indie'|'retro'|'game'|'bluegrass'|'cinematic'|'off';
+export type MusicStyle=GenreId|'jazz'|'indie'|'retro'|'game'|'bluegrass'|'cinematic'|'off'|'surprise';
 export type DisplayMode='tv'|'phones';
 export type ChoiceAccess='off'|'all'|'medium-hard'|'hard';
-export type AnswerStyle='written'|'choices'|'mixed'|'individual';
+export type AnswerStyle='written'|'choices'|'mixed'|'individual'|'recall';
 export function isChoiceAccess(v:unknown):v is ChoiceAccess{return typeof v==='string'&&['off','all','medium-hard','hard'].includes(v);}
 export function defaultChoiceAccess(s:Settings):ChoiceAccess{return s.answerStyle==='choices'?'all':s.answerStyle==='mixed'?(s.mixedAccess??'hard'):'off';}
-export type Settings={mode:Mode;answerSeconds:number;finalSeconds:number;normalHints:number;music:MusicStyle;arrangement:0|1;effects:boolean;displayMode?:DisplayMode;answerStyle?:AnswerStyle;mixedAccess?:'hard'|'medium-hard';answerFormatConfigured?:boolean;playerMusic?:boolean};
+export type Settings={mode:Mode;answerSeconds:number;finalSeconds:number;normalHints:number;music:MusicStyle;arrangement:0|1;effects:boolean;displayMode?:DisplayMode;answerStyle?:AnswerStyle;mixedAccess?:'hard'|'medium-hard';answerFormatConfigured?:boolean;playerMusic?:boolean;countdownMusic?:CountdownMode};
 export type Player={id:string;name:string;age?:number;ageBand?:AgeBand;score:number;hintsRemaining:number;bonusHints:number;bonusTimeSeconds:number;choiceAccess?:ChoiceAccess;requestedChoiceAccess?:ChoiceAccess;pendingChoiceAccess?:ChoiceAccess;joinedAt:number;doubleTakesRemaining:number};
-export type Submission={answer:string;at:number;correct:boolean;points:number;doubleTake:boolean;hintUsed:boolean;answerFormat?:'written'|'choices';assistance?:'written'|'provided-options'|'purchased-options'|'fifty-fifty';optionsPurchased?:boolean;fiftyFiftyPurchased?:boolean;responseMs?:number;initialCorrect?:boolean;overturned?:boolean;optionIndex?:number};
-export type ActiveQuestion={hintPurchases?:Record<string,RegularHintPurchases>;choiceSnapshot?:Record<string,ChoiceAccess>;drafts?:Record<string,{answer:string;doubleTake:boolean}>;key:string;questionId:string;introUntilAt:number;startedAt?:number;deadlineAt?:number;answers:Record<string,Submission>;hintUsers:string[];turnId?:string;stealId?:string;stealTurn?:boolean};
-export type Resolution={hintPurchases?:Record<string,RegularHintPurchases>;reviewedIds?:string[];resumePhase?:'board'|'draft'|'final-wager';feedbackPauseUntil?:number;round?:0|1;key:string;questionId:string;answer:string;category:string;points:number;answers:Record<string,Submission>;finishedAt:number;endsAt:number;disputeIds:string[];skipped?:boolean;noShow?:boolean;hintUsers?:string[];eligibleSeats?:number;revealedAt?:number};
-export type FinalState={reviewedIds?:string[];feedbackPauseUntil?:number;drafts?:Record<string,string>;purchasedHints?:Record<string,number>;purchasedHintsUsed?:Record<string,number>;revealedHints?:Record<string,number>;id:string;wagers:Record<string,number>;answers:Record<string,Submission>;startedAt?:number;deadlineAt?:number;endsAt?:number;disputeIds:string[];noShow?:boolean};
+export type Submission={answer:string;at:number;correct:boolean;points:number;doubleTake:boolean;hintUsed:boolean;answerFormat?:'written'|'choices';assistance?:'written'|'provided-options'|'purchased-options'|'fifty-fifty';optionsPurchased?:boolean;fiftyFiftyPurchased?:boolean;responseMs?:number;initialCorrect?:boolean;overturned?:boolean;optionIndex?:number;recallBonus?:number;speedBonus?:number;baseAward?:number};
+export type ActiveQuestion={hintPurchases?:Record<string,RegularHintPurchases>;choiceSnapshot?:Record<string,ChoiceAccess>;drafts?:Record<string,{answer:string;doubleTake:boolean}>;key:string;questionId:string;introUntilAt:number;previewStartsAt?:number;startedAt?:number;deadlineAt?:number;answers:Record<string,Submission>;hintUsers:string[];turnId?:string;stealId?:string;stealTurn?:boolean};
+export type Resolution={audioTail?:CountdownCue;hintPurchases?:Record<string,RegularHintPurchases>;reviewedIds?:string[];resumePhase?:'board'|'draft'|'final-wager';feedbackPauseUntil?:number;round?:0|1;key:string;questionId:string;answer:string;category:string;points:number;answers:Record<string,Submission>;finishedAt:number;endsAt:number;disputeIds:string[];skipped?:boolean;noShow?:boolean;hintUsers?:string[];eligibleSeats?:number;revealedAt?:number};
+export type FinalState={revealedAt?:number;purchasedLetters?:Record<string,number[]>;extraLetterUsed?:Record<string,boolean>;audioTail?:CountdownCue;reviewedIds?:string[];feedbackPauseUntil?:number;drafts?:Record<string,string>;purchasedHints?:Record<string,number>;purchasedHintsUsed?:Record<string,number>;revealedHints?:Record<string,number>;id:string;wagers:Record<string,number>;answers:Record<string,Submission>;startedAt?:number;deadlineAt?:number;endsAt?:number;disputeIds:string[];noShow?:boolean};
 export type CategoryVote={round:0|1;id:string;ballots:Record<string,string[]>;totals?:Record<string,number>};
-export type GameState={schemaVersion:3;catalogId?:string;id:string;feedbackShowId?:string;createdAt:number;phase:Phase;settings:Settings;players:Player[];round:0|1;selected:[string[],string[]];draftPool:string[];draftIndex:number;categoryVote?:CategoryVote;usedKeys:string[];questionMap:Record<string,string>;chooserIndex:number;active?:ActiveQuestion;resolution?:Resolution;final?:FinalState;pausedAt?:number;announcement?:string;eventLog:string[];recentQuestionIds:string[];recentCategoryIds?:string[];recentCategoryOffers?:string[];hostHistoryId?:string;musicChangedAt?:number;disabledCategoryIds?:string[];hostFeaturedCategories?:string[];selectionAudit?:Record<string,SelectionAudit>;guestHistoryKeys?:Record<string,string>;questionSeenCounts?:Record<string,number>;historyScopeCount?:number;seedHistory?:{recentQuestionIds:string[];recentCategoryIds:string[];recentCategoryOffers:string[]};categoryAudit?:Record<string,{id:string;unseenByLevel:number[];seasonalGuaranteed:boolean;weight:number}[]>};
+export type GameState={audio?:RoomAudio;schemaVersion:3;catalogId?:string;id:string;feedbackShowId?:string;createdAt:number;phase:Phase;settings:Settings;players:Player[];round:0|1;selected:[string[],string[]];draftPool:string[];draftIndex:number;categoryVote?:CategoryVote;usedKeys:string[];questionMap:Record<string,string>;chooserIndex:number;active?:ActiveQuestion;resolution?:Resolution;final?:FinalState;pausedAt?:number;announcement?:string;eventLog:string[];recentQuestionIds:string[];recentCategoryIds?:string[];recentCategoryOffers?:string[];hostHistoryId?:string;musicChangedAt?:number;disabledCategoryIds?:string[];hostFeaturedCategories?:string[];selectionAudit?:Record<string,SelectionAudit>;guestHistoryKeys?:Record<string,string>;questionSeenCounts?:Record<string,number>;historyScopeCount?:number;seedHistory?:{recentQuestionIds:string[];recentCategoryIds:string[];recentCategoryOffers:string[]};categoryAudit?:Record<string,{id:string;unseenByLevel:number[];seasonalGuaranteed:boolean;weight:number}[]>};
 export type Actor={kind:'host'|'player'|'spectator';id?:string};
 export type Action=
+ |MusicAction
  |{type:'settings';settings:Partial<Settings>}
  |{type:'choose-music';music:MusicStyle;arrangement:0|1}
  |{type:'player-bonuses';playerId:string;bonusHints?:number;bonusTimeSeconds?:number;choiceAccess?:ChoiceAccess}
@@ -45,11 +50,11 @@ export type Action=
  |{type:'start-draft'}|{type:'draft-category';categoryId:string}
  |{type:'category-ballot';voteId:string;categoryIds:string[]}|{type:'close-category-vote';voteId:string}
  |{type:'open-question';key:string}|{type:'submit-answer';answer:string;doubleTake?:boolean}
- |{type:'save-draft';answer:string;scope:'question'|'final';doubleTake?:boolean}
+ |{type:'save-draft';answer:string;scope:'question'|'final';doubleTake?:boolean;draftContext?:string}
  |{type:'hint';kind:RegularHintKind;key:string}|{type:'pass'}
  |{type:'dispute';questionId?:string}|{type:'feedback-pause';questionId:string}|{type:'resolve-dispute';playerId:string;correct:boolean;questionId?:string}|{type:'dismiss-dispute';playerId:string;questionId?:string}|{type:'skip-question'}
  |{type:'pause'}|{type:'adjust-score';playerId:string;delta:number}
- |{type:'start-final'}|{type:'buy-final-hint'}|{type:'set-final-hints';count:number}|{type:'final-hint'}|{type:'wager';amount:number}|{type:'final-answer';answer:string}|{type:'finish'}|{type:'new-game'}|{type:'close-show'};
+ |{type:'start-final'}|{type:'buy-final-hint'}|{type:'buy-final-letter'}|{type:'set-final-hints';count:number}|{type:'final-hint'}|{type:'wager';amount:number}|{type:'final-answer';answer:string}|{type:'finish'}|{type:'new-game'}|{type:'close-show'};
 export class GameError extends Error {constructor(message:string){super(message);this.name='GameError';}}
 function assert(x:unknown,message:string):asserts x {if(!x)throw new GameError(message);}
 const log=(s:GameState,m:string)=>{s.announcement=m;s.eventLog=[m,...s.eventLog].slice(0,30);};
@@ -75,7 +80,7 @@ function visibleOptions(a:ActiveQuestion,p:Player,q:NonNullable<ReturnType<typeo
  const keep=(q.distractors??[])[createHash('sha256').update(`fifty-fifty:${q.id}:${p.id}`).digest().readUInt32BE(0)%3];
  return options.filter(x=>x===q.answer||x===keep);
 }
-export function defaultSettings():Settings{return {mode:'individual',answerSeconds:20,finalSeconds:45,normalHints:3,music:'jazz',arrangement:0,effects:false,displayMode:'phones',answerStyle:'choices',playerMusic:true};}
+export function defaultSettings():Settings{return {mode:'individual',answerSeconds:20,finalSeconds:45,normalHints:3,music:'jazz',arrangement:0,effects:false,displayMode:'phones',answerStyle:'choices',playerMusic:true,countdownMusic:'hard'};}
 // Most-recent-last histories; reselecting a category moves it to the back of the queue.
 function rememberRecent(history:readonly string[], values:readonly string[], limit:number):string[]{
  const known=new Set(values);return [...history.filter(id=>!known.has(id)),...values].slice(-limit);
@@ -203,18 +208,20 @@ function everyoneMissed(s:GameState,answers:Record<string,Submission>):boolean {
 function closeQuestion(s:GameState,now:number,skipped=false){
  const a=s.active!;const q=getQuestion(a.questionId)!;
  const noShow=!skipped&&everyoneMissed(s,a.answers);
- const resolution:Resolution={key:a.key,questionId:a.questionId,answer:q.answer,category:currentCatalog().categoryLookup.get(q.categoryId)!.name,
-   points:roundPoints(s,a.key),round:s.round,answers:a.answers,finishedAt:now,endsAt:now+(noShow?12000:8500),disputeIds:[],skipped,noShow,revealedAt:a.startedAt??now,hintUsers:[...a.hintUsers],hintPurchases:a.hintPurchases,eligibleSeats:s.settings.mode==='teams'?Math.max(1,new Set([a.turnId,a.stealId].filter(Boolean)).size):s.players.length};
+ const deadline=regularAudioDeadline(s);const audioTail=!skipped&&deadline!==undefined&&now>=deadline?activeAudioCue(s):undefined;
+ const resolution:Resolution={audioTail,key:a.key,questionId:a.questionId,answer:q.answer,category:currentCatalog().categoryLookup.get(q.categoryId)!.name,
+   points:roundPoints(s,a.key),round:s.round,answers:a.answers,finishedAt:now,endsAt:now+resultDuration(),disputeIds:[],skipped,noShow,revealedAt:a.startedAt??now,hintUsers:[...a.hintUsers],hintPurchases:a.hintPurchases,eligibleSeats:s.settings.mode==='teams'?Math.max(1,new Set([a.turnId,a.stealId].filter(Boolean)).size):s.players.length};
  for(const [id,submission] of Object.entries(a.answers)){const p=s.players.find(x=>x.id===id);if(p)p.score+=submission.points;}
  s.usedKeys.push(a.key);s.recentQuestionIds=[...s.recentQuestionIds.filter(id=>id!==q.id),q.id].slice(-historyLimit());s.resolution=resolution;s.active=undefined;s.phase='results';s.chooserIndex++;
  log(s,skipped?'Question skipped.':`The answer is ${q.answer}.`);
 }
 function correctPoints(s:GameState,a:ActiveQuestion,p:Player,at:number,doubleTake=false){
  const base=roundPoints(s,a.key);
- if(s.settings.mode==='teams')return a.stealTurn?Math.floor(base/2):base;
+ if(s.settings.mode==='teams'){const award=a.stealTurn?Math.floor(base/2):base;return award+(s.settings.answerStyle==='recall'&&!activeChoices(a,p)?Math.round(award/4):0);}
  const duration=s.settings.answerSeconds*1000;
  const elapsed=Math.max(0,at-(a.startedAt??at));
  const hasChoices=activeChoices(a,p);
+ if(s.settings.answerStyle==='recall')return recallScoring(base,elapsed,duration,hasChoices,doubleTake).points;
  return individualCorrectPoints(base,elapsed,duration,hasChoices,doubleTake);
 }
 function storeSubmission(s:GameState,p:Player,answer:string,now:number,useDoubleTake=false){
@@ -227,7 +234,9 @@ function storeSubmission(s:GameState,p:Player,answer:string,now:number,useDouble
  const correct=isCorrectForQuestion(answer,q);
  if(useDoubleTake){assert(s.settings.mode==='individual'&&p.doubleTakesRemaining>0,'No Double Takes remaining.');p.doubleTakesRemaining--;}
  const points=correct?correctPoints(s,a,p,now,useDoubleTake):0;
- a.answers[p.id]={answer,at:now,correct,points,doubleTake:useDoubleTake,hintUsed:a.hintUsers.includes(p.id),answerFormat:usesChoices?'choices':'written',assistance:purchases?.fiftyFifty?'fifty-fifty':purchases?.options?'purchased-options':usesChoices?'provided-options':'written',optionsPurchased:!!purchases?.options,fiftyFiftyPurchased:!!purchases?.fiftyFifty,responseMs:Math.max(0,now-(a.startedAt??now)),initialCorrect:correct,optionIndex:usesChoices?[q.answer,...(q.distractors??[])].indexOf(answer):undefined};
+ const base=roundPoints(s,a.key),teamBase=a.stealTurn?Math.floor(base/2):base;
+ const bonuses=s.settings.answerStyle==='recall'&&correct?(s.settings.mode==='teams'?{recallBonus:usesChoices?0:Math.round(teamBase/4),speedBonus:0}:recallScoring(base,now-(a.startedAt??now),s.settings.answerSeconds*1000,usesChoices,useDoubleTake)):undefined;
+ a.answers[p.id]={answer,at:now,correct,points,baseAward:s.settings.answerStyle==='recall'?(s.settings.mode==='teams'?teamBase:base*(useDoubleTake?2:1)):undefined,recallBonus:bonuses?.recallBonus,speedBonus:bonuses?.speedBonus,doubleTake:useDoubleTake,hintUsed:a.hintUsers.includes(p.id),answerFormat:usesChoices?'choices':'written',assistance:purchases?.fiftyFifty?'fifty-fifty':purchases?.options?'purchased-options':usesChoices?'provided-options':'written',optionsPurchased:!!purchases?.options,fiftyFiftyPurchased:!!purchases?.fiftyFifty,responseMs:Math.max(0,now-(a.startedAt??now)),initialCorrect:correct,optionIndex:usesChoices?[q.answer,...(q.distractors??[])].indexOf(answer):undefined};
  if(s.settings.mode==='teams') {
    if(correct||a.stealTurn||s.players.length<2)closeQuestion(s,now);
    else nextSteal(s,now);
@@ -273,13 +282,13 @@ function openFinalQuestion(s:GameState,now:number){
    (f.revealedHints??={})[p.id]=bought;
  }
  s.recentQuestionIds=rememberRecent(s.recentQuestionIds,[f.id],historyLimit());
- f.startedAt=now;f.deadlineAt=now+s.settings.finalSeconds*1000;s.phase='final-question';log(s,'The Final Word begins!');
+ f.revealedAt=now;f.startedAt=now+QUESTION_PREVIEW_MS;f.deadlineAt=f.startedAt+s.settings.finalSeconds*1000;s.phase='final-question';log(s,'The Final Word begins!');
 }
 function finishFinal(s:GameState,now:number){
- const f=s.final!;for(const p of s.players){const r=f.answers[p.id];if(r)p.score+=r.points;else {const loss=f.wagers[p.id]||0;p.score-=loss;f.answers[p.id]={answer:'(no answer)',at:now,correct:false,points:-loss,doubleTake:false,hintUsed:Boolean(f.revealedHints?.[p.id])};}}
- s.recentQuestionIds=[...s.recentQuestionIds.filter(id=>id!==f.id),f.id].slice(-historyLimit());s.phase='final-results';f.noShow=everyoneMissed(s,f.answers);f.endsAt=now+(f.noShow?17500:14000);log(s,'Final answers are in.');
+ const f=s.final!;if(f.deadlineAt!==undefined&&now>=f.deadlineAt)f.audioTail=activeAudioCue(s);for(const p of s.players){const r=f.answers[p.id];if(r)p.score+=r.points;else {const loss=f.wagers[p.id]||0;p.score-=loss;f.answers[p.id]={answer:'(no answer)',at:now,correct:false,points:-loss,doubleTake:false,hintUsed:Boolean(f.revealedHints?.[p.id]||f.purchasedLetters?.[p.id]?.length)};}}
+ s.recentQuestionIds=[...s.recentQuestionIds.filter(id=>id!==f.id),f.id].slice(-historyLimit());s.phase='final-results';f.noShow=everyoneMissed(s,f.answers);f.endsAt=now+resultDuration(true);log(s,'Final answers are in.');
 }
-function shiftTimers(s:GameState,delta:number){if(s.active){s.active.introUntilAt+=delta;if(s.active.startedAt)s.active.startedAt+=delta;if(s.active.deadlineAt)s.active.deadlineAt+=delta;}if(s.resolution)s.resolution.endsAt+=delta;if(s.final){if(s.final.startedAt)s.final.startedAt+=delta;if(s.final.deadlineAt)s.final.deadlineAt+=delta;if(s.final.endsAt)s.final.endsAt+=delta;}}
+function shiftTimers(s:GameState,delta:number){if(s.active){s.active.introUntilAt+=delta;if(s.active.previewStartsAt!==undefined)s.active.previewStartsAt+=delta;if(s.active.startedAt)s.active.startedAt+=delta;if(s.active.deadlineAt)s.active.deadlineAt+=delta;}if(s.resolution)s.resolution.endsAt+=delta;if(s.final){if(s.final.startedAt)s.final.startedAt+=delta;if(s.final.deadlineAt)s.final.deadlineAt+=delta;if(s.final.endsAt)s.final.endsAt+=delta;}}
 export function tick(original:GameState,now=Date.now()):GameState {
  if(original.schemaVersion!==3)throw new GameError('This room uses older game rules. Please create a new v1.0 room.');
  if(original.pausedAt)return original;
@@ -322,7 +331,7 @@ export function tick(original:GameState,now=Date.now()):GameState {
        const draft=s.final.drafts?.[p.id]?.trim();
        if(!s.final.answers[p.id]&&draft){
          const correct=isCorrectForQuestion(draft,q),wager=s.final.wagers[p.id]??0;
-         s.final.answers[p.id]={answer:draft,at:s.final.deadlineAt??now,correct,points:correct?wager:-wager,doubleTake:false,hintUsed:Boolean(s.final.revealedHints?.[p.id]),answerFormat:'written',responseMs:Math.max(0,(s.final.deadlineAt??now)-(s.final.startedAt??now)),initialCorrect:correct};
+         s.final.answers[p.id]={answer:draft,at:s.final.deadlineAt??now,correct,points:correct?wager:-wager,doubleTake:false,hintUsed:Boolean(s.final.revealedHints?.[p.id]||s.final.purchasedLetters?.[p.id]?.length),answerFormat:'written',responseMs:Math.max(0,(s.final.deadlineAt??now)-(s.final.startedAt??now)),initialCorrect:correct};
        }
      }
    }
@@ -346,31 +355,35 @@ function closeCategoryVote(s:GameState){
 }
 export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now()):GameState {
  assert(action&&typeof action.type==='string','Invalid action.');let s:GameState=structuredClone(tick(original,now));
+ if(action.type.startsWith('music-')){mutateMusic(s,action as MusicAction,actor,now);return s;}
  switch(action.type){
  case 'choose-music':{
    // A joined player may choose the shared room soundtrack when permitted by the host.
    // Music always plays from a single host/TV embed, not from every player phone.
    if(actor.kind!=='host'){
      player(s,actor);
+     assert(s.settings.answerStyle!=='recall','Request a song rather than interrupting the soundtrack.');
      assert(s.settings.playerMusic!==false,'The host has reserved music selections.');
      assert(!s.musicChangedAt||now-s.musicChangedAt>=5000,'Music was just changed. Please try again in a few seconds.');
    }
-   assert(['jazz','indie','retro','game','bluegrass','cinematic','off'].includes(action.music),'Invalid music track.');
+   assert(validMusic(action.music),'Invalid music track.');
    assert(action.arrangement===0||action.arrangement===1,'Invalid arrangement.');
    if(s.settings.music!==action.music||s.settings.arrangement!==action.arrangement){
-     s.settings.music=action.music;s.settings.arrangement=action.arrangement;s.musicChangedAt=now;
+     s.settings.music=action.music;s.settings.arrangement=action.arrangement;s.musicChangedAt=now;if(s.audio)setAudioTrack(s.audio,genreId(action.music),now);
    }
    break;
  }
  case 'settings':{
    host(actor);const opts=action.settings;
-   assert(s.phase==='lobby'||Object.keys(opts).every(k=>['music','arrangement','effects','displayMode','playerMusic'].includes(k)), 'Only display and sound settings can change during the show.');
+   assert(s.phase==='lobby'||Object.keys(opts).every(k=>['music','arrangement','effects','displayMode','playerMusic','countdownMusic'].includes(k)), 'Only display and sound settings can change during the show.');
    if(opts.mode!==undefined){assert(['individual','teams'].includes(opts.mode),'Invalid mode.');assert(s.players.length<=seatLimit(opts.mode),'Teams support up to eight joined seats. Start a new room to change modes.');s.settings.mode=opts.mode;if(opts.mode==='teams')for(const p of s.players)delete p.ageBand;}
    for(const k of ['answerSeconds','finalSeconds'] as const){const v=opts[k];if(v!==undefined){assert(Number.isInteger(v)&&v>=0&&v<=120,`Invalid ${k}.`);s.settings[k]=v;}}
    if(opts.mixedAccess!==undefined){assert(['hard','medium-hard'].includes(opts.mixedAccess),'Invalid mixture.');s.settings.mixedAccess=opts.mixedAccess;}
-   if(opts.answerStyle!==undefined){assert(['written','choices','mixed','individual'].includes(opts.answerStyle),'Invalid answer style.');const changed=!s.settings.answerFormatConfigured||s.settings.answerStyle!==opts.answerStyle||opts.mixedAccess!==undefined&&opts.mixedAccess!==original.settings.mixedAccess;s.settings.answerStyle=opts.answerStyle;s.settings.answerFormatConfigured=true;if(changed)for(const p of s.players){p.choiceAccess=opts.answerStyle==='individual'&&p.requestedChoiceAccess!==undefined?p.requestedChoiceAccess:defaultChoiceAccess(s.settings);delete p.pendingChoiceAccess;}}
-   if(opts.displayMode!==undefined){assert(['tv','phones'].includes(opts.displayMode),'Invalid display mode.');s.settings.displayMode=opts.displayMode;}
-   if(opts.music!==undefined){assert(['jazz','indie','retro','game','bluegrass','cinematic','off'].includes(opts.music),'Invalid music.');s.settings.music=opts.music;}
+   if(opts.answerStyle!==undefined){assert(['written','choices','mixed','individual','recall'].includes(opts.answerStyle),'Invalid answer style.');const changed=!s.settings.answerFormatConfigured||s.settings.answerStyle!==opts.answerStyle||opts.mixedAccess!==undefined&&opts.mixedAccess!==original.settings.mixedAccess;s.settings.answerStyle=opts.answerStyle;s.settings.answerFormatConfigured=true;if(changed)for(const p of s.players){p.choiceAccess=opts.answerStyle==='individual'&&p.requestedChoiceAccess!==undefined?p.requestedChoiceAccess:defaultChoiceAccess(s.settings);delete p.pendingChoiceAccess;}}
+   if(s.settings.answerStyle==='recall'&&(opts.answerSeconds!==undefined||opts.finalSeconds!==undefined))assert(validTimingPair(s.settings),'Choose Standard Time (20/45) or Extended Time (30/60).');
+   if(opts.displayMode!==undefined){assert(['tv','phones'].includes(opts.displayMode),'Invalid display mode.');if(s.audio&&opts.displayMode!==s.settings.displayMode){s.audio.blockedUntil=s.audio.owner?.until??s.audio.blockedUntil;delete s.audio.owner;delete s.audio.pair;s.audio.playing=false;}s.settings.displayMode=opts.displayMode;}
+   if(opts.music!==undefined){assert(opts.music==='surprise'||validMusic(opts.music),'Invalid music.');const selected=opts.music==='surprise'?shuffledGenres()[0]:genreId(opts.music);s.settings.music=opts.music==='surprise'?selected:opts.music;if(!s.audio)s.audio=initialAudio(selected);else if(s.audio.trackId!==selected)setAudioTrack(s.audio,selected,now);}
+   if(opts.countdownMusic!==undefined){assert(['all','hard','final','off'].includes(opts.countdownMusic),'Invalid countdown music setting.');s.settings.countdownMusic=opts.countdownMusic;}
    if(opts.arrangement!==undefined){assert(opts.arrangement===0||opts.arrangement===1,'Invalid arrangement.');s.settings.arrangement=opts.arrangement;}
    if(opts.effects!==undefined){assert(typeof opts.effects==='boolean','Invalid effects choice.');s.settings.effects=opts.effects;}
    if(opts.playerMusic!==undefined){assert(typeof opts.playerMusic==='boolean','Invalid music permission.');s.settings.playerMusic=opts.playerMusic;}
@@ -381,13 +394,13 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    host(actor);assert(!['finished','closed'].includes(s.phase),'The show has ended.');assert(s.phase==='lobby'||!!s.pausedAt||(action.bonusHints===undefined&&action.bonusTimeSeconds===undefined),'Pause the game before changing extra time.');const p=s.players.find(p=>p.id===action.playerId);assert(p,'Player not found.');
    assert(action.bonusHints===undefined,'Regular hints are purchased with points.');
    if(action.bonusTimeSeconds!==undefined){assert(Number.isInteger(action.bonusTimeSeconds)&&action.bonusTimeSeconds>=0&&action.bonusTimeSeconds<=30,'Invalid time bonus.');p.bonusTimeSeconds=action.bonusTimeSeconds;}
-   if(action.choiceAccess!==undefined){assert(['off','all','medium-hard','hard'].includes(action.choiceAccess),'Invalid choice availability.');if(s.active&&s.phase==='question'&&!s.active.choiceSnapshot)s.active.choiceSnapshot=Object.fromEntries(s.players.map(x=>[x.id,x.choiceAccess??'off']));p.choiceAccess=action.choiceAccess;delete p.pendingChoiceAccess;}break;
+   if(action.choiceAccess!==undefined){assert(s.settings.answerStyle!=='recall','Answer choices are available for free to everyone.');assert(['off','all','medium-hard','hard'].includes(action.choiceAccess),'Invalid choice availability.');if(s.active&&s.phase==='question'&&!s.active.choiceSnapshot)s.active.choiceSnapshot=Object.fromEntries(s.players.map(x=>[x.id,x.choiceAccess??'off']));p.choiceAccess=action.choiceAccess;delete p.pendingChoiceAccess;}break;
  }
  case 'request-answer-format':{
-   const p=player(s,actor);assert(!['finished','closed'].includes(s.phase),'The show has ended.');assert(isChoiceAccess(action.choiceAccess),'Invalid answer format.');p.pendingChoiceAccess=action.choiceAccess===(p.choiceAccess??'off')?undefined:action.choiceAccess;break;
+   const p=player(s,actor);assert(s.settings.answerStyle!=='recall','Answer choices are available for free to everyone.');assert(!['finished','closed'].includes(s.phase),'The show has ended.');assert(isChoiceAccess(action.choiceAccess),'Invalid answer format.');p.pendingChoiceAccess=action.choiceAccess===(p.choiceAccess??'off')?undefined:action.choiceAccess;break;
  }
  case 'resolve-answer-format':{
-   host(actor);assert(!['finished','closed'].includes(s.phase),'The show has ended.');assert(typeof action.approve==='boolean','Invalid decision.');const p=s.players.find(p=>p.id===action.playerId);assert(p&&p.pendingChoiceAccess!==undefined,'No pending request.');if(action.approve){if(s.active&&s.phase==='question'&&!s.active.choiceSnapshot)s.active.choiceSnapshot=Object.fromEntries(s.players.map(x=>[x.id,x.choiceAccess??'off']));p.choiceAccess=p.pendingChoiceAccess;p.requestedChoiceAccess=p.pendingChoiceAccess;}delete p.pendingChoiceAccess;break;
+   host(actor);assert(s.settings.answerStyle!=='recall','Answer choices are available for free to everyone.');assert(!['finished','closed'].includes(s.phase),'The show has ended.');assert(typeof action.approve==='boolean','Invalid decision.');const p=s.players.find(p=>p.id===action.playerId);assert(p&&p.pendingChoiceAccess!==undefined,'No pending request.');if(action.approve){if(s.active&&s.phase==='question'&&!s.active.choiceSnapshot)s.active.choiceSnapshot=Object.fromEntries(s.players.map(x=>[x.id,x.choiceAccess??'off']));p.choiceAccess=p.pendingChoiceAccess;p.requestedChoiceAccess=p.pendingChoiceAccess;}delete p.pendingChoiceAccess;break;
  }
  case 'player-age-band':{
    host(actor);assert(s.phase==='lobby'&&s.settings.mode==='individual','Age recommendations are available in the individual Green Room.');
@@ -403,7 +416,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    s.hostFeaturedCategories=[...ids];break;
  }
  case 'start-draft':{
-   host(actor);assert(s.phase==='lobby'&&s.players.length>=2,'At least two players or teams are required.');assert((s.hostFeaturedCategories??[]).every(id=>featureEligible(s,now).some(c=>c.id===id)),'A host-featured category is no longer available. Remove it in the Green Room before starting.');assert(currentCatalog().categories.filter(c=>!c.activeMonths&&!s.disabledCategoryIds?.includes(c.id)&&[1,2,3].every(n=>(c.questionsByLevel[String(n)]??[]).length>=4)).length>=12,'At least 12 year-round categories must be enabled. Ask the developer to update category availability.');assert(new Set(currentCatalog().eligibleFinals.filter(q=>q.categoryId&&!currentCatalog().categoryLookup.get(q.categoryId)?.activeMonths&&!s.disabledCategoryIds?.includes(q.categoryId)).map(q=>q.categoryId)).size>=9,'At least 9 year-round Final Word eligible categories must be enabled. Ask the developer to update category availability.');for(const p of s.players)if(!isAdultAgeBand(p.ageBand))delete p.ageBand;goDraft(s,now);break;
+   host(actor);assert(s.phase==='lobby'&&s.players.length>=2,'At least two players or teams are required.');assert((s.hostFeaturedCategories??[]).every(id=>featureEligible(s,now).some(c=>c.id===id)),'A host-featured category is no longer available. Remove it in the Green Room before starting.');assert(currentCatalog().categories.filter(c=>!c.activeMonths&&!s.disabledCategoryIds?.includes(c.id)&&[1,2,3].every(n=>(c.questionsByLevel[String(n)]??[]).length>=4)).length>=12,'At least 12 year-round categories must be enabled. Ask the developer to update category availability.');assert(new Set(currentCatalog().eligibleFinals.filter(q=>q.categoryId&&!currentCatalog().categoryLookup.get(q.categoryId)?.activeMonths&&!s.disabledCategoryIds?.includes(q.categoryId)).map(q=>q.categoryId)).size>=9,'At least 9 year-round Final Word eligible categories must be enabled. Ask the developer to update category availability.');for(const p of s.players)if(!isAdultAgeBand(p.ageBand))delete p.ageBand;if(s.settings.answerStyle==='recall'){if(!validTimingPair(s.settings))Object.assign(s.settings,TIMING_PRESETS[timingPreset(s.settings)]);for(const p of s.players){p.choiceAccess='off';delete p.pendingChoiceAccess;delete p.requestedChoiceAccess;}}goDraft(s,now);break;
  }
  case 'draft-category':{
    assert(s.phase==='draft','The category draft is closed.');assert(!s.categoryVote,'This round uses group voting.');const id=action.categoryId;
@@ -430,7 +443,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
  case 'open-question':{
    assert(s.phase==='board','The board is not ready.');assert(actor.kind==='host'||actor.id===currentPlayer(s).id,'Another player is choosing.');
    const key=action.key;const [id,tier]=key.split(':');assert(s.selected[s.round].includes(id)&&/^[0-2]$/.test(tier)&&s.questionMap[key],'Not a question on this board.');assert(!s.usedKeys.includes(key),'That question was already played.');
-   s.resolution=undefined;s.active={key,questionId:s.questionMap[key],introUntilAt:now+2500,answers:{},hintUsers:[],turnId:currentPlayer(s).id};s.phase='intro';log(s,`${currentCatalog().categoryLookup.get(id)!.name} for ${roundPoints(s,key)}!`);break;
+   s.resolution=undefined;s.active={key,questionId:s.questionMap[key],introUntilAt:now+CATEGORY_PREVIEW_MS+(s.settings.answerStyle==='recall'?QUESTION_PREVIEW_MS:0),previewStartsAt:s.settings.answerStyle==='recall'?now+CATEGORY_PREVIEW_MS:undefined,answers:{},hintUsers:[],turnId:currentPlayer(s).id};s.phase='intro';log(s,`${currentCatalog().categoryLookup.get(id)!.name} for ${roundPoints(s,key)}!`);break;
  }
  case 'hint':{
    const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='question'&&!!s.active,'No question is open.');const a=s.active;
@@ -444,7 +457,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    else if(action.kind==='fifty-fifty'){assert(activeChoices(a,p),'Reveal answer options first.');assert(!purchases.fiftyFifty,'Already purchased 50/50.');}
    else throw new GameError('Unknown hint.');
    const q=getQuestion(a.questionId)!;answerOptions(q.answer,q.distractors,q.id,p.id);
-   const price=regularHintPrice(roundPoints(s,a.key));assert(p.score>=price,`You need at least ${price} points to purchase this hint.`);
+   const price=action.kind==='options'&&s.settings.answerStyle==='recall'?0:regularHintPrice(roundPoints(s,a.key));assert(price===0||p.score>=price,`You need at least ${price} points to purchase this hint.`);
    p.score-=price;
    if(action.kind==='options'){purchases.options=true;if(a.drafts)delete a.drafts[p.id];}
    else purchases.fiftyFifty=true;
@@ -458,6 +471,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    if(action.scope==='question'){
      assert(s.phase==='question'&&!!s.active,'No question is open.');
      const a=s.active;
+     if(action.draftContext!==undefined)assert(action.draftContext===`${s.feedbackShowId??s.id}:${s.round}:${a.key}:${a.stealTurn?'steal':'first'}`,'This draft belongs to a previous question.');
      assert(s.settings.mode==='individual'||(a.stealTurn?a.stealId:a.turnId)===p.id,'Not your turn.');
      assert(!activeChoices(a,p),'This player uses choices.');
      assert(!a.answers[p.id],'Already answered.');
@@ -466,6 +480,8 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
      (a.drafts??={})[p.id]={answer,doubleTake:!!action.doubleTake&&s.settings.mode==='individual'&&p.doubleTakesRemaining>0};
    }else if(action.scope==='final'){
      assert(s.phase==='final-question'&&!!s.final,'Final Word is not open.');
+     if(action.draftContext!==undefined)assert(action.draftContext===`${s.feedbackShowId??s.id}:final`,'This draft belongs to a previous show.');
+     assert(now>=(s.final.startedAt??0),'Read the question before answering.');
      assert(!s.final.answers[p.id],'Already answered.');
      assert(now<=(s.final.deadlineAt??0),'Final time has expired.');
      (s.final.drafts??={})[p.id]=answer;
@@ -498,6 +514,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    const ids=s.phase==='results'?s.resolution?.disputeIds:s.final?.disputeIds;assert(ids,'No results.');assert(!ids.includes(p.id),'You already requested review.');
    const submitted=s.phase==='results'?s.resolution?.answers[p.id]:s.final?.answers[p.id];
    assert(submitted&&!submitted.correct&&submitted.answer.trim()&&submitted.answer!=='(no answer)','Only submitted answers marked incorrect can be reviewed.');
+   if(s.settings.answerStyle==='recall')assert(submitted.answerFormat!=='choices','Only written answers can be reviewed.');
    if(s.phase==='results'){s.resolution!.disputeIds.push(p.id);}else{s.final!.disputeIds.push(p.id);}log(s,`${p.name} requested a ruling review.`);break;
  }
  case 'resolve-dispute':{
@@ -506,18 +523,19 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    assert(r,'No submitted answer for this player.');
    if(r.correct!==action.correct){r.initialCorrect??=r.correct;r.overturned=true;p.score-=r.points;r.correct=action.correct;
      if(s.phase==='results'){const a=s.resolution!;const base=a.points;r.points=action.correct?(s.settings.mode==='individual'?base*(r.doubleTake?2:1):base):0;
-       // Overrides award only the base: do not award a speculative speed bonus.
+       // A successful written-answer review earns recall, but no speculative speed bonus.
+       if(s.settings.answerStyle==='recall'){r.recallBonus=action.correct&&r.answerFormat==='written'?Math.round((s.settings.mode==='teams'?(r.baseAward??base):base)/4):0;r.speedBonus=0;r.points=action.correct?(r.baseAward??base*(r.doubleTake?2:1))+r.recallBonus:0;}
      }else{r.points=action.correct?(s.final?.wagers[p.id]??0):-(s.final?.wagers[p.id]??0);}
      p.score+=r.points;
    }
-   if(s.phase==='results'){if(s.resolution!.disputeIds.includes(p.id))(s.resolution!.reviewedIds??=[]).push(p.id);s.resolution!.disputeIds=s.resolution!.disputeIds.filter(id=>id!==p.id);s.resolution!.noShow=!s.resolution!.skipped&&everyoneMissed(s,s.resolution!.answers);s.resolution!.endsAt=Math.max(now,s.resolution!.feedbackPauseUntil??0)+7000;}
-   else{if(s.final!.disputeIds.includes(p.id))(s.final!.reviewedIds??=[]).push(p.id);s.final!.disputeIds=s.final!.disputeIds.filter(id=>id!==p.id);s.final!.noShow=everyoneMissed(s,s.final!.answers);s.final!.endsAt=Math.max(now,s.final!.feedbackPauseUntil??0)+10000;}
+   if(s.phase==='results'){if(s.resolution!.disputeIds.includes(p.id))(s.resolution!.reviewedIds??=[]).push(p.id);s.resolution!.disputeIds=s.resolution!.disputeIds.filter(id=>id!==p.id);s.resolution!.noShow=!s.resolution!.skipped&&everyoneMissed(s,s.resolution!.answers);s.resolution!.endsAt=Math.max(now,s.resolution!.feedbackPauseUntil??0)+RESULT_TIMING.regular.afterReview;}
+   else{if(s.final!.disputeIds.includes(p.id))(s.final!.reviewedIds??=[]).push(p.id);s.final!.disputeIds=s.final!.disputeIds.filter(id=>id!==p.id);s.final!.noShow=everyoneMissed(s,s.final!.answers);s.final!.endsAt=Math.max(now,s.final!.feedbackPauseUntil??0)+RESULT_TIMING.final.afterReview;}
    log(s,`Host reviewed ${p.name}’s answer.`);break;
  }
  case 'dismiss-dispute':{
    host(actor);assert(s.phase==='results'||s.phase==='final-results','No result dispute to dismiss.');assert(!action.questionId||action.questionId===(s.phase==='results'?s.resolution?.questionId:s.final?.id),'That review window has closed.');
-   if(s.phase==='results'&&s.resolution){if(s.resolution.disputeIds.includes(action.playerId))(s.resolution.reviewedIds??=[]).push(action.playerId);s.resolution.disputeIds=s.resolution.disputeIds.filter(id=>id!==action.playerId);s.resolution.endsAt=Math.max(now,s.resolution.feedbackPauseUntil??0)+7000;}
-   if(s.phase==='final-results'&&s.final){if(s.final.disputeIds.includes(action.playerId))(s.final.reviewedIds??=[]).push(action.playerId);s.final.disputeIds=s.final.disputeIds.filter(id=>id!==action.playerId);s.final.endsAt=Math.max(now,s.final.feedbackPauseUntil??0)+10000;}
+   if(s.phase==='results'&&s.resolution){if(s.resolution.disputeIds.includes(action.playerId))(s.resolution.reviewedIds??=[]).push(action.playerId);s.resolution.disputeIds=s.resolution.disputeIds.filter(id=>id!==action.playerId);s.resolution.endsAt=Math.max(now,s.resolution.feedbackPauseUntil??0)+RESULT_TIMING.regular.afterReview;}
+   if(s.phase==='final-results'&&s.final){if(s.final.disputeIds.includes(action.playerId))(s.final.reviewedIds??=[]).push(action.playerId);s.final.disputeIds=s.final.disputeIds.filter(id=>id!==action.playerId);s.final.endsAt=Math.max(now,s.final.feedbackPauseUntil??0)+RESULT_TIMING.final.afterReview;}
    log(s,'Host closed a dispute.');break;
  }
  case 'skip-question':{
@@ -539,15 +557,29 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    assert(s.final.wagers[p.id]===undefined,'Purchase hints before locking your wager.');
    const bought=s.final.purchasedHints?.[p.id]??0;
    // Final Word is a separate hint economy: regular-round hints never carry over.
-   assert(bought<MAX_FINAL_HINTS,'You already purchased both Final Word hints.');
+   assert(bought<(getFinalQuestion(s.final.id)?.puzzle?1:MAX_FINAL_HINTS),getFinalQuestion(s.final.id)?.puzzle?'You already purchased the contextual hint.':'You already purchased both Final Word hints.');
    assert(p.score>=FINAL_HINT_PRICE,'You need at least 500 points to buy a hint.');
    p.score-=FINAL_HINT_PRICE;(s.final.purchasedHints??={})[p.id]=bought+1;
-   // Purchases reserve hints; their contents stay hidden until the question opens.
+   // Assistance is reserved until the question is revealed.
    break;
+ }
+ case 'buy-final-letter':{
+   const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');const f=s.final,q=f&&getFinalQuestion(f.id);assert(f&&q?.puzzle,'Letter assistance is not available.');
+   assert(s.phase==='final-wager'||s.phase==='final-question','Letter purchases are closed.');
+   const prior=f.purchasedLetters?.[p.id]??[];
+   if(s.phase==='final-wager'){
+    assert(f.wagers[p.id]===undefined,'Your wager is already locked.');assert(prior.length<2,'You already purchased two letters.');assert(p.score>=FINAL_LETTER_PRICE,'Not enough points.');
+   }else{
+    assert(now>=(f.startedAt??0),'Read the question before purchasing another letter.');
+    assert(!f.answers[p.id]&&now<(f.deadlineAt??0),'Your answer window is closed.');assert(!f.extraLetterUsed?.[p.id],'You already purchased your additional letter.');assert(p.score-(f.wagers[p.id]??0)>=FINAL_LETTER_PRICE,'You need 250 unwagered points.');
+   }
+   const letter=pickLetter(q.puzzle,prior,()=>randomInt(0,1000000)/1000000);assert(letter!==undefined,'No letters remain.');
+   p.score-=FINAL_LETTER_PRICE;(f.purchasedLetters??={})[p.id]=[...prior,letter];if(s.phase==='final-question')(f.extraLetterUsed??={})[p.id]=true;break;
  }
  case 'set-final-hints':{
    const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='final-wager'&&!!s.final,'Final hint purchases are closed.');
    assert(s.final.wagers[p.id]===undefined,'Select hints before locking your wager.');
+   assert(!getFinalQuestion(s.final.id)?.puzzle,'Use the contextual hint purchase for this question.');
    assert(Number.isInteger(action.count)&&action.count>=0&&action.count<=MAX_FINAL_HINTS,'Select zero, one or two hints.');
    const bought=s.final.purchasedHints?.[p.id]??0;
    const cost=(action.count-bought)*FINAL_HINT_PRICE;
@@ -558,7 +590,9 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
  case 'final-hint':{
    const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='final-question'&&!!s.final,'Final Word hints are not available yet.');
    assert(!s.final.answers[p.id],'Your final answer is already locked.');
+   assert(now>=(s.final.startedAt??0),'Read the question before using another hint.');
    assert(now<=(s.final.deadlineAt??0),'Final Word time has expired.');
+   assert(!getFinalQuestion(s.final.id)?.puzzle,'Contextual hints are purchased before wagering.');
    const shown=s.final.revealedHints?.[p.id]??0;
    assert(shown<MAX_FINAL_HINTS,'Both hints are already revealed.');
    const used=s.final.purchasedHintsUsed?.[p.id]??0;
@@ -578,11 +612,11 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    break;
  }
  case 'final-answer':{
-   const p=player(s,actor);assert(s.phase==='final-question'&&!!s.final,'Final answers are closed.');assert(now<=(s.final.deadlineAt??0),'The final timer has ended.');assert(!s.final.answers[p.id],'You already answered.');
+   const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='final-question'&&!!s.final,'Final answers are closed.');assert(now>=(s.final.startedAt??0),'Read the question before answering.');assert(now<=(s.final.deadlineAt??0),'The final timer has ended.');assert(!s.final.answers[p.id],'You already answered.');
    const q=getFinalQuestion(s.final!.id)!;const ans=String(action.answer||'').trim();assert(ans.length>0&&ans.length<=200,'Enter an answer.');
    // Final Word is always independently typed, regardless of any regular-round accommodation.
    const correct=isCorrectForQuestion(ans,q);const points=(s.final.wagers[p.id]??0)*(correct?1:-1);
-   s.final.answers[p.id]={answer:ans,at:now,correct,points,doubleTake:false,hintUsed:Boolean(s.final.revealedHints?.[p.id]),answerFormat:'written',responseMs:Math.max(0,now-(s.final.startedAt??now)),initialCorrect:correct};
+   s.final.answers[p.id]={answer:ans,at:now,correct,points,doubleTake:false,hintUsed:Boolean(s.final.revealedHints?.[p.id]||s.final.purchasedLetters?.[p.id]?.length),answerFormat:'written',responseMs:Math.max(0,now-(s.final.startedAt??now)),initialCorrect:correct};
    if(s.players.every(p=>s.final!.answers[p.id]))finishFinal(s,now);break;
  }
  case 'finish':{host(actor);assert(s.phase==='final-results'&&!s.final?.disputeIds.length&&now>=(s.final?.feedbackPauseUntil??0),'Resolve all disputes and let the feedback break finish before finishing.');s.phase='finished';break;}
@@ -590,7 +624,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    host(actor);assert(s.phase==='finished','Finish this show first.');// A rematch carries every played question and selected/offered category.
    // Include the selected categories for older rooms created before category histories existed.
    const categories=rememberRecent(s.recentCategoryIds??[],[...s.selected[0],...s.selected[1]],CATEGORIES.length);
-   const n=makeGame(s.recentQuestionIds,categories,s.recentCategoryOffers??[],s.hostHistoryId);n.id=s.id;n.createdAt=s.createdAt;n.settings={...s.settings};n.guestHistoryKeys=s.guestHistoryKeys;n.players=s.players.map(p=>({...p,pendingChoiceAccess:undefined,score:0,hintsRemaining:n.settings.normalHints+p.bonusHints,doubleTakesRemaining:1}));log(n,'Rematch! Same players and settings. Get ready for a new show.');return n;
+   const n=makeGame(s.recentQuestionIds,categories,s.recentCategoryOffers??[],s.hostHistoryId);n.id=s.id;n.createdAt=s.createdAt;n.settings={...s.settings};n.audio=s.audio?{...s.audio,queue:[]}:undefined;n.guestHistoryKeys=s.guestHistoryKeys;n.players=s.players.map(p=>({...p,pendingChoiceAccess:undefined,score:0,hintsRemaining:n.settings.normalHints+p.bonusHints,doubleTakesRemaining:1}));log(n,'Rematch! Same players and settings. Get ready for a new show.');return n;
  }
  case 'close-show':{
    host(actor);assert(s.phase==='finished','Finish this show first.');s.phase='closed';for(const p of s.players)delete p.ageBand;log(s,'The host started a new show. Returning everyone to the home page.');break;
@@ -602,7 +636,9 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
 export function makeView(original:GameState,actor:Actor,revision:number,now=Date.now(),committedOnly=false){
  const s=committedOnly?original:tick(original,now),me=actor.kind==='player'?s.players.find(p=>p.id===actor.id):undefined;
  const q=s.active?getQuestion(s.active.questionId):undefined;
- const intro=s.active&&q?{key:s.active.key,category:currentCatalog().categoryLookup.get(q.categoryId)?.name,points:roundPoints(s,s.active.key),until:s.active.introUntilAt}:undefined;
+ const categoryPreview=s.phase==='intro'&&s.active?.previewStartsAt!==undefined&&(s.pausedAt??now)<s.active.previewStartsAt;
+ const showQuestionPreview=s.phase==='intro'&&s.settings.answerStyle==='recall'&&!categoryPreview;
+ const intro=s.active&&q?{key:s.active.key,category:currentCatalog().categoryLookup.get(q.categoryId)?.name,points:roundPoints(s,s.active.key),until:categoryPreview?s.active.previewStartsAt!:s.active.introUntilAt,prompt:showQuestionPreview?q.prompt:undefined,image:showQuestionPreview?q.image:undefined}:undefined;
  const current=s.phase==='question'&&s.active&&q?{
    // An active view always has a question key; do not spread the optional intro view.
    key:s.active.key,category:currentCatalog().categoryLookup.get(q.categoryId)?.name,points:roundPoints(s,s.active.key),until:s.active.introUntilAt,
@@ -611,8 +647,9 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    submissionCount:Object.keys(s.active.answers).length,
    mySubmission:me?s.active.answers[me.id]?.answer:undefined,
    myDraft:me?s.active.drafts?.[me.id]?.answer:undefined,
+   myDraftDoubleTake:me?s.active.drafts?.[me.id]?.doubleTake:undefined,
    myDeadlineAt:me?(s.active.deadlineAt??0)+me.bonusTimeSeconds*1000:undefined,
-   myHintPrice:regularHintPrice(roundPoints(s,s.active.key)),
+   myHintPrice:me&&s.settings.answerStyle==='recall'&&!activeChoices(s.active,me)?0:regularHintPrice(roundPoints(s,s.active.key)),
    myHintPurchases:me?s.active.hintPurchases?.[me.id]:undefined,
    myChoices:(me&&activeChoices(s.active,me)&&(s.settings.mode==='individual'||(s.active.stealTurn?s.active.stealId:s.active.turnId)===me.id))?visibleOptions(s.active,me,q):undefined,
    // Only the purchasing player receives the original four choices after 50/50.
@@ -621,24 +658,30 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    // Never send the answer before reveal—even to the host, who may also be playing.
    hostAnswer:undefined,
  }:undefined;
- const res=s.phase==='results'&&s.resolution?{...s.resolution,image:getQuestion(s.resolution.questionId)?.image,answers:Object.fromEntries(Object.entries(s.resolution.answers).map(([id,a])=>[id,{...a}]))}:undefined;
+ const res=s.phase==='results'&&s.resolution?{...s.resolution,prompt:getQuestion(s.resolution.questionId)?.prompt,image:getQuestion(s.resolution.questionId)?.image,answers:Object.fromEntries(Object.entries(s.resolution.answers).map(([id,a])=>[id,{...a}]))}:undefined;
  const finalQ=s.final?getFinalQuestion(s.final.id):undefined;
  const f=s.final&&finalQ?{
    category:finalQ.category,topicPreview:finalQ.topicPreview,prompt:['final-question','final-results','finished'].includes(s.phase)?finalQ.prompt:undefined,
    image:['final-question','final-results','finished'].includes(s.phase)?finalQ.image:undefined,
    answer:['final-results','finished'].includes(s.phase)?finalQ.answer:undefined,
-   deadlineAt:s.final.deadlineAt,endsAt:s.final.endsAt,noShow:s.final.noShow,wagerCount:Object.keys(s.final.wagers).length,answerCount:Object.keys(s.final.answers).length,
+   startedAt:s.final.startedAt,deadlineAt:s.final.deadlineAt,endsAt:s.final.endsAt,noShow:s.final.noShow,wagerCount:Object.keys(s.final.wagers).length,answerCount:Object.keys(s.final.answers).length,
    myWager:me?s.final.wagers[me.id]:undefined,myAnswer:me?s.final.answers[me.id]?.answer:undefined,
    myDraft:me?s.final.drafts?.[me.id]:undefined,
-   hintPrice:FINAL_HINT_PRICE, maxHints:MAX_FINAL_HINTS,
+   hintPrice:FINAL_HINT_PRICE, maxHints:finalQ.puzzle?1:MAX_FINAL_HINTS,
+   puzzleMode:!!finalQ.puzzle,
+   tiles:finalQ.puzzle&&['final-question','final-results','finished'].includes(s.phase)?maskPuzzle(finalQ.puzzle,me?s.final.purchasedLetters?.[me.id]??[]:[],s.phase!=='final-question'):undefined,
+   myPurchasedLetters:me&&finalQ.puzzle?(s.final.purchasedLetters?.[me.id]?.length??0):0,
+   myCanBuyExtraLetter:!!(me&&finalQ.puzzle&&s.phase==='final-question'&&!s.final.answers[me.id]&&!s.final.extraLetterUsed?.[me.id]&&me.score-(s.final.wagers[me.id]??0)>=FINAL_LETTER_PRICE),
+   myExtraLetterUsed:!!(me&&s.final.extraLetterUsed?.[me.id]),
+   myUnwageredPoints:me&&s.phase==='final-question'?Math.max(0,me.score-(s.final.wagers[me.id]??0)):undefined,
    myPurchasedHints:me?(s.final.purchasedHints?.[me.id]??0):undefined,
-   myPurchasableHints:me&&s.phase==='final-wager'&&s.final.wagers[me.id]===undefined?Math.max(0,MAX_FINAL_HINTS-(s.final.purchasedHints?.[me.id]??0)):0,
-   myRevealedHints:me&&['final-question','final-results','finished'].includes(s.phase)?finalQ.hints.slice(0,s.final.revealedHints?.[me.id]??0):[],
-   myAvailableHints:me&&s.phase==='final-question'?Math.max(0,Math.min(MAX_FINAL_HINTS-(s.final.revealedHints?.[me.id]??0),(s.final.purchasedHints?.[me.id]??0)-(s.final.purchasedHintsUsed?.[me.id]??0))):0,
+   myPurchasableHints:me&&s.phase==='final-wager'&&s.final.wagers[me.id]===undefined?Math.max(0,(finalQ.puzzle?1:MAX_FINAL_HINTS)-(s.final.purchasedHints?.[me.id]??0)):0,
+   myRevealedHints:me&&['final-question','final-results','finished'].includes(s.phase)?finalQ.hints.slice(0,finalQ.puzzle?s.final.purchasedHints?.[me.id]??0:s.final.revealedHints?.[me.id]??0):[],
+   myAvailableHints:me&&!finalQ.puzzle&&s.phase==='final-question'&&(s.pausedAt??now)>=(s.final.startedAt??0)?Math.max(0,Math.min(MAX_FINAL_HINTS-(s.final.revealedHints?.[me.id]??0),(s.final.purchasedHints?.[me.id]??0)-(s.final.purchasedHintsUsed?.[me.id]??0))):0,
    results:['final-results','finished'].includes(s.phase)?s.players.map(p=>({id:p.id,name:p.name,answer:s.final!.answers[p.id]?.answer||'(no answer)',correct:s.final!.answers[p.id]?.correct||false,points:s.final!.answers[p.id]?.points||0,wager:s.final!.wagers[p.id]??0})):undefined,
    disputeIds:s.final.disputeIds,reviewedIds:s.final.reviewedIds,questionId:s.phase==='final-results'?s.final.id:undefined,
  }:undefined;
- return {revision,serverNow:now,phase:s.phase,roomId:s.id,role:actor,settings:{...s.settings,displayMode:s.settings.displayMode??'tv'},players:s.players.map((p):Player=>{if(actor.kind==='host'&&s.phase==='lobby')return p;const {ageBand,age,pendingChoiceAccess,requestedChoiceAccess,...publicPlayer}=p;return actor.kind==='host'||me?.id===p.id?{...publicPlayer,pendingChoiceAccess,requestedChoiceAccess}:publicPlayer;}),round:s.round,
+ return {revision,serverNow:now,soundtrack:publicAudio(s.audio??initialAudio(s.settings.music,false),now,actor.kind==='host'),soundCue:activeAudioCue(s),phase:s.phase,roomId:s.id,showInstance:s.feedbackShowId??s.id,role:actor,settings:{...s.settings,displayMode:s.settings.displayMode??'tv'},players:s.players.map((p):Player=>{if(actor.kind==='host'&&s.phase==='lobby')return p;const {ageBand,age,pendingChoiceAccess,requestedChoiceAccess,...publicPlayer}=p;return actor.kind==='host'||me?.id===p.id?{...publicPlayer,pendingChoiceAccess,requestedChoiceAccess}:publicPlayer;}),round:s.round,
  maxSeats:seatLimit(s.settings.mode),hostFeaturedCategories:actor.kind==='host'&&s.phase==='lobby'?(s.hostFeaturedCategories??[]):[],featureEligibleCategoryIds:actor.kind==='host'&&s.phase==='lobby'?featureEligible(s,now).map(c=>c.id):[],featuredCategoryIds:s.phase==='lobby'?[]:featuredForRound(s).filter(id=>s.draftPool.includes(id)),
  roundNames:ROUND_NAMES,roundValues:ROUND_VALUES,selected:s.selected,usedKeys:s.usedKeys,chooserId:currentPlayer(s)?.id,
  categories:currentCatalog().categories.filter(c=>!c.activeMonths||availableCategories(new Date(now)).some(x=>x.id===c.id)||(actor.kind==='host'&&s.phase==='lobby'&&s.hostFeaturedCategories?.includes(c.id))||s.draftPool.includes(c.id)||s.selected[0].includes(c.id)||s.selected[1].includes(c.id)).map(c=>({id:c.id,name:c.name,description:c.description,type:c.type})),draftPool:s.draftPool,draftIndex:s.draftIndex,

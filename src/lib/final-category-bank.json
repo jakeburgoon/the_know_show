@@ -1734,5 +1734,2604 @@
     },
     "sourceUrl": "https://www.tcm.com/articles/musical/18523/meet-me-in-st-louis-1944",
     "sourceStatus": "Final clues checked against film references; still source and rights unverified"
+  },
+  {
+    "id": "fw2-space-001",
+    "categoryId": "space",
+    "category": "Space Case",
+    "difficulty": "medium-hard",
+    "prompt": "Which observatory, launched in 2021, uses a segmented golden mirror and infrared light to study the early universe?",
+    "answer": "James Webb Space Telescope",
+    "hint": "Its namesake led NASA during much of the Apollo program.",
+    "hints": [
+      "Its namesake led NASA during much of the Apollo program."
+    ],
+    "aliases": [
+      "JWST",
+      "Webb Space Telescope",
+      "James Webb Telescope",
+      "Webb"
+    ],
+    "topicPreview": "Space observatories",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "James Webb Space Telescope",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "https://science.nasa.gov/mission/webb/fact-sheet/"
+  },
+  {
+    "id": "fw2-animals-001",
+    "categoryId": "animals",
+    "category": "Creature Features",
+    "difficulty": "hard",
+    "prompt": "Which great ape subspecies lives in the Virunga region and Bwindi Impenetrable National Park and has thick fur adapted to cooler highland habitats?",
+    "answer": "Mountain gorilla",
+    "hint": "The primatologist Dian Fossey became famous for studying these apes.",
+    "hints": [
+      "The primatologist Dian Fossey became famous for studying these apes."
+    ],
+    "aliases": [
+      "Mountain gorillas"
+    ],
+    "topicPreview": "Animal adaptations and habitats",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Mountain gorilla",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": "https://www.worldwildlife.org/species/gorilla/mountain-gorilla/"
+  },
+  {
+    "id": "fw2-world-001",
+    "categoryId": "world",
+    "category": "Map Quest",
+    "difficulty": "medium-hard",
+    "prompt": "Which region of Germany connects these clues: traditional cuckoo clocks, wooded mountains and Baden-Württemberg?",
+    "answer": "Black Forest",
+    "hint": "It shares its name with a chocolate cake traditionally made with cherries and cream.",
+    "hints": [
+      "It shares its name with a chocolate cake traditionally made with cherries and cream."
+    ],
+    "aliases": [
+      "Schwarzwald",
+      "the Black Forest"
+    ],
+    "topicPreview": "European regions and cultural traditions",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Connection",
+      "segments": [
+        {
+          "text": "Black Forest",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-words-001",
+    "categoryId": "words",
+    "category": "Word Wizardry",
+    "difficulty": "medium-hard",
+    "prompt": "What is the linguistic term for the use of words whose sounds imitate the noises they describe, such as hiss and buzz?",
+    "answer": "Onomatopoeia",
+    "hint": "The same technique is common in comic-book sound effects.",
+    "hints": [
+      "The same technique is common in comic-book sound effects."
+    ],
+    "aliases": [],
+    "topicPreview": "Language and sound",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Onomatopoeia",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-history-001",
+    "categoryId": "history",
+    "category": "History in a Hurry",
+    "difficulty": "medium-hard",
+    "prompt": "What name is given to the period of economic transformation that began in Britain in the eighteenth century, when mechanized production and factories began replacing many handcraft methods?",
+    "answer": "Industrial Revolution",
+    "hint": "Its earliest major innovations transformed the textile industry.",
+    "hints": [
+      "Its earliest major innovations transformed the textile industry."
+    ],
+    "aliases": [
+      "the Industrial Revolution"
+    ],
+    "topicPreview": "Economic and social turning points",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Industrial Revolution",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-science-001",
+    "categoryId": "science",
+    "category": "Lab Notes",
+    "difficulty": "medium-hard",
+    "prompt": "What process occurs when certain gases absorb and re-emit infrared radiation, helping keep Earth's surface warmer than it would otherwise be?",
+    "answer": "Greenhouse effect",
+    "hint": "Its name recalls a glass structure used to grow plants during cold weather, although the physical mechanisms differ.",
+    "hints": [
+      "Its name recalls a glass structure used to grow plants during cold weather, although the physical mechanisms differ."
+    ],
+    "aliases": [
+      "the greenhouse effect"
+    ],
+    "topicPreview": "Energy and climate",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Greenhouse effect",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-food-001",
+    "categoryId": "food",
+    "category": "Food for Thought",
+    "difficulty": "medium-hard",
+    "prompt": "What cooking process turns sugars brown and develops new flavors when they are heated, as in the crunchy top of a crème brûlée?",
+    "answer": "Caramelization",
+    "hint": "The name is shared with a sweet confection made from heated sugar.",
+    "hints": [
+      "The name is shared with a sweet confection made from heated sugar."
+    ],
+    "aliases": [
+      "Caramelisation"
+    ],
+    "topicPreview": "Cooking science",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Caramelization",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-movies-001",
+    "categoryId": "movies",
+    "category": "Screen Time",
+    "difficulty": "medium-hard",
+    "prompt": "Which 1998 film connects a town called Seahaven, a man whose life is televised without his knowledge and a creator named Christof?",
+    "answer": "The Truman Show",
+    "hint": "Its lead actor was better known at the time for broad comedies, including The Mask.",
+    "hints": [
+      "Its lead actor was better known at the time for broad comedies, including The Mask."
+    ],
+    "aliases": [
+      "Truman Show"
+    ],
+    "topicPreview": "Films about media and identity",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Connection",
+      "segments": [
+        {
+          "text": "The Truman Show",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-music-001",
+    "categoryId": "music",
+    "category": "Sound Check",
+    "difficulty": "medium-hard",
+    "prompt": "Which 1975 Queen song combines a ballad, an operatic section and hard rock?",
+    "answer": "Bohemian Rhapsody",
+    "hint": "The first word is associated with an unconventional artistic lifestyle.",
+    "hints": [
+      "The first word is associated with an unconventional artistic lifestyle."
+    ],
+    "aliases": [],
+    "topicPreview": "Rock music and song titles",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Bohemian Rhapsody",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-math-001",
+    "categoryId": "math",
+    "category": "Number Crunch",
+    "difficulty": "hard",
+    "prompt": "What is the geometric name of a solid with five faces, five vertices and eight edges, whose base has four equal sides and four right angles?",
+    "answer": "Square pyramid",
+    "hint": "An ancient Egyptian monument provides a familiar large-scale example of this solid.",
+    "hints": [
+      "An ancient Egyptian monument provides a familiar large-scale example of this solid."
+    ],
+    "aliases": [
+      "Square-based pyramid",
+      "Square based pyramid"
+    ],
+    "topicPreview": "Geometry and spatial reasoning",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Square pyramid",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-sports-001",
+    "categoryId": "sports",
+    "category": "Game On",
+    "difficulty": "medium-hard",
+    "prompt": "What is the usual name for the tie-breaking procedure in knockout soccer in which teams alternate attempts from the penalty mark after extra time ends level?",
+    "answer": "Penalty shootout",
+    "hint": "The shooter's starting spot is twelve yards from the goal line.",
+    "hints": [
+      "The shooter's starting spot is twelve yards from the goal line."
+    ],
+    "aliases": [
+      "Penalty shoot-out",
+      "Penalty kicks",
+      "Shootout",
+      "Kicks from the penalty mark"
+    ],
+    "topicPreview": "Soccer rules and competition",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Penalty shootout",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-books-001",
+    "categoryId": "books",
+    "category": "Book Nook",
+    "difficulty": "medium-hard",
+    "prompt": "Complete the title of Alexandre Dumas's novel about a wrongly imprisoned man who escapes and seeks revenge",
+    "answer": "Count Monte Cristo",
+    "hint": "The last two missing words name the Mediterranean island where he discovers a fortune.",
+    "hints": [
+      "The last two missing words name the Mediterranean island where he discovers a fortune."
+    ],
+    "aliases": [
+      "The Count of Monte Cristo",
+      "Count of Monte Cristo",
+      "Count Montecristo",
+      "The Count of Montecristo"
+    ],
+    "topicPreview": "Classic adventure novels",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Title completion",
+      "segments": [
+        {
+          "text": "The ",
+          "hidden": false
+        },
+        {
+          "text": "Count",
+          "hidden": true
+        },
+        {
+          "text": " of ",
+          "hidden": false
+        },
+        {
+          "text": "Monte Cristo",
+          "hidden": true
+        },
+        {
+          "text": ".",
+          "hidden": false
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-nature-001",
+    "categoryId": "nature",
+    "category": "Wild World",
+    "difficulty": "medium-hard",
+    "prompt": "What common name is given to the colored lights that appear in the night sky at high northern latitudes when charged particles interact with atmospheric gases?",
+    "answer": "Northern lights",
+    "hint": "Their scientific name refers to the Roman goddess of dawn and the north wind.",
+    "hints": [
+      "Their scientific name refers to the Roman goddess of dawn and the north wind."
+    ],
+    "aliases": [
+      "Aurora borealis",
+      "Northern light",
+      "the Northern Lights"
+    ],
+    "topicPreview": "Atmospheric phenomena",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Northern lights",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-tech-001",
+    "categoryId": "tech",
+    "category": "Tech Trek",
+    "difficulty": "medium-hard",
+    "prompt": "What term describes the trail of data a person leaves behind through activities such as browsing websites, posting online and using apps?",
+    "answer": "Digital footprint",
+    "hint": "Its name is a metaphor for tracks left by someone walking across soft ground.",
+    "hints": [
+      "Its name is a metaphor for tracks left by someone walking across soft ground."
+    ],
+    "aliases": [
+      "Online footprint"
+    ],
+    "topicPreview": "Online privacy and identity",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Digital footprint",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-body-001",
+    "categoryId": "body",
+    "category": "Body Shop",
+    "difficulty": "medium-hard",
+    "prompt": "Which organ contains the duodenum, jejunum and ileum and is responsible for absorbing most nutrients from digested food?",
+    "answer": "Small intestine",
+    "hint": "Despite its name, it is longer than the other major intestinal section.",
+    "hints": [
+      "Despite its name, it is longer than the other major intestinal section."
+    ],
+    "aliases": [
+      "Small bowel",
+      "the small intestine"
+    ],
+    "topicPreview": "Digestion and anatomy",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Small intestine",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-myths-001",
+    "categoryId": "myths",
+    "category": "Myth Behaving",
+    "difficulty": "medium-hard",
+    "prompt": "In the story of the Trojan War, what apparently abandoned object allowed Greek warriors to enter the walled city undetected?",
+    "answer": "Trojan horse",
+    "hint": "Its name is now also used for malicious software disguised as something harmless.",
+    "hints": [
+      "Its name is now also used for malicious software disguised as something harmless."
+    ],
+    "aliases": [
+      "the Trojan horse"
+    ],
+    "topicPreview": "Greek mythology and legends",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Trojan horse",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-colors-001",
+    "categoryId": "colors",
+    "category": "Bright Ideas",
+    "difficulty": "medium-hard",
+    "prompt": "What kind of electromagnetic radiation lies just beyond the violet end of visible light and can cause certain materials to fluoresce?",
+    "answer": "Ultraviolet",
+    "hint": "Sunscreen helps protect your skin from this radiation.",
+    "hints": [
+      "Sunscreen helps protect your skin from this radiation."
+    ],
+    "aliases": [
+      "Ultraviolet light",
+      "Ultraviolet radiation",
+      "UV",
+      "UV light"
+    ],
+    "topicPreview": "Light and color",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Ultraviolet",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-landmarks-001",
+    "categoryId": "landmarks",
+    "category": "Picture This Place",
+    "difficulty": "medium-hard",
+    "prompt": "What is the name of the building shown in this photograph?",
+    "answer": "Sydney Opera House",
+    "hint": "Its distinctive roof design is often compared with the sails of boats in the surrounding harbor.",
+    "hints": [
+      "Its distinctive roof design is often compared with the sails of boats in the surrounding harbor."
+    ],
+    "aliases": [
+      "the Sydney Opera House"
+    ],
+    "topicPreview": "Landmark architecture",
+    "enabled": false,
+    "finalEligible": false,
+    "puzzle": {
+      "format": "Visual identification",
+      "segments": [
+        {
+          "text": "Sydney Opera House",
+          "hidden": true
+        }
+      ],
+      "requiresImage": true,
+      "reviewStatus": "Needs image review",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "",
+    "finalExclusionReason": "Image required: Photo of Sydney Opera House from harbour, no identifying text"
+  },
+  {
+    "id": "fw2-three-001",
+    "categoryId": "three",
+    "category": "Three Clues, One Answer",
+    "difficulty": "medium-hard",
+    "prompt": "What familiar object connects a corkscrew, scissors and a folding blade in a compact pocket-sized design?",
+    "answer": "Swiss army knife",
+    "hint": "Its name links it with a country known for neutrality.",
+    "hints": [
+      "Its name links it with a country known for neutrality."
+    ],
+    "aliases": [
+      "Swiss Army pocketknife",
+      "Swiss army pocket knife"
+    ],
+    "topicPreview": "Everyday objects and connections",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Connection",
+      "segments": [
+        {
+          "text": "Swiss army knife",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-rhyme-001",
+    "categoryId": "rhyme",
+    "category": "Rhyme Time",
+    "difficulty": "medium-hard",
+    "prompt": "Which rhyming two-word expression can mean trickery dressed up as something mysterious or magical?",
+    "answer": "Hocus pocus",
+    "hint": "It is also the title of a 1993 Halloween film.",
+    "hints": [
+      "It is also the title of a 1993 Halloween film."
+    ],
+    "aliases": [
+      "Hocus-pocus"
+    ],
+    "topicPreview": "Rhyming expressions",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Connection",
+      "segments": [
+        {
+          "text": "Hocus pocus",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-misleading-001",
+    "categoryId": "misleading",
+    "category": "Wait, What?",
+    "difficulty": "medium-hard",
+    "prompt": "In what familiar reference work does tomorrow come before yesterday, regardless of the actual date?",
+    "answer": "The dictionary",
+    "hint": "The ordering depends on spelling rather than dates.",
+    "hints": [
+      "The ordering depends on spelling rather than dates."
+    ],
+    "aliases": [
+      "Dictionary",
+      "A dictionary"
+    ],
+    "topicPreview": "Trick questions and word order",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Wordplay",
+      "segments": [
+        {
+          "text": "The dictionary",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-inventions-001",
+    "categoryId": "inventions",
+    "category": "Who Thought of That?",
+    "difficulty": "medium-hard",
+    "prompt": "What car safety device did Mary Anderson patent in 1903 after noticing how a streetcar driver struggled to see in snowy weather?",
+    "answer": "Windshield wiper",
+    "hint": "Modern versions are sometimes activated automatically by a rain sensor.",
+    "hints": [
+      "Modern versions are sometimes activated automatically by a rain sensor."
+    ],
+    "aliases": [
+      "Windscreen wiper",
+      "Windshield wipers",
+      "Windscreen wipers"
+    ],
+    "topicPreview": "Everyday inventions",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Windshield wiper",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "https://www.invent.org/inductees/mary-anderson"
+  },
+  {
+    "id": "fw2-usa-001",
+    "categoryId": "usa",
+    "category": "Across America",
+    "difficulty": "medium-hard",
+    "prompt": "Which Washington state volcano experienced a massive lateral eruption on May 18, 1980, after an earthquake triggered a landslide on its north side?",
+    "answer": "Mount St. Helens",
+    "hint": "The name contains a title also used before the name of a holy person.",
+    "hints": [
+      "The name contains a title also used before the name of a holy person."
+    ],
+    "aliases": [
+      "Mount Saint Helens",
+      "Mt St Helens",
+      "Mt Saint Helens",
+      "St Helens"
+    ],
+    "topicPreview": "American geography and natural disasters",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Mount St. Helens",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-oceans-001",
+    "categoryId": "oceans",
+    "category": "Deep Blue",
+    "difficulty": "medium-hard",
+    "prompt": "Which vast marine ecosystem off Australia's northeastern coast is composed of thousands of individual reefs and hundreds of islands?",
+    "answer": "Great Barrier Reef",
+    "hint": "Its name suggests a natural obstacle that can impede navigation.",
+    "hints": [
+      "Its name suggests a natural obstacle that can impede navigation."
+    ],
+    "aliases": [
+      "the Great Barrier Reef"
+    ],
+    "topicPreview": "Ocean ecosystems",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Great Barrier Reef",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-games-001",
+    "categoryId": "games",
+    "category": "Game Night",
+    "difficulty": "medium-hard",
+    "prompt": "Which modern board game has players collect sets of colored train cards to claim railway routes between cities?",
+    "answer": "Ticket to Ride",
+    "hint": "The title sounds like something you would need before boarding a passenger train.",
+    "hints": [
+      "The title sounds like something you would need before boarding a passenger train."
+    ],
+    "aliases": [
+      "Ticket to Ride board game"
+    ],
+    "topicPreview": "Modern board games",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Ticket to Ride",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-earth-001",
+    "categoryId": "earth",
+    "category": "Planet Earth",
+    "difficulty": "medium-hard",
+    "prompt": "What theory, proposed by Alfred Wegener, argued that Earth's large landmasses had once been joined and had subsequently moved apart?",
+    "answer": "Continental drift",
+    "hint": "The fit of the Atlantic coastlines of Africa and South America was one clue.",
+    "hints": [
+      "The fit of the Atlantic coastlines of Africa and South America was one clue."
+    ],
+    "aliases": [
+      "the theory of continental drift"
+    ],
+    "topicPreview": "Geology and changing continents",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Continental drift",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-literally-001",
+    "categoryId": "literally",
+    "category": "Literally Speaking",
+    "difficulty": "medium-hard",
+    "prompt": "Complete Alexander Pope’s familiar saying in modern spelling",
+    "answer": "A dangerous thing",
+    "hint": "It warns against overconfidence when you know only a small amount about something.",
+    "hints": [
+      "It warns against overconfidence when you know only a small amount about something."
+    ],
+    "aliases": [
+      "A little learning is a dangerous thing",
+      "A little knowledge is a dangerous thing"
+    ],
+    "topicPreview": "Famous sayings and their meanings",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Phrase completion",
+      "segments": [
+        {
+          "text": "A little learning is ",
+          "hidden": false
+        },
+        {
+          "text": "a dangerous thing",
+          "hidden": true
+        },
+        {
+          "text": ".",
+          "hidden": false
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-counting-001",
+    "categoryId": "counting",
+    "category": "Count On It",
+    "difficulty": "medium-hard",
+    "prompt": "What traditional counting term describes a set of thirteen items rather than the usual twelve?",
+    "answer": "Baker's dozen",
+    "hint": "Its name refers to a trade traditionally associated with selling loaves.",
+    "hints": [
+      "Its name refers to a trade traditionally associated with selling loaves."
+    ],
+    "aliases": [
+      "Bakers dozen",
+      "A baker’s dozen"
+    ],
+    "topicPreview": "Counting units and their origins",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Baker's dozen",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-classroom-001",
+    "categoryId": "classroom",
+    "category": "Back to School",
+    "difficulty": "medium-hard",
+    "prompt": "What classroom reference arranges chemical elements in order of atomic number, with similar chemical properties recurring in columns?",
+    "answer": "Periodic table",
+    "hint": "Its name refers to the recurring patterns of element properties.",
+    "hints": [
+      "Its name refers to the recurring patterns of element properties."
+    ],
+    "aliases": [
+      "the periodic table",
+      "Periodic table of elements",
+      "the periodic table of the elements"
+    ],
+    "topicPreview": "School science and reference tools",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Periodic table",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-us_geography-001",
+    "categoryId": "us_geography",
+    "category": "U.S. Geography",
+    "difficulty": "medium-hard",
+    "prompt": "Which major mountain system extends from eastern Canada through the eastern United States to Alabama?",
+    "answer": "Appalachian Mountains",
+    "hint": "A famous long-distance hiking trail takes its name from these mountains.",
+    "hints": [
+      "A famous long-distance hiking trail takes its name from these mountains."
+    ],
+    "aliases": [
+      "Appalachians",
+      "the Appalachians",
+      "the Appalachian Mountains"
+    ],
+    "topicPreview": "North American landforms",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Appalachian Mountains",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-world_geography-001",
+    "categoryId": "world_geography",
+    "category": "World Geography",
+    "difficulty": "hard",
+    "prompt": "Which famous headland in present-day South Africa did Portuguese explorer Bartolomeu Dias sail around in 1488, demonstrating a possible sea route from Europe toward Asia?",
+    "answer": "Cape of Good Hope",
+    "hint": "Despite the dangerous sailing conditions, its name expresses optimism.",
+    "hints": [
+      "Despite the dangerous sailing conditions, its name expresses optimism."
+    ],
+    "aliases": [
+      "the Cape of Good Hope"
+    ],
+    "topicPreview": "Geography and maritime exploration",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Cape of Good Hope",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-us_history-001",
+    "categoryId": "us_history",
+    "category": "U.S. History",
+    "difficulty": "medium-hard",
+    "prompt": "Which American mail delivery service began operating in 1860 but became obsolete when the transcontinental telegraph was completed the following year?",
+    "answer": "Pony Express",
+    "hint": "It relied on a relay of horseback riders exchanging exhausted horses for fresh ones.",
+    "hints": [
+      "It relied on a relay of horseback riders exchanging exhausted horses for fresh ones."
+    ],
+    "aliases": [
+      "the Pony Express"
+    ],
+    "topicPreview": "Communication in nineteenth-century America",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Pony Express",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "https://facts.usps.com/pony-express-history/"
+  },
+  {
+    "id": "fw2-world_history-001",
+    "categoryId": "world_history",
+    "category": "World History",
+    "difficulty": "medium-hard",
+    "prompt": "What collective name is commonly given to these ancient life-sized figures?",
+    "answer": "Terracotta Army",
+    "hint": "They were created to accompany China's first emperor into the afterlife.",
+    "hints": [
+      "They were created to accompany China's first emperor into the afterlife."
+    ],
+    "aliases": [
+      "Terracotta Warriors",
+      "Terra Cotta Army",
+      "Terra Cotta Warriors",
+      "the Terracotta Army"
+    ],
+    "topicPreview": "Ancient civilizations and archaeological discoveries",
+    "enabled": false,
+    "finalEligible": false,
+    "puzzle": {
+      "format": "Visual identification",
+      "segments": [
+        {
+          "text": "Terracotta Army",
+          "hidden": true
+        }
+      ],
+      "requiresImage": true,
+      "reviewStatus": "Needs image review",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "",
+    "finalExclusionReason": "Image required: Photo of excavated terracotta soldiers at Xi'an, no signage"
+  },
+  {
+    "id": "fw2-biology-001",
+    "categoryId": "biology",
+    "category": "Biology",
+    "difficulty": "medium-hard",
+    "prompt": "What evolutionary process occurs when individuals with heritable traits that help them survive and reproduce leave more offspring, causing those traits to become more common?",
+    "answer": "Natural selection",
+    "hint": "Charles Darwin compared this process with the way breeders choose traits in domesticated animals.",
+    "hints": [
+      "Charles Darwin compared this process with the way breeders choose traits in domesticated animals."
+    ],
+    "aliases": [
+      "Darwinian selection"
+    ],
+    "topicPreview": "Evolution and adaptation",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Natural selection",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-chemistry-001",
+    "categoryId": "chemistry",
+    "category": "Chemistry",
+    "difficulty": "medium-hard",
+    "prompt": "What chemical compound has the formula H₂O₂ and breaks down into water and oxygen?",
+    "answer": "Hydrogen peroxide",
+    "hint": "Dilute solutions are sold as a disinfectant; stronger preparations are used in bleaching.",
+    "hints": [
+      "Dilute solutions are sold as a disinfectant; stronger preparations are used in bleaching."
+    ],
+    "aliases": [
+      "H2O2",
+      "H₂O₂"
+    ],
+    "topicPreview": "Common chemical compounds",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Hydrogen peroxide",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-physics-001",
+    "categoryId": "physics",
+    "category": "Physics",
+    "difficulty": "medium-hard",
+    "prompt": "What phenomenon causes the observed frequency of a wave to change when its source moves toward or away from an observer?",
+    "answer": "Doppler effect",
+    "hint": "You've probably heard it happen when an ambulance speeds past you with its siren on.",
+    "hints": [
+      "You've probably heard it happen when an ambulance speeds past you with its siren on."
+    ],
+    "aliases": [
+      "the Doppler effect",
+      "Doppler shift"
+    ],
+    "topicPreview": "Waves and motion",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Doppler effect",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "https://openstax.org/books/physics/pages/14-3-doppler-effect-and-sonic-booms"
+  },
+  {
+    "id": "fw2-astronomy-001",
+    "categoryId": "astronomy",
+    "category": "Astronomy",
+    "difficulty": "hard",
+    "prompt": "What type of large, relatively cool luminous star is Betelgeuse, a prominent star in Orion?",
+    "answer": "Red supergiant",
+    "hint": "Stars of this type are cooler at the surface than blue stars, despite their tremendous luminosity.",
+    "hints": [
+      "Stars of this type are cooler at the surface than blue stars, despite their tremendous luminosity."
+    ],
+    "aliases": [
+      "Red supergiant star"
+    ],
+    "topicPreview": "Stellar evolution",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Red supergiant",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-sports_classic-001",
+    "categoryId": "sports_classic",
+    "category": "Sports",
+    "difficulty": "medium-hard",
+    "prompt": "What title is given to the achievement of winning the Kentucky Derby, Preakness Stakes and Belmont Stakes in the same year?",
+    "answer": "Triple crown",
+    "hint": "Its name is also used in baseball for leading a league in three major batting statistics.",
+    "hints": [
+      "Its name is also used in baseball for leading a league in three major batting statistics."
+    ],
+    "aliases": [
+      "the Triple Crown",
+      "American Triple Crown",
+      "Triple Crown of Thoroughbred Racing"
+    ],
+    "topicPreview": "Horse racing traditions",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Triple crown",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-movies_tv-001",
+    "categoryId": "movies_tv",
+    "category": "Movies & TV",
+    "difficulty": "medium-hard",
+    "prompt": "Complete the title of the Tom Clancy novel, later adapted into a film, about a Soviet submarine commander attempting to defect",
+    "answer": "Hunt for Red October",
+    "hint": "The submarine's name includes a month of the year.",
+    "hints": [
+      "The submarine's name includes a month of the year."
+    ],
+    "aliases": [
+      "The Hunt for Red October"
+    ],
+    "topicPreview": "Cold War thrillers",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Title completion",
+      "segments": [
+        {
+          "text": "The ",
+          "hidden": false
+        },
+        {
+          "text": "Hunt for Red October",
+          "hidden": true
+        },
+        {
+          "text": ".",
+          "hidden": false
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-music_classic-001",
+    "categoryId": "music_classic",
+    "category": "Music",
+    "difficulty": "hard",
+    "prompt": "What popular English nickname, ending in Symphony, is given to Antonín Dvořák’s Ninth Symphony, composed while he was living in the United States?",
+    "answer": "New World Symphony",
+    "hint": "Its name alludes to the European historical term for the Americas.",
+    "hints": [
+      "Its name alludes to the European historical term for the Americas."
+    ],
+    "aliases": [
+      "From the New World",
+      "Symphony from the New World",
+      "Symphony No. 9",
+      "Dvorak's Ninth Symphony"
+    ],
+    "topicPreview": "Classical music and composers",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "New World Symphony",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": "https://www.antonin-dvorak.cz/en/work/symphony-no-9/"
+  },
+  {
+    "id": "fw2-literature-001",
+    "categoryId": "literature",
+    "category": "Literature",
+    "difficulty": "hard",
+    "prompt": "Complete Cassius's line in Shakespeare's Julius Caesar",
+    "answer": "In our stars",
+    "hint": "The missing words refer to something astrologers traditionally consult when predicting our fate.",
+    "hints": [
+      "The missing words refer to something astrologers traditionally consult when predicting our fate."
+    ],
+    "aliases": [],
+    "topicPreview": "Famous Shakespearean quotations",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Phrase completion",
+      "segments": [
+        {
+          "text": "The fault, dear Brutus, is not ",
+          "hidden": false
+        },
+        {
+          "text": "in our stars",
+          "hidden": true
+        },
+        {
+          "text": ", but in ourselves.",
+          "hidden": false
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-food_classic-001",
+    "categoryId": "food_classic",
+    "category": "Food & Drink",
+    "difficulty": "medium-hard",
+    "prompt": "What classic dish uses slowly cooked onions and broth, typically served with a toasted slice of bread and melted cheese on top?",
+    "answer": "French onion soup",
+    "hint": "The cheese often used for its topping takes its name from a Swiss town.",
+    "hints": [
+      "The cheese often used for its topping takes its name from a Swiss town."
+    ],
+    "aliases": [
+      "Onion soup",
+      "Soupe à l'oignon",
+      "Soupe a l'oignon"
+    ],
+    "topicPreview": "Classic dishes and cooking",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "French onion soup",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-art_classic-001",
+    "categoryId": "art_classic",
+    "category": "Art",
+    "difficulty": "hard",
+    "prompt": "What is the title of this Renaissance fresco by Raphael?",
+    "answer": "The School of Athens",
+    "hint": "The city in its title is where the ancient Greek philosopher Plato established his Academy.",
+    "hints": [
+      "The city in its title is where the ancient Greek philosopher Plato established his Academy."
+    ],
+    "aliases": [
+      "School of Athens"
+    ],
+    "topicPreview": "Renaissance masterpieces",
+    "enabled": false,
+    "finalEligible": false,
+    "puzzle": {
+      "format": "Visual identification",
+      "segments": [
+        {
+          "text": "The School of Athens",
+          "hidden": true
+        }
+      ],
+      "requiresImage": true,
+      "reviewStatus": "Needs image review",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": "",
+    "finalExclusionReason": "Image required: Public-domain reproduction of Raphael's fresco, uncropped and no caption"
+  },
+  {
+    "id": "fw2-technology_classic-001",
+    "categoryId": "technology_classic",
+    "category": "Technology",
+    "difficulty": "medium-hard",
+    "prompt": "What security practice requires a user to provide evidence from two different categories, such as a password and a code from an authenticator app?",
+    "answer": "Two-factor authentication",
+    "hint": "A stolen password alone is not sufficient to pass this process.",
+    "hints": [
+      "A stolen password alone is not sufficient to pass this process."
+    ],
+    "aliases": [
+      "2FA",
+      "Two factor authentication",
+      "Multi-factor authentication with two factors"
+    ],
+    "topicPreview": "Digital security",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Two-factor authentication",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-animals_classic-001",
+    "categoryId": "animals_classic",
+    "category": "Animals",
+    "difficulty": "medium-hard",
+    "prompt": "Which Antarctic bird is famous for males incubating a single egg on their feet through the harsh winter while females return to sea to feed?",
+    "answer": "Emperor penguin",
+    "hint": "The species name is a title of imperial royalty.",
+    "hints": [
+      "The species name is a title of imperial royalty."
+    ],
+    "aliases": [
+      "Emperor penguins"
+    ],
+    "topicPreview": "Antarctic animal adaptations",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Emperor penguin",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-thanksgiving-001",
+    "categoryId": "thanksgiving",
+    "category": "Thanksgiving Traditions",
+    "difficulty": "medium-hard",
+    "prompt": "Which Thanksgiving side dish was developed in the 1950s in a Campbell’s test kitchen and became a holiday staple?",
+    "answer": "Green bean casserole",
+    "hint": "Crispy fried onions are the traditional topping.",
+    "hints": [
+      "Crispy fried onions are the traditional topping."
+    ],
+    "aliases": [
+      "Green beans casserole"
+    ],
+    "topicPreview": "Holiday dishes and their origins",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Green bean casserole",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "https://www.campbells.com/comfort-corner/story-of-campbells-iconic-green-bean-casserole/"
+  },
+  {
+    "id": "fw2-christmas-movies-001",
+    "categoryId": "christmas-movies",
+    "category": "Christmas Movies",
+    "difficulty": "hard",
+    "prompt": "Complete the title of the 1940 Christmas-season romantic comedy in which two coworkers in Budapest unknowingly become pen pals",
+    "answer": "Shop Around the Corner",
+    "hint": "The story was updated for the age of email in You’ve Got Mail.",
+    "hints": [
+      "The story was updated for the age of email in You’ve Got Mail."
+    ],
+    "aliases": [
+      "The Shop Around the Corner"
+    ],
+    "topicPreview": "Classic Christmas cinema",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Title completion",
+      "segments": [
+        {
+          "text": "The ",
+          "hidden": false
+        },
+        {
+          "text": "Shop Around the Corner",
+          "hidden": true
+        },
+        {
+          "text": ".",
+          "hidden": false
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": "https://catalog.afi.com/Catalog/MovieDetails/4630"
+  },
+  {
+    "id": "fw2-christmas-music-001",
+    "categoryId": "christmas-music",
+    "category": "Christmas Music",
+    "difficulty": "medium-hard",
+    "prompt": "Complete the title of the Christmas song first published as Carol of the Drum",
+    "answer": "Little Drummer Boy",
+    "hint": "Its central story is about offering a simple musical gift rather than a valuable possession.",
+    "hints": [
+      "Its central story is about offering a simple musical gift rather than a valuable possession."
+    ],
+    "aliases": [
+      "The Little Drummer Boy"
+    ],
+    "topicPreview": "Christmas song history",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Title completion",
+      "segments": [
+        {
+          "text": "The ",
+          "hidden": false
+        },
+        {
+          "text": "Little Drummer Boy",
+          "hidden": true
+        },
+        {
+          "text": ".",
+          "hidden": false
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-winter-holidays-001",
+    "categoryId": "winter-holidays",
+    "category": "Winter Holidays",
+    "difficulty": "medium-hard",
+    "prompt": "What is the common English name for the January 6 holiday known in Spanish as Día de Reyes?",
+    "answer": "Three Kings' Day",
+    "hint": "The observance commemorates the visitors who brought gifts of gold, frankincense and myrrh.",
+    "hints": [
+      "The observance commemorates the visitors who brought gifts of gold, frankincense and myrrh."
+    ],
+    "aliases": [
+      "Three Kings Day",
+      "Three King's Day",
+      "Day of the Three Kings",
+      "Epiphany",
+      "Día de Reyes",
+      "Dia de Reyes"
+    ],
+    "topicPreview": "International winter holidays",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Three Kings' Day",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-winter-traditions-001",
+    "categoryId": "winter-traditions",
+    "category": "Winter Traditions",
+    "difficulty": "medium-hard",
+    "prompt": "Which annual North American tradition has roots in European Candlemas weather lore brought to Pennsylvania by German-speaking settlers?",
+    "answer": "Groundhog Day",
+    "hint": "Its most famous weather forecaster is named Phil.",
+    "hints": [
+      "Its most famous weather forecaster is named Phil."
+    ],
+    "aliases": [
+      "Groundhog’s Day"
+    ],
+    "topicPreview": "Winter folklore and weather predictions",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Groundhog Day",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": "https://www.history.com/articles/groundhog-day-history-and-facts"
+  },
+  {
+    "id": "fw2-winter-olympics-001",
+    "categoryId": "winter-olympics",
+    "category": "Winter Olympics",
+    "difficulty": "medium-hard",
+    "prompt": "What nickname is given to the United States men's hockey team's unexpected victory over the Soviet Union at the 1980 Winter Olympics in Lake Placid?",
+    "answer": "Miracle on Ice",
+    "hint": "A 2004 film about the American team stars Kurt Russell as its coach.",
+    "hints": [
+      "A 2004 film about the American team stars Kurt Russell as its coach."
+    ],
+    "aliases": [
+      "the Miracle on Ice"
+    ],
+    "topicPreview": "Memorable Winter Olympic moments",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Miracle on Ice",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "https://usopm.org/lake-placid-1980-winter-olympic-games/"
+  },
+  {
+    "id": "fw2-new-years-001",
+    "categoryId": "new-years",
+    "category": "New Year Traditions",
+    "difficulty": "medium-hard",
+    "prompt": "What calendar, introduced in 1582, is now used for civil dates in most of the world, including January 1 as New Year's Day?",
+    "answer": "Gregorian calendar",
+    "hint": "It corrected a calendar drift that had moved the date of the spring equinox away from March 21.",
+    "hints": [
+      "It corrected a calendar drift that had moved the date of the spring equinox away from March 21."
+    ],
+    "aliases": [
+      "the Gregorian calendar"
+    ],
+    "topicPreview": "Calendars and New Year customs",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Gregorian calendar",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-veterans-military-001",
+    "categoryId": "veterans-military",
+    "category": "Veterans Day & Military Traditions",
+    "difficulty": "medium-hard",
+    "prompt": "What is the highest U.S. military decoration awarded for acts of valor above and beyond the call of duty?",
+    "answer": "Medal of Honor",
+    "hint": "It is presented by the president in the name of Congress.",
+    "hints": [
+      "It is presented by the president in the name of Congress."
+    ],
+    "aliases": [
+      "the Medal of Honor",
+      "Congressional Medal of Honor"
+    ],
+    "topicPreview": "Military honors and traditions",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Medal of Honor",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "https://www.cem.va.gov/history/Medal-of-Honor-history.asp"
+  },
+  {
+    "id": "fw2-native-american-001",
+    "categoryId": "native-american",
+    "category": "Native American History & Culture",
+    "difficulty": "medium-hard",
+    "prompt": "What term describes the Indigenous military personnel who transmitted secure messages using their Native languages, most famously Navajo Marines during World War II?",
+    "answer": "Code talkers",
+    "hint": "A 2002 film about Navajo Marines is titled Windtalkers.",
+    "hints": [
+      "A 2002 film about Navajo Marines is titled Windtalkers."
+    ],
+    "aliases": [
+      "Code talker",
+      "Navajo code talkers",
+      "Native American code talkers"
+    ],
+    "topicPreview": "Indigenous contributions and military history",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Code talkers",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "https://www.nps.gov/articles/navajo-code-talkers.htm"
+  },
+  {
+    "id": "fw2-harvest-time-001",
+    "categoryId": "harvest-time",
+    "category": "Harvest Time",
+    "difficulty": "medium-hard",
+    "prompt": "Which winter squash has a pale tan skin, a long neck and a rounded seed-filled base, with orange flesh used in autumn soups?",
+    "answer": "Butternut squash",
+    "hint": "Its name combines two foods that suggest a rich, creamy flavor.",
+    "hints": [
+      "Its name combines two foods that suggest a rich, creamy flavor."
+    ],
+    "aliases": [
+      "Butternut"
+    ],
+    "topicPreview": "Autumn crops and cooking",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Butternut squash",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-college-football-001",
+    "categoryId": "college-football",
+    "category": "College Football Traditions",
+    "difficulty": "hard",
+    "prompt": "What song by House of Pain is played between the third and fourth quarters at University of Wisconsin home football games?",
+    "answer": "Jump Around",
+    "hint": "Its title tells the crowd what to do.",
+    "hints": [
+      "Its title tells the crowd what to do."
+    ],
+    "aliases": [
+      "Jump Around by House of Pain"
+    ],
+    "topicPreview": "College football game-day traditions",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Jump Around",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": "https://uwbadgers.com/sports/2015/8/21/GEN_20140101587"
+  },
+  {
+    "id": "fw2-villains-001",
+    "categoryId": "villains",
+    "category": "Villains We Love to Hate",
+    "difficulty": "medium-hard",
+    "prompt": "Which fictional pirate connects these clues: the ship Hispaniola, a cook who leads a mutiny, and a parrot named Captain Flint?",
+    "answer": "Long John Silver",
+    "hint": "The character was created by Robert Louis Stevenson.",
+    "hints": [
+      "The character was created by Robert Louis Stevenson."
+    ],
+    "aliases": [
+      "John Silver",
+      "Long John"
+    ],
+    "topicPreview": "Classic literary antagonists",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Connection",
+      "segments": [
+        {
+          "text": "Long John Silver",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-celebrities-001",
+    "categoryId": "celebrities",
+    "category": "Celebrity Spotlight",
+    "difficulty": "medium-hard",
+    "prompt": "Which performer connects Mary Poppins, Maria von Trapp and Queen Clarisse Renaldi?",
+    "answer": "Julie Andrews",
+    "hint": "She was made a Dame by Queen Elizabeth II.",
+    "hints": [
+      "She was made a Dame by Queen Elizabeth II."
+    ],
+    "aliases": [
+      "Dame Julie Andrews",
+      "Andrews"
+    ],
+    "topicPreview": "Actors and iconic roles",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Connection",
+      "segments": [
+        {
+          "text": "Julie Andrews",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-video-games-001",
+    "categoryId": "video-games",
+    "category": "Video Game Vault",
+    "difficulty": "medium-hard",
+    "prompt": "Which Nintendo game series lets players live among anthropomorphic villagers, collect items and often pay off a home loan to Tom Nook?",
+    "answer": "Animal Crossing",
+    "hint": "The franchise name sounds like a sign warning motorists about wildlife.",
+    "hints": [
+      "The franchise name sounds like a sign warning motorists about wildlife."
+    ],
+    "aliases": [
+      "Animal Crossing series"
+    ],
+    "topicPreview": "Nintendo franchises",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Animal Crossing",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-brands-001",
+    "categoryId": "brands",
+    "category": "Brands & Slogans",
+    "difficulty": "medium-hard",
+    "prompt": "Which ice cream chain built its brand around the idea of offering 31 flavors, one for each day of a typical month?",
+    "answer": "Baskin-Robbins",
+    "hint": "Its name joins the surnames of its two founders.",
+    "hints": [
+      "Its name joins the surnames of its two founders."
+    ],
+    "aliases": [
+      "Baskin Robbins",
+      "Baskin-Robbins Ice Cream"
+    ],
+    "topicPreview": "Brand history and product identity",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Baskin-Robbins",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "https://news.baskinrobbins.com/blog/baskin-robbins-flavors"
+  },
+  {
+    "id": "fw2-sci-fi-001",
+    "categoryId": "sci-fi",
+    "category": "Sci-Fi Worlds",
+    "difficulty": "medium-hard",
+    "prompt": "Complete the title of H. G. Wells’s 1895 novel in which a traveler encounters the Eloi and the Morlocks",
+    "answer": "Time Machine",
+    "hint": "The title names a device that allows the traveler to visit another era.",
+    "hints": [
+      "The title names a device that allows the traveler to visit another era."
+    ],
+    "aliases": [
+      "The Time Machine"
+    ],
+    "topicPreview": "Classic science-fiction novels",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Title completion",
+      "segments": [
+        {
+          "text": "The ",
+          "hidden": false
+        },
+        {
+          "text": "Time Machine",
+          "hidden": true
+        },
+        {
+          "text": ".",
+          "hidden": false
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-fantasy-001",
+    "categoryId": "fantasy",
+    "category": "Fantasy Realms",
+    "difficulty": "medium-hard",
+    "prompt": "Which classic book connects a precious rose, a wise fox and a tiny planet?",
+    "answer": "The Little Prince",
+    "hint": "Its French author, Antoine de Saint-Exupéry, was also an aviator.",
+    "hints": [
+      "Its French author, Antoine de Saint-Exupéry, was also an aviator."
+    ],
+    "aliases": [
+      "Little Prince",
+      "Le Petit Prince"
+    ],
+    "topicPreview": "Classic fantasy and allegorical fiction",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Connection",
+      "segments": [
+        {
+          "text": "The Little Prince",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-toys-001",
+    "categoryId": "toys",
+    "category": "The Toy Box",
+    "difficulty": "medium-hard",
+    "prompt": "What classic toy, originally sold as separate facial features to attach to a real vegetable, became a plastic character in its own right?",
+    "answer": "Mr. Potato Head",
+    "hint": "It appears as a character voiced by Don Rickles in the Toy Story films.",
+    "hints": [
+      "It appears as a character voiced by Don Rickles in the Toy Story films."
+    ],
+    "aliases": [
+      "Mister Potato Head",
+      "Mr Potato Head",
+      "Potato Head"
+    ],
+    "topicPreview": "Classic toys and their history",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Mr. Potato Head",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-presidents-001",
+    "categoryId": "presidents",
+    "category": "Hail to the Chief",
+    "difficulty": "medium-hard",
+    "prompt": "Which U.S. president succeeded Franklin D. Roosevelt in April 1945 and was in office when NATO was established in 1949?",
+    "answer": "Harry Truman",
+    "hint": "His hometown of Independence, Missouri, is home to his presidential library.",
+    "hints": [
+      "His hometown of Independence, Missouri, is home to his presidential library."
+    ],
+    "aliases": [
+      "Harry S Truman",
+      "Harry S. Truman",
+      "Truman"
+    ],
+    "topicPreview": "Presidential succession and history",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Harry Truman",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-wars-001",
+    "categoryId": "wars",
+    "category": "Wars & Turning Points",
+    "difficulty": "medium-hard",
+    "prompt": "What program announced by the U.S. secretary of state in 1947 provided economic assistance to help European countries recover after World War II?",
+    "answer": "Marshall Plan",
+    "hint": "Its namesake was also the U.S. Army chief of staff during much of the war.",
+    "hints": [
+      "Its namesake was also the U.S. Army chief of staff during much of the war."
+    ],
+    "aliases": [
+      "European Recovery Program",
+      "the Marshall Plan"
+    ],
+    "topicPreview": "Postwar recovery and diplomacy",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Marshall Plan",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-headlines-001",
+    "categoryId": "headlines",
+    "category": "Extra! Extra!",
+    "difficulty": "medium-hard",
+    "prompt": "Identify the historical era from this fictional 1932 newspaper headline: Bank failures spread; unemployment soars across America; relief becomes urgent.",
+    "answer": "Great Depression",
+    "hint": "A stock-market crash in 1929 has become a symbol of its beginning.",
+    "hints": [
+      "A stock-market crash in 1929 has become a symbol of its beginning."
+    ],
+    "aliases": [
+      "the Great Depression"
+    ],
+    "topicPreview": "Twentieth-century economic history",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Great Depression",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-connections-001",
+    "categoryId": "connections",
+    "category": "Connect the Dots",
+    "difficulty": "hard",
+    "prompt": "What familiar star pattern connects the stars Dubhe, Merak and Alkaid?",
+    "answer": "The Big Dipper",
+    "hint": "Its seven bright stars form a shape resembling a long-handled ladle.",
+    "hints": [
+      "Its seven bright stars form a shape resembling a long-handled ladle."
+    ],
+    "aliases": [
+      "Big Dipper",
+      "Plough",
+      "The Plough",
+      "The Plow"
+    ],
+    "topicPreview": "Star patterns and connections",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Connection",
+      "segments": [
+        {
+          "text": "The Big Dipper",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-before-after-001",
+    "categoryId": "before-after",
+    "category": "Before & After",
+    "difficulty": "medium-hard",
+    "prompt": "Combine the title of a story about a boy who never grows up with the name of a wind instrument made of graduated pipes. The last word of the first answer is the first word of the second.",
+    "answer": "Peter Pan flute",
+    "hint": "The overlapping word is also the name of a Greek god associated with shepherds.",
+    "hints": [
+      "The overlapping word is also the name of a Greek god associated with shepherds."
+    ],
+    "aliases": [
+      "Peter Pan Flute"
+    ],
+    "topicPreview": "Overlapping titles and musical terms",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Wordplay",
+      "segments": [
+        {
+          "text": "Peter Pan flute",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-undone-001",
+    "categoryId": "undone",
+    "category": "Un-Done!",
+    "difficulty": "medium-hard",
+    "prompt": "Which word beginning with UN describes behavior that is not typical of a particular person?",
+    "answer": "Uncharacteristic",
+    "hint": "The word contains the noun for a distinguishing trait or quality.",
+    "hints": [
+      "The word contains the noun for a distinguishing trait or quality."
+    ],
+    "aliases": [],
+    "topicPreview": "UN-prefixed vocabulary",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Uncharacteristic",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-no-show-001",
+    "categoryId": "no-show",
+    "category": "The No-Show!",
+    "difficulty": "medium-hard",
+    "prompt": "What popular name is given to a loosely defined part of the western North Atlantic associated in folklore with mysterious disappearances of ships and aircraft?",
+    "answer": "Bermuda Triangle",
+    "hint": "Its name combines a British island territory with a geometric shape.",
+    "hints": [
+      "Its name combines a British island territory with a geometric shape."
+    ],
+    "aliases": [
+      "the Bermuda Triangle",
+      "Devil’s Triangle"
+    ],
+    "topicPreview": "Maritime mysteries and folklore",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Bermuda Triangle",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "https://oceanservice.noaa.gov/facts/bermudatri.html"
+  },
+  {
+    "id": "fw2-christmas-lore-001",
+    "categoryId": "christmas-lore",
+    "category": "Christmas Legends & Lore",
+    "difficulty": "medium-hard",
+    "prompt": "What festive object was invented by London confectioner Tom Smith in the nineteenth century?",
+    "answer": "Christmas cracker",
+    "hint": "It traditionally contains a paper hat, a small gift and a motto or joke.",
+    "hints": [
+      "It traditionally contains a paper hat, a small gift and a motto or joke."
+    ],
+    "aliases": [
+      "Christmas crackers",
+      "Cracker"
+    ],
+    "topicPreview": "Christmas customs and their origins",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "Christmas cracker",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-topic/arts-and-culture/tom-smiths-christmas-crackers/"
+  },
+  {
+    "id": "fw2-creepy-creatures-001",
+    "categoryId": "creepy-creatures",
+    "category": "Creepy Creatures",
+    "difficulty": "medium-hard",
+    "prompt": "Which fictional figure from an H. G. Wells novel uses an experimental process to make his body transparent?",
+    "answer": "The Invisible Man",
+    "hint": "In the 1933 film adaptation, bandages and dark glasses conceal his condition in public.",
+    "hints": [
+      "In the 1933 film adaptation, bandages and dark glasses conceal his condition in public."
+    ],
+    "aliases": [
+      "Invisible Man"
+    ],
+    "topicPreview": "Classic horror fiction",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Trivia",
+      "segments": [
+        {
+          "text": "The Invisible Man",
+          "hidden": true
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-finish-that-lyric-001",
+    "categoryId": "finish-that-lyric",
+    "category": "Finish That Lyric!",
+    "difficulty": "hard",
+    "prompt": "Complete the opening line of the traditional song Auld Lang Syne",
+    "answer": "Auld acquaintance",
+    "hint": "The missing words are Scots for someone you knew long ago.",
+    "hints": [
+      "The missing words are Scots for someone you knew long ago."
+    ],
+    "aliases": [
+      "Old acquaintance"
+    ],
+    "topicPreview": "Traditional songs and lyrics",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Phrase completion",
+      "segments": [
+        {
+          "text": "Should ",
+          "hidden": false
+        },
+        {
+          "text": "auld acquaintance",
+          "hidden": true
+        },
+        {
+          "text": " be forgot?",
+          "hidden": false
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": "https://poets.org/poem/auld-lang-syne/print"
+  },
+  {
+    "id": "fw2-christmas-sing-along-001",
+    "categoryId": "christmas-sing-along",
+    "category": "Christmas Sing-Along",
+    "difficulty": "medium-hard",
+    "prompt": "Complete the repeated line from the traditional carol Joy to the World",
+    "answer": "Heaven and nature sing",
+    "hint": "The missing phrase joins the celestial realm and the natural world in a musical celebration.",
+    "hints": [
+      "The missing phrase joins the celestial realm and the natural world in a musical celebration."
+    ],
+    "aliases": [
+      "And heaven and nature sing"
+    ],
+    "topicPreview": "Traditional Christmas carols",
+    "enabled": true,
+    "finalEligible": true,
+    "puzzle": {
+      "format": "Phrase completion",
+      "segments": [
+        {
+          "text": "And ",
+          "hidden": false
+        },
+        {
+          "text": "heaven and nature sing",
+          "hidden": true
+        },
+        {
+          "text": ".",
+          "hidden": false
+        }
+      ],
+      "requiresImage": false,
+      "reviewStatus": "Playtest draft; factual and hint review pending",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": ""
+  },
+  {
+    "id": "fw2-flags-world-001",
+    "categoryId": "flags-world",
+    "category": "Flags of the World",
+    "difficulty": "medium-hard",
+    "prompt": "Which country's national flag is shown here?",
+    "answer": "United Arab Emirates",
+    "hint": "Its federation includes Dubai and Abu Dhabi.",
+    "hints": [
+      "Its federation includes Dubai and Abu Dhabi."
+    ],
+    "aliases": [
+      "UAE",
+      "the United Arab Emirates"
+    ],
+    "topicPreview": "National flags and geography",
+    "enabled": false,
+    "finalEligible": false,
+    "puzzle": {
+      "format": "Visual identification",
+      "segments": [
+        {
+          "text": "United Arab Emirates",
+          "hidden": true
+        }
+      ],
+      "requiresImage": true,
+      "reviewStatus": "Needs image review",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "",
+    "finalExclusionReason": "Image required: Correct current flag: red vertical hoist band; horizontal green white black, no label"
+  },
+  {
+    "id": "fw2-famous-landmarks-001",
+    "categoryId": "famous-landmarks",
+    "category": "Picture This: Famous Landmarks",
+    "difficulty": "medium-hard",
+    "prompt": "What is the common English name of this monument?",
+    "answer": "Christ the Redeemer",
+    "hint": "It stands on Corcovado, overlooking Rio de Janeiro.",
+    "hints": [
+      "It stands on Corcovado, overlooking Rio de Janeiro."
+    ],
+    "aliases": [
+      "Christ the Redeemer statue",
+      "Cristo Redentor"
+    ],
+    "topicPreview": "Famous monuments",
+    "enabled": false,
+    "finalEligible": false,
+    "puzzle": {
+      "format": "Visual identification",
+      "segments": [
+        {
+          "text": "Christ the Redeemer",
+          "hidden": true
+        }
+      ],
+      "requiresImage": true,
+      "reviewStatus": "Needs image review",
+      "editorialDifficulty": "Approachable"
+    },
+    "sourceUrl": "",
+    "finalExclusionReason": "Image required: Uncaptioned photograph of Christ the Redeemer, with arms outstretched; source and rights pending"
+  },
+  {
+    "id": "fw2-classic-movie-posters-001",
+    "categoryId": "classic-movie-posters",
+    "category": "Name That Movie: Classic Posters",
+    "difficulty": "hard",
+    "prompt": "Identify the 1941 film from this vintage poster with the title concealed.",
+    "answer": "The Maltese Falcon",
+    "hint": "Humphrey Bogart plays private detective Sam Spade.",
+    "hints": [
+      "Humphrey Bogart plays private detective Sam Spade."
+    ],
+    "aliases": [
+      "Maltese Falcon"
+    ],
+    "topicPreview": "Classic detective films",
+    "enabled": false,
+    "finalEligible": false,
+    "puzzle": {
+      "format": "Visual identification",
+      "segments": [
+        {
+          "text": "The Maltese Falcon",
+          "hidden": true
+        }
+      ],
+      "requiresImage": true,
+      "reviewStatus": "Needs image review",
+      "editorialDifficulty": "Hard"
+    },
+    "sourceUrl": "",
+    "finalExclusionReason": "Image required: Authentic 1941 poster; obscure all title instances; rights clearance required"
+  },
+  {
+    "id": "fw2-picture-this-animals-001",
+    "categoryId": "picture-this-animals",
+    "category": "Picture This: Animals",
+    "difficulty": "medium-hard",
+    "prompt": "What is the common name of this marine animal?",
+    "answer": "Horseshoe crab",
+    "hint": "Despite its name, it's more closely related to spiders and scorpions than to lobsters.",
+    "hints": [
+      "Despite its name, it's more closely related to spiders and scorpions than to lobsters."
+    ],
+    "aliases": [
+      "Atlantic horseshoe crab",
+      "Horseshoe crabs"
+    ],
+    "topicPreview": "Unusual marine animals",
+    "enabled": false,
+    "finalEligible": false,
+    "puzzle": {
+      "format": "Visual identification",
+      "segments": [
+        {
+          "text": "Horseshoe crab",
+          "hidden": true
+        }
+      ],
+      "requiresImage": true,
+      "reviewStatus": "Needs image review",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "",
+    "finalExclusionReason": "Image required: Uncaptioned real photo of horseshoe crab showing shell and tail"
+  },
+  {
+    "id": "fw2-christmas-movie-scenes-001",
+    "categoryId": "christmas-movie-scenes",
+    "category": "Name That Movie: Christmas Classics",
+    "difficulty": "medium-hard",
+    "prompt": "Identify this Christmas-season romantic comedy from the scene shown.",
+    "answer": "The Holiday",
+    "hint": "Two women exchange homes, one in Los Angeles and one in the English countryside.",
+    "hints": [
+      "Two women exchange homes, one in Los Angeles and one in the English countryside."
+    ],
+    "aliases": [
+      "Holiday",
+      "The Holiday (2006)"
+    ],
+    "topicPreview": "Christmas romantic comedies",
+    "enabled": false,
+    "finalEligible": false,
+    "puzzle": {
+      "format": "Visual identification",
+      "segments": [
+        {
+          "text": "The Holiday",
+          "hidden": true
+        }
+      ],
+      "requiresImage": true,
+      "reviewStatus": "Needs image review",
+      "editorialDifficulty": "Medium-hard"
+    },
+    "sourceUrl": "",
+    "finalExclusionReason": "Image required: Choose recognizable but non-obvious scene from 2006 film; no text; rights clearance required"
   }
 ]

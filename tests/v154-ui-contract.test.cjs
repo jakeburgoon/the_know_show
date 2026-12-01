@@ -5,12 +5,7 @@ const wizard=fs.readFileSync('src/components/HostWizard.tsx','utf8');
 const show=fs.readFileSync('src/components/ShowRoom.tsx','utf8');
 const css=fs.readFileSync('src/app/globals.css','utf8');
 
-test('host setup asks who plays, display and answer format, not music',()=>{
-  assert.match(wizard,/const stages=\['Who is playing\?','How will everyone see the show\?','How will players answer questions\?'\]/);
-  assert.match(wizard,/QUESTION \{step\+1\} OF 3/);
-  assert.doesNotMatch(wizard,/What is the soundtrack\?/);assert.match(wizard,/Everyone chooses/);
-  assert.match(wizard,/Continue to Green Room/);
-});
+test('host setup covers player mode, host name, display, featured categories, music and settings',()=>{assert.match(wizard,/SETUP_STEPS=6/);assert.match(wizard,/Meet the host/);assert.match(wizard,/Set the stage/);assert.match(wizard,/Set the mood/);assert.match(wizard,/Continue to Green Room/);});
 test('Green Room offers player-by-player answer support including all-written and all-choices',()=>{
   assert.match(show,/function PlayerAnswerSupport/);
   assert.match(show,/PLAYER_SUPPORT=\['off','hard','medium-hard','all'\]/);
@@ -31,19 +26,17 @@ test('the lobby TV link only appears with the TV-plus-phones setting',()=>{
 });
 test('host TV return is linked and works when the host has a player credential too',()=>{
   assert.match(show,/returnToHost&&<Link className="ks-tv-back" href=\{`\/room\/\$\{code\}\?view=host`\}/);
-  assert.match(show,/\(paired\|\|returningToHost\)&&h\?'host':p\?'player'/);
+  assert.match(show,/\(paired\|\|returningToHost\|\|savedTab==='host'\)&&h\?'host':p\?'player'/);
   assert.match(show,/localStorage\.getItem\(`knowshow:\$\{code\}:host`\)/);
 });
 
-test('compact header music menu presents a single shared selection and host permission',()=>{
-  assert.match(show,/function RoomMusicMenu/);
-  assert.match(show,/aria-label="Choose music for the whole show"/);
-  assert.match(show,/Let players choose music/);
-  assert.match(show,/ks-room-head-actions/);
-  assert.match(css,/ks-room-music-panel/);
+test('compact header music menu presents requests and host permissions',()=>{
+ const music=fs.readFileSync('src/components/RoomMusic.tsx','utf8');
+ assert.match(music,/function RoomMusicMenu/);assert.match(music,/Request a Song/);assert.match(music,/Let players request songs/);
+ assert.match(show,/ks-room-head-actions/);assert.match(css,/ks-room-music-panel/);
 });
-test('music selection is on room header instead of opening deep host controls',()=>{
-  assert.match(show,/view\.phase!=='lobby'&&<RoomMusicMenu/);
-  assert.match(show,/type:'choose-music',music,arrangement/);
-  assert.match(show,/settings:\{playerMusic:enabled\}/);
+test('host music settings are in the header; players request from shared soundtrack',()=>{
+ assert.match(show,/hostToken&&<RoomMusicMenu/);
+ assert.match(show,/asHost\?hostToken:authToken/);
+ const music=fs.readFileSync('src/components/RoomMusic.tsx','utf8');assert.match(music,/type:'music-request'/);assert.match(music,/settings:\{playerMusic:e.target.checked\}/);
 });

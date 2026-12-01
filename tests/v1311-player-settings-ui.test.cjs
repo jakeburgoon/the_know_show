@@ -9,15 +9,15 @@ test('answer-format review waits for host role and targets the first actionable 
  assert.match(room,/resolve-answer-format',playerId:p\.id,approve:true/);
  assert.match(room,/resolve-answer-format',playerId:p\.id,approve:false/);
 });
-test('dispute review preserves first disputed player targeting for both regular and final answers',()=>{
- assert.equal((room.match(/ref=\{p\.id===disputes\[0\]\?disputeTargetRef:undefined\} tabIndex=\{-1\}/g)||[]).length,2);
+test('dispute review targets entire question review panel for both regular and final answers',()=>{
+ assert.equal((room.match(/ref=\{disputeTargetRef\} tabIndex=\{-1\}/g)||[]).length,2);
+ assert.match(room,/view.results.prompt/);assert.match(room,/view.final\?\.prompt/);
  assert.match(room,/autoReturnFromDispute\.current=true;setFocusFormatReview\(false\);setFocusDispute\(true\);switchTab\('host'\)/);
  assert.match(room,/if\(!focusDispute\|\|!isHost\)return/);
  assert.match(room,/if\(!disputes\.length\)\{setFocusDispute\(false\);return;\}/);
 });
 test('joined-player lobby has names and current format without score or legacy hints',()=>{
- assert.match(room,/ks-joined-waiting[\s\S]*?Waiting for the host to start the show/);
- assert.match(room,/ks-joined-list[\s\S]*?view\.players\.map\(p=>/);
+ const green=fs.readFileSync('src/components/GreenRoom.tsx','utf8');assert.match(room,/<GreenRoomWelcome view=\{view\} meId=/);assert.match(green,/Waiting for the host to start the show/);assert.match(green,/view\.players\.map\(p=>/);
  assert.doesNotMatch(room,/regular-game hints remaining/);
  assert.match(room,/!\['lobby','results','final-results','final-wager','final-question'\]\.includes\(view\.phase\)/);
 });

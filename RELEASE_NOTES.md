@@ -1,3 +1,65 @@
+# v1.17.0 — Testing branch synchronization
+
+- Current main baseline plus approved Stage 3 Refinement 4. Independent Preview revision numbering retains live test overlays without changing production library metadata or syncing test data into production. See V117_TESTING_SYNC.md. No new SQL, content changes relative to main, or gameplay changes relative to Refinement 4.
+- 198 engine, 110 UI source and 7 audio tests passed; strict game TypeScript passed. Full Next build, actual database checks and real-device testing remain outstanding.
+
+# v1.17.0 — Stage 3 refinement 4 (cumulative Preview candidate)
+
+- Solid gold category capsules, TV-only tapered three-ray flourish, simpler single-band TV draft header (title, chooser/ballot status, selection count). Retain eight equal cards, selected-by labels, featured markers, anonymous ballots and soundtrack strip. No category artwork added.
+- Final Word question stage places the larger dimensional letter tiles below the countdown on TV and personal devices. Preserve public/private visibility, assistance, wagering, preview, timer and scoring. No preparation or results redesign.
+- Cumulative package includes the previous consolidated update and all approved Stage 3 refinements; no intermediate uploads necessary. No SQL changes. See V117_STAGE3_REFINEMENT_4.md for validation and deployment instructions.
+
+# v1.17.0 — Stage 3 refinement 3 (Preview candidate)
+
+- Larger original logo, gold metadata capsule and flourish; stronger question panel borders and typography; timer divider. Hide visible room code on public/player game screens, retain in Green Room and private Host Controls. Remove A–D labels from shared choice buttons without changing one-tap locking, eliminated choices or existing gameplay icons.
+- Carry the question style into Final Word question preview and countdown; public tiles remain masked, private assistance stays on player devices. No changes to purchase/wager rules, timing, audio transport or scoring. Final Word preparation and result screens retain existing styling.
+- Build the Board adopts matching cream/navy/gold styling, two rows of four equal cards and selected-by treatment. No category artwork or category-bank changes. Round gameboard layout unchanged from refinement 2.
+- 109 UI source tests passed; TSX transpilation and CSS parse passed. Representative Chromium layouts at 320×568, 390×844, 1280×720 and 1920×1080; full application build and live multiplayer remain unverified. No new SQL.
+
+# v1.17.0 — Stage 3 refinement 2 (Preview candidate)
+
+- Regular question preview and active question share the approved cream, navy and gold styling on TV and player views. A circular SVG countdown reads the existing deadline and frozen pause clock; warning at 10 seconds, urgency at 5, reduced motion supported. Separate responsive layouts, unchanged written/choice behavior and private answer controls. TV side rail remains parked and audio controller mounted. Final Word, developer playtest and host controls retain their existing layouts.
+- 107 UI source tests and TSX/CSS syntax checks passed. Static Chromium layout checks at 320×568, 390×844, 768×1024, 1280×720 and 1920×1080. Full Next build and live game verification pending. No new SQL or media.
+
+# v1.17.0 — Stage 3 refinement 1 (Preview candidate)
+
+- Corrected TV layout: Build the Board uses eight equal cards in two rows of four, gold selected states, checkmarks and named turn-based chooser. Private ballots remain private. Round board uses four category panels in a 2×2 grid with description and three horizontal difficulty/value tiles; right rail holds scores and soundtrack. Question previews and answering use the full display while audio stays mounted.
+- Game Settings review separates timing and soundtrack settings, with the existing Hard/Final Word countdown default. Host-only Green Room exposes play/pause, skip, volume and song library without opening settings.
+- Supersedes original Stage 3 preview; no new SQL, assets, content changes or scoring changes. Real-device and full build validation remain open.
+
+# v1.17.0 — Stage 3 shared display & connection (Preview candidate)
+
+- TV setup connection panel and private display/audio pairing link or QR; same spectator route, no new player seat or host privileges. Confirm paired output; release, retry and safe lease takeover.
+- Audio controller remains independent of visible panels; audio-clock lease mute gate, suspended-context heartbeat, reconnect reclaim of expired lease with existing private secret. Now Playing/Up Next during non-question TV phases. No bell or countdown timing changes.
+- Same-browser seat and role recovery, server-saved draft/Double Take restoration, stale draft scope validation, unfinished ballot session storage. No cross-device seat transfer or guarantee of unsaved offline text recovery.
+- Original preview used two groups of four TV draft cards (superseded by refinement 1), expanded board/question/answer/score typography, explicit difficulty and points. No game-rule, category, scoring or question bank changes. Preview playtest required. See V117_STAGE3_SHARED_DISPLAY.md.
+
+# v1.17.0 — Consolidated Final Word, review and soundtrack update
+
+- Three-second Final Word reading window, private purchased hints/letters appear only after wagering on question reveal; full answer timer retained. Existing bell calibration unchanged.
+- Host review opens full disputed-answer panel; Question Lab jumps to exact reported question. Hard and Final Word only countdown music default, with Easy/Medium soundtrack ducking and host override.
+- Ancient Worlds, Ragtime & Early Jazz, Spaghetti Western added; 8 Bit artwork replaced; 13 genre tracks. See V117_CONSOLIDATED_UPDATE.md. Package supplied; live status not inferred.
+
+# v1.17.0 — Native soundtrack and Final Word playtest stages
+
+- Soundtrack Lab and native playback, shared output lease, player requests and automatic rotation, phase-aware suspense cues. Setup refinements and synchronization. Final Word letter tiles, contextual hint and private wagers. See V117_AUDIO_STAGE1.md, V117_AUDIO_STAGE2.md, V117_STAGE2_REFINEMENTS.md and V117_FINAL_WORD_PLAYTEST.md.
+
+# v1.16.4 — Question preview and compact draft
+
+- 2.5-second category/point intro then three-second reading preview, full answer clock afterward. Compact draft layout, eight offered/four selected; no Classic/Creative tags. See V163_PREVIEW_AND_DRAFT.md.
+
+# v1.16.2 — Setup progress and pacing
+
+- Six-step progress, shortened answer/standings reveal periods, Total No-Show animation removed, dispute timing retained. See V162_PACING_REFINEMENTS.md.
+
+# v1.16.1 — Green Room refinements
+
+- Name-only guest entry for recall rooms, optional age support, one device per team, Standard and Extended timing presets. See V161_GREEN_ROOM_REFINEMENTS.md.
+
+# v1.16.0 — Host experience and recall scoring
+
+- Six-step setup, host participation opt-out, improved Green Room, player rule cards. Recall-first answering, free See Choices, Recall Bonus and tiered Speed Bonus, Double Take and paid 50/50 retained. See V116_HOST_EXPERIENCE_SETUP.md.
+
 # v1.15.0 — Question library management (release candidate)
 
 - Consolidates the published question editor, draft and revision history, Recently Revised, image uploads, and isolated targeted playtest with v1.14.1–v1.14.3 party improvements.
@@ -488,3 +550,6 @@ Replaced the old small winner label and competing score listings with a dedicate
 
 ## v1.13.5 — Paid hints and Final Word clues
 Regular hints are now point-funded Reveal Answer Options and 50/50. Host free-hint controls are removed; regular written hints are archived. Final Word retains two 500-point written hints, with 29 of its 76 hint pairs revised. Exposure statistics now distinguish paid assistance. Apply `supabase/upgrade_v1_13_5.sql` to enable the expanded developer report. See `V135_PAID_HINTS_SETUP.md`.
+
+## v1.16.0 — Host Experience and Recall Bonus
+See V116_HOST_EXPERIENCE_SETUP.md for scope, scoring, installation and verification.

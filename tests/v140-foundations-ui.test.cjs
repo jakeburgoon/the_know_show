@@ -5,13 +5,12 @@ const room=fs.readFileSync('src/components/ShowRoom.tsx','utf8');
 const home=fs.readFileSync('src/app/page.tsx','utf8');
 const css=fs.readFileSync('src/app/globals.css','utf8');
 const display=fs.readFileSync('src/app/display/[code]/page.tsx','utf8');
-test('TV uses one stable audio iframe and parks sidebar instead of unmounting on results',()=>{
- const tv=room.slice(room.indexOf('function TV('),room.indexOf('function PhoneSoundtrack('));
- assert.match(tv,/const fullStage=\['finished','results','final-results'\]\.includes\(view.phase\)/);
- assert.match(tv,/<aside className=\{"v2tvside"\+\(fullStage\?" ks-tv-side-parked":""\)\}/);
- assert.equal((tv.match(/<iframe /g)||[]).length,1);
- assert.match(tv,/<iframe key=\{track.id\}/);
- assert.match(tv,/!preview&&\(view.settings.displayMode\?\?'tv'\)==='tv'/);
+test('TV parks sidebar without unmounting the native transport',()=>{
+ const tv=room.slice(room.indexOf('function TV('),room.indexOf('const PLAYER_SUPPORT='));
+ assert.match(tv,/const fullStage=questionStage\|\|/);
+ assert.match(tv,/<aside className=\{"v2tvside"\+\(questionStage\?" ks-tv-side-parked"/);
+ assert.doesNotMatch(tv,/<iframe /);assert.equal((tv.match(/\{!preview&&audioPanel\}/g)||[]).length,1);
+ assert.ok(room.indexOf('const audioController=useRoomAudio(')<room.indexOf('if(displayOnly)return <TV'));
  assert.match(css,/\.v2tvside\.ks-tv-side-parked\{position:absolute/);
 });
 test('display entry uses public read-only route, not participant join or host credentials',()=>{
@@ -24,7 +23,7 @@ test('host pairing is visible outside additional settings, preserves player cred
  const extras=room.indexOf('<details className="ks-lobby-extras">');
  const pair=room.indexOf('<details className="ks-lobby-pair ks-lobby-host-pair">');
  assert.ok(room.indexOf('</details>',extras)<pair);
- assert.match(room,/if\(paired\)\{setSetupStep\(3\)/);
+ assert.match(room,/if\(paired\)\{setSetupStep\(SETUP_STEPS\)/);
  assert.match(room,/switchTab\(playerToken\?'player':'host'\)/);
  assert.match(room,/if\(p\)localStorage.setItem\(`knowshow:\$\{code\}:player`,p\)/);
 });
