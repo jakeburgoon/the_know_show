@@ -8,7 +8,7 @@ const guide=fs.readFileSync('src/app/guide/page.tsx','utf8');
 const home=fs.readFileSync('src/app/page.tsx','utf8');
 test('Leaderboard needs no next up text and no No-Show detour',()=>{
  assert.doesNotMatch(show,/THE KNOW SHOW PRESENTS|A TOTAL NO-SHOW!|Next up: back to the board/);
- assert.match(show,/RESULT_TIMING\.regular\.standings/);
+ assert.match(show,/!final&&showScores&&<div className="ks-r6-standings">/);assert.match(game,/endsAt:now\+resultDuration\(\)\+\(s.settings.presentations\?1000:0\)/);
 });
 test('shortened results retain the incorrect-submission review controls',()=>{
  assert.match(game,/endsAt:now\+resultDuration\(\)/);

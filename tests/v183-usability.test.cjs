@@ -36,5 +36,5 @@ test('support slider has a 44px hit area, 12px track and 32px thumb on both brow
  const wager=room.slice(room.indexOf("{view.phase==='final-wager'&&<section className=\"ks-finaldecision\""),room.indexOf("{view.phase==='final-question'&&<section className=\"v2card v2questioncard ks-finalquestion ks-phone-question ks-final-cinematic\""));
  assert.ok(wager.length>0);assert.match(wager,/Purchased hints will be revealed alongside the Final Word question/);assert.match(wager,/view.final\?\.puzzleMode\?<FinalWordPurchases/);assert.doesNotMatch(wager,/hint=\{view.final.myRevealedHints\[0\]\}/);
  const question=room.slice(room.indexOf("{view.phase==='final-question'&&<section className=\"v2card v2questioncard ks-finalquestion ks-phone-question ks-final-cinematic\""));
- assert.ok(question.indexOf('myRevealedHints')<question.indexOf('<AnswerForm key="final-word"'));assert.match(room,/THE SHOW’S CHAMPION/);assert.doesNotMatch(room,/TONIGHT’S CHAMPION/);
+ assert.ok(question.indexOf('myRevealedHints')<question.indexOf('<AnswerForm key="final-word"'));assert.match(room,/winners.map\(p=>p.name\).join/);assert.match(room,/tied\?'win!':'wins!'/);assert.doesNotMatch(room,/TONIGHT’S CHAMPION/);
  });

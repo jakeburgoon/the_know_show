@@ -11,7 +11,7 @@ test('phones and TV share answer and standings with no all-missed animation',()=
  assert.doesNotMatch(css,/ks-noshow/);
  assert.match(show,/view\.phase==='results'&&view\.results&&<AnswerReveal view=\{view\}/);
  assert.match(show,/view\.phase==='final-results'&&<AnswerReveal view=\{view\}/);
- assert.match(show,/final\?RESULT_TIMING.final.standings:RESULT_TIMING.regular.standings/);
+ assert.match(show,/const showScores=now>=\(\(view.results\?\.finishedAt\?\?now\)\+1000\)/);assert.match(show,/!final&&showScores&&<div className="ks-r6-standings">/);
 });
 test('server and client share shorter deadlines, including after reviews',()=>{
  assert.match(timing,/regular:\{answer:4000,standings:2000,afterReview:4000\}/);

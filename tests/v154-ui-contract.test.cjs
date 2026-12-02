@@ -30,13 +30,13 @@ test('host TV return is linked and works when the host has a player credential t
   assert.match(show,/localStorage\.getItem\(`knowshow:\$\{code\}:host`\)/);
 });
 
-test('compact header music menu presents requests and host permissions',()=>{
+test('settings gear retains audio settings and shared soundtrack requests',()=>{
  const music=fs.readFileSync('src/components/RoomMusic.tsx','utf8');
- assert.match(music,/function RoomMusicMenu/);assert.match(music,/Request a Song/);assert.match(music,/Let players request songs/);
+ assert.match(music,/function RoomMusicMenu/);assert.match(music,/Request a Song/);assert.doesNotMatch(music,/Let players request songs/);assert.match(music,/aria-label="Settings"/);assert.match(music,/canRequest=!!player&&!host/);
  assert.match(show,/ks-room-head-actions/);assert.match(css,/ks-room-music-panel/);
 });
-test('host music settings are in the header; players request from shared soundtrack',()=>{
- assert.match(show,/hostToken&&<RoomMusicMenu/);
+test('host settings retain countdown controls; players request directly from the soundtrack',()=>{
+ assert.match(show,/hostToken&&\(!isPlayer\|\|view.phase==='lobby'\)&&<RoomMusicMenu/);assert.match(show,/hostToken&&<MusicControls/);
  assert.match(show,/asHost\?hostToken:authToken/);
- const music=fs.readFileSync('src/components/RoomMusic.tsx','utf8');assert.match(music,/type:'music-request'/);assert.match(music,/settings:\{playerMusic:e.target.checked\}/);
+ const music=fs.readFileSync('src/components/RoomMusic.tsx','utf8');assert.match(music,/type:'music-request'/);assert.match(music,/settings:\{countdownMusic:e.target.value as CountdownMode\}/);assert.match(music,/onAction\?\.\(\{type:'music-request',trackId:t.id as GenreId\},false\)/);
 });

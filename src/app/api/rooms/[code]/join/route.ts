@@ -7,12 +7,12 @@ export const runtime='nodejs';
 export async function POST(request:Request,{params}:{params:Promise<{code:string}>}) {
   const {code:raw}=await params;const code=raw.toUpperCase();
   if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))return jsonError('Invalid room code.');
-  let body:{name?:unknown;choiceAccess?:unknown};
+  let body:{name?:unknown;choiceAccess?:unknown;avatarId?:unknown};
   try {body=await request.json();}catch{return jsonError('Invalid join request.');}
   for(let attempt=0;attempt<24;attempt++) {
     try {
       const row=await getRoom(code);if(!row)return jsonError('Room not found.',404);
-      const {state,player}=joinGame(row.snapshot as GameState,String(body.name??''),undefined,Date.now(),body.choiceAccess);
+      const {state,player}=joinGame(row.snapshot as GameState,String(body.name??''),undefined,Date.now(),body.choiceAccess,body.avatarId);
       // Guest history enrollment is paused until account and privacy controls are ready.
       const token=newToken();
       const {error:memberError}=await db().from('know_show_members').insert({id:player.id,room_code:code,token_hash:tokenHash(token)});

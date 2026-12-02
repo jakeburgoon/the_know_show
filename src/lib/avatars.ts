@@ -1,0 +1,4 @@
+export const AVATARS = [{"id": "pilot", "label": "Pilot"}, {"id": "pharaoh", "label": "Egyptian Pharaoh"}, {"id": "senator", "label": "Roman Senator"}, {"id": "explorer", "label": "Explorer"}, {"id": "noblewoman", "label": "Roman Noblewoman"}, {"id": "princess", "label": "Medieval Princess"}, {"id": "queen", "label": "Egyptian Queen"}, {"id": "aerobics", "label": "80s Aerobics"}, {"id": "character-09", "label": "Revolutionary General"}, {"id": "character-10", "label": "Colonial Lady"}, {"id": "knight", "label": "Medieval Knight"}, {"id": "college", "label": "80s College"}] as const;
+export type AvatarId=typeof AVATARS[number]['id'];
+export function isAvatarId(value:unknown):value is AvatarId{return AVATARS.some(a=>a.id===value);}
+export function chooseAvatar(used:readonly (string|undefined)[], requested?:unknown):AvatarId{if(isAvatarId(requested))return requested;return (AVATARS.find(a=>!used.includes(a.id))??AVATARS[used.length%AVATARS.length]).id;}

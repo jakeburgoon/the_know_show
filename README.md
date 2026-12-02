@@ -1,3 +1,7 @@
+# v1.17.0 — Stage 3, Refinement 6 (reconciled testing candidate)
+
+Avatar selection and persistence, presentation and Final Word redesign, host/audio UI refinements. All 204 engine, 120 UI source-contract and 7 audio tests pass; strict engine types and modified TS/TSX syntax pass. Restores images during answer reveals and places the Final Word ballot in the player interface. Testing branch only; full Vercel build and live playtest pending. No new SQL. See `V117_STAGE3_REFINEMENT_6_REVIEW.md` for installation and verification details.
+
 # v1.17.0 — Stage 3 Refinement 5 (testing preview)
 
 Green Room, category draft and classic round-board redesign; shared host playback controls, matte cream/navy/gold visual system, DM Sans, and provisional category artwork pilot. See `V117_STAGE3_REFINEMENT_5.md` for installation, test results and limits. Apply only to the synchronized testing baseline; no Supabase migrations.

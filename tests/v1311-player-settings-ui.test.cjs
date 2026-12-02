@@ -19,7 +19,7 @@ test('dispute review targets entire question review panel for both regular and f
 test('joined-player lobby has names and current format without score or legacy hints',()=>{
  const green=fs.readFileSync('src/components/GreenRoom.tsx','utf8');assert.match(room,/<GreenRoomWelcome view=\{view\} meId=/);assert.match(green,/Waiting for the host to start the show/);assert.match(green,/view\.players\.map\(p=>/);
  assert.doesNotMatch(room,/regular-game hints remaining/);
- assert.match(room,/!\['lobby','results','final-results','final-wager','final-question'\]\.includes\(view\.phase\)/);
+ assert.match(room,/!\['lobby','intro','question','results','final-results','final-vote','final-wager','final-question'\]\.includes\(view\.phase\)/);
 });
 test('gear houses the request and quick rules, with a temporary start-of-show reminder',()=>{
  assert.match(room,/isPlayer&&me&&view\.phase!=='lobby'&&<details className="ks-player-settings"/);

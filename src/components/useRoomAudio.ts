@@ -34,13 +34,14 @@ export function useRoomAudio({view,code,hostToken,displayOnly,serverOffset,refre
    const cueTrack=v.soundCue&&trackById(v.soundCue.trackId);const tail=!!v.soundCue&&!!cueTrack&&t<v.soundCue.deadline+Math.max(0,cueTrack.duration-(cueTrack.bellAt??cueTrack.duration))*1000;
    // A question with a cue fades genre immediately; other questions merely duck it.
    const playCue=enabled&&!standings&&(scheduled||tail);
-   blockGenre=scheduled||(!standings&&!!results&&(tail||previousCue.current));
+   const scripted=v.presentation?.kind==='opening'?{id:'opening-theme',start:v.presentation.startedAt}:v.phase==='finished'&&v.finishedAt?{id:'curtain-call-theme',start:v.finishedAt}:undefined;
+   blockGenre=!!v.presentation?.kind.startsWith('final')||['final-vote','final-wager','final-question','final-results'].includes(v.phase)||scheduled||(!standings&&!!results&&(tail||previousCue.current));
    if(scheduled)previousCue.current=true;else if(!results)previousCue.current=false;
    const duration=cueTrack?.countdownSeconds??20;const elapsed=v.soundCue?1-Math.max(0,Math.min(1,(v.soundCue.deadline-t)/(duration*1000))):0;
    const cueLevel=.55+.45*elapsed;
    if(!enabled||blockGenre)e.stopGenre(enabled?1.25:.12);
-   cue=e.syncCue(playCue?v.soundCue:undefined,t,playCue,cueLevel);
-   const duck=(suspense&&!scheduled)||!!results&&!standings&&!blockGenre; e.syncGenre(enabled&&!blockGenre,duck?.45:1,standings?2:duck?.35:2);
+   if(scripted){blockGenre=true;e.stopGenre(.2);cue=e.syncPresentation(scripted.id,`${scripted.id}:${scripted.start}`,scripted.start,t,enabled);}else cue=e.syncCue(playCue?v.soundCue:undefined,t,playCue,cueLevel);
+   const duck=(suspense&&!scheduled)||!!results&&!standings&&!blockGenre||v.phase==='final-vote'||v.phase==='final-wager'; e.syncGenre(enabled&&!blockGenre,duck?.45:1,standings?2:duck?.35:2);
    if(standings)previousCue.current=false;
    if(e.error)setError(e.error);
    }

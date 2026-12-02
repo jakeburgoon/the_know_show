@@ -1,0 +1,28 @@
+'use client';
+import {useState} from 'react';
+import type {GameView} from '@/lib/game';
+import {PlayerAvatar} from './PlayerAvatar';
+import {FinalWordTiles} from './FinalWordTiles';
+import {CategoryArtwork} from './GameControls';
+import {finalStandings} from '@/lib/standings';
+import {maskPuzzle} from '@/lib/final-puzzle';
+const fmt=(n:number)=>n.toLocaleString('en-US');
+export const titleTiles=maskPuzzle({format:'Title',segments:[{text:'THE FINAL WORD',hidden:true}]},[],true);
+export function Rays({down=false}:{down?:boolean}){return <img className={'ks-r6-rays'+(down?' down':'')} src="/stage/rays.png" alt=""/>;}
+export function Flourish({right=false}:{right?:boolean}){return <svg className={'ks-r6-flourish'+(right?' right':'')} viewBox="0 0 100 44" aria-hidden="true"><path fill="currentColor" d="M2 4 Q48 1 94 1 Q100 1 100 6 Q100 11 94 11 Q48 11 2 7Z M26 21 Q60 18 94 18 Q100 18 100 23 Q100 28 94 28 Q60 28 26 24Z M49 38 Q75 35 94 35 Q100 35 100 40 Q100 44 94 44 Q75 44 49 41Z"/></svg>}
+export function StageLogo(){return <div className="ks-r6-stage-logo"><Flourish/><img src="/know-show-logo-tight.png" alt="The Know Show"/><Flourish right/></div>}
+function StageScores({view}:{view:GameView}){return <div className="ks-r6-stage-scores">{finalStandings(view.players).standings.map(({player:p,place,isWinner})=><div className={'ks-r6-score-row'+(isWinner?' first':'')} key={p.id}><b>{place}</b><PlayerAvatar player={p}/><strong>{p.name}</strong><strong>{fmt(p.score)}</strong></div>)}</div>}
+export function PresentationScreen({view,now,onSkip}:{view:GameView;now:number;onSkip?:()=>void}){const p=view.presentation;if(!p)return null;const t=Math.max(0,(now-p.startedAt)/1000);let scene:string;switch(p.kind){case 'opening':scene=t<8?'logo':t<18?'players':t<21?'play':'round1';break;case 'round2':scene=t<4?'standings':'round2';break;case 'final':scene=t<4?'standings':t<5.5?'one':t<7?'two':t<8?'who':t<12?'title':t<14.5?'help1':t<17?'help2':'help3';break;case 'final-play':scene=t<2?'category':'play';break;default:scene='play';}
+ const words=maskPuzzle({format:'Example',segments:[{text:'ANSWER',hidden:true}]},scene==='help2'?[1,4]:[],scene==='help1');
+ return <main className={'ks-r6-stage ks-r6-presentation'+(p.kind.startsWith('final')?' ks-r6-dark':'')} aria-live="polite"><div className="ks-r6-presentation-content" key={scene}>
+ {scene==='logo'&&<><StageLogo/><h1 className="ks-r6-tagline">Get ready to show what you know!</h1></>}
+ {scene==='players'&&<><h1 className="ks-r6-kicker">Meet our {view.settings.mode==='teams'?'teams':'players'}!</h1><div className={'ks-r6-intro-players'+(view.players.length>8?' many':'')}>{view.players.map(pl=><div key={pl.id}><PlayerAvatar player={pl} large/><strong>{pl.name}</strong></div>)}</div></>}
+ {scene==='play'&&<><Rays/><h1 className="ks-r6-bevel ks-r6-letsplay">Let’s Play!</h1><Rays down/></>}
+ {(scene==='round1'||scene==='round2')&&<><h1 className="ks-r6-bevel ks-r6-round-title"><span>◆</span> Round {scene==='round1'?1:2} <span>◆</span></h1>{scene==='round2'&&<h2 className="ks-r6-kicker">Double the points. Double the pressure.</h2>}<div className="ks-r6-points">{(scene==='round1'?view.roundValues[0]:view.roundValues[1]).map((n,i)=><div key={n}><span>{['Easy','Medium','Hard'][i]}</span><strong>{fmt(n)}</strong></div>)}</div></>}
+ {scene==='standings'&&<><h1 className="ks-r6-kicker">Here’s where we stand.</h1><StageScores view={view}/></>}
+ {scene==='one'&&<h1 className="ks-r6-bevel ks-r6-line">One last question.</h1>}{scene==='two'&&<h1 className="ks-r6-bevel ks-r6-line">One last chance.</h1>}
+ {(scene==='who'||scene==='title')&&<><h1 className="ks-r6-kicker">Who will have</h1>{scene==='title'&&<FinalWordTiles tiles={titleTiles} reveal/>}</>}
+ {scene.startsWith('help')&&<><h2 className="ks-r6-kicker">{scene==='help1'?'We ask a question. You provide the':scene==='help2'?'Use your points to buy a hint or reveal letters.':'Then make your wager.'}</h2>{scene!=='help3'&&<FinalWordTiles tiles={words} reveal/>}</>}
+ {scene==='category'&&<><h2 className="ks-r6-kicker">Your Final Word category</h2><h1 className="ks-r6-gold-pill">{view.final?.category}</h1><p>{view.final?.topicPreview}</p></>}
+ </div>{onSkip&&<button className="ks-r6-skip" onClick={onSkip}>Skip intro</button>}</main>}
+export function FinalVoteScreen({view,busy,onVote,onClose}:{view:GameView;busy?:boolean;onVote?:(id:string)=>void;onClose?:()=>void}){const [selected,setSelected]=useState('');const vote=view.finalVote;if(!vote)return null;const two=view.players.length===2;const canVote=vote.canVote&&!!onVote;return <section className="ks-r6-stage ks-r6-vote"><Rays/><h1>{two?'Choose the Final Word category':'Vote on the Final Word category'}</h1><p>{two?'The player in last place chooses. If tied, both vote.':'The lower you are in the standings, the more weight your vote carries.'}</p><div className="ks-r6-vote-options">{vote.options.map(q=><button key={q.id} type="button" disabled={!canVote||busy} className={selected===q.id||vote.myVote===q.id?' selected':''} aria-pressed={selected===q.id||vote.myVote===q.id} onClick={()=>setSelected(q.id)}>{q.categoryId&&<CategoryArtwork id={q.categoryId}/>}<span><strong>{q.category}</strong><small>{q.topicPreview||'Topic preview unavailable.'}</small></span><i aria-hidden="true"/></button>)}</div><p role="status">{vote.submittedCount} of {vote.eligibleCount} {two?'choices':'votes'} received{vote.myVote?' · Vote submitted':''}</p>{canVote&&<button className="ks-r6-gold-pill" disabled={!selected||busy} onClick={()=>onVote?.(selected)}>{two?'Submit choice':'Submit vote'}</button>}{onClose&&<button className="v2small" disabled={busy} onClick={onClose}>Close voting</button>}</section>}

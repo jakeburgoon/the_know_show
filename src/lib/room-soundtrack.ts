@@ -9,7 +9,7 @@ export const countdownEnabled=(mode:CountdownMode|undefined,kind:'regular'|'fina
 export type SongRequest={id:string;trackId:GenreId;playerId:string;name:string};
 export type OutputKind='host'|'tv';
 export type AudioOwner={id:string;secret:string;kind:OutputKind;until:number};
-export type RoomAudio={trackId:GenreId|'off';serial:number;queue:SongRequest[];played:GenreId[];rotation?:GenreId[];paused:boolean;volume:number;position:number;reportedAt:number;playing:boolean;owner?:AudioOwner;blockedUntil?:number;pair?:{code:string;until:number}};
+export type RoomAudio={trackId:GenreId|'off';serial:number;queue:SongRequest[];played:GenreId[];rotation?:GenreId[];allowedGenres?:GenreId[];paused:boolean;volume:number;position:number;reportedAt:number;playing:boolean;owner?:AudioOwner;blockedUntil?:number;pair?:{code:string;until:number}};
 export type MusicAction=
  |{type:'music-pair'}|{type:'music-claim';id:string;secret:string;output:OutputKind;pairCode?:string}
  |{type:'music-report';id:string;secret:string;serial:number;position:number;playing:boolean}
@@ -22,7 +22,7 @@ export const initialAudio=(style:string,shuffle=true):RoomAudio=>({trackId:genre
 export function publicAudio(a:RoomAudio,now:number,host=false){const owner=a.owner&&a.owner.until>now?a.owner:undefined;return {trackId:a.trackId,serial:a.serial,queue:a.queue,nextTrackId:nextAudioTrack(a),paused:a.paused,volume:a.volume,position:a.position,reportedAt:a.reportedAt,playing:!!owner&&a.playing,owner:owner?{id:owner.id,kind:owner.kind,until:owner.until}:undefined,blockedUntil:a.blockedUntil&&a.blockedUntil>now?a.blockedUntil:undefined,pairCode:host&&a.pair&&a.pair.until>now?a.pair.code:undefined};}
 export type PublicAudio=ReturnType<typeof publicAudio>;
 export function setAudioTrack(a:RoomAudio,id:GenreId|'off',now:number){a.trackId=id;a.serial++;a.position=0;a.reportedAt=now;a.playing=false;if(id!=='off')a.played=[...a.played.filter(x=>x!==id),id];}
-export function nextAudioTrack(a:RoomAudio):GenreId|undefined{if(a.trackId==='off')return;const order=a.rotation??GENRE_TRACKS.map(t=>t.id as GenreId);return a.queue[0]?.trackId??order.find(id=>id!==a.trackId&&!a.played.includes(id))??order.find(id=>id!==a.trackId);}
+export function nextAudioTrack(a:RoomAudio):GenreId|undefined{if(a.trackId==='off')return;const order=(a.rotation??GENRE_TRACKS.map(t=>t.id as GenreId)).filter(id=>!a.allowedGenres||a.allowedGenres.includes(id));return a.queue[0]?.trackId??order.find(id=>id!==a.trackId&&!a.played.includes(id))??order.find(id=>id!==a.trackId)??order[0];}
 export function advanceAudio(a:RoomAudio,now:number){const next=nextAudioTrack(a);if(!next)return;if(a.queue.length){a.queue.shift();}else if(a.played.includes(next)){a.played=a.trackId==='off'?[]:[a.trackId];a.rotation=shuffledGenres();}else if(!a.rotation){a.rotation=shuffledGenres();}setAudioTrack(a,next,now);}
 export type CountdownCue={id:string;trackId:string;deadline:number;notBefore:number};
 // Backward alignment: at deadline, playhead reaches the calibrated strike, not EOF.

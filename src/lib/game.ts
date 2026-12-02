@@ -1,5 +1,6 @@
+import {chooseAvatar,isAvatarId,type AvatarId} from './avatars';
 import {FINAL_LETTER_PRICE,pickLetter,maskPuzzle} from './final-puzzle';
-import {initialAudio,publicAudio,validMusic,genreId,setAudioTrack,shuffledGenres,type CountdownMode,type GenreId,type RoomAudio,type MusicAction,type CountdownCue} from './room-soundtrack';
+import {initialAudio,publicAudio,validMusic,isGenre,genreId,setAudioTrack,shuffledGenres,type CountdownMode,type GenreId,type RoomAudio,type MusicAction,type CountdownCue} from './room-soundtrack';
 import {mutateMusic,activeAudioCue,regularAudioDeadline} from './room-soundtrack-server';
 import { randomInt, randomUUID, createHash } from 'node:crypto';
 import { CATEGORIES, CATEGORY_FINALS, currentCatalog, getFinalQuestion, availableCategories, getQuestion, type Category, type FinalQuestion } from './questions';
@@ -16,13 +17,15 @@ export const MAX_FEATURED_CATEGORIES=4;
 export const seatLimit=(mode:Mode)=>mode==='teams'?MAX_TEAMS:MAX_SEATS;
 export const DRAFT_POOL_SIZE=8;
 export const FINAL_HINT_PRICE=500;
+export const REFINEMENT6_FINAL_HINT_PRICE=1000;
+const finalHintPrice=(s:GameState)=>s.settings.presentations?REFINEMENT6_FINAL_HINT_PRICE:FINAL_HINT_PRICE;
 export const MAX_FINAL_HINTS=2;
 export type RegularHintKind='options'|'fifty-fifty';
 export type RegularHintPurchases={options?:true;fiftyFifty?:true};
 export const regularHintPrice=(points:number)=>points/4;
 export const ROUND_NAMES=['Round 1','Round 2'] as const;
 export const ROUND_VALUES=[[100,300,500],[200,600,1000]] as const;
-export type Phase='lobby'|'draft'|'board'|'intro'|'question'|'results'|'final-wager'|'final-question'|'final-results'|'finished'|'closed';
+export type Phase='lobby'|'draft'|'board'|'intro'|'question'|'results'|'final-vote'|'final-wager'|'final-question'|'final-results'|'finished'|'closed';
 export type Mode='individual'|'teams';
 export type MusicStyle=GenreId|'jazz'|'indie'|'retro'|'game'|'bluegrass'|'cinematic'|'off'|'surprise';
 export type DisplayMode='tv'|'phones';
@@ -30,17 +33,20 @@ export type ChoiceAccess='off'|'all'|'medium-hard'|'hard';
 export type AnswerStyle='written'|'choices'|'mixed'|'individual'|'recall';
 export function isChoiceAccess(v:unknown):v is ChoiceAccess{return typeof v==='string'&&['off','all','medium-hard','hard'].includes(v);}
 export function defaultChoiceAccess(s:Settings):ChoiceAccess{return s.answerStyle==='choices'?'all':s.answerStyle==='mixed'?(s.mixedAccess??'hard'):'off';}
-export type Settings={mode:Mode;answerSeconds:number;finalSeconds:number;normalHints:number;music:MusicStyle;arrangement:0|1;effects:boolean;displayMode?:DisplayMode;answerStyle?:AnswerStyle;mixedAccess?:'hard'|'medium-hard';answerFormatConfigured?:boolean;playerMusic?:boolean;countdownMusic?:CountdownMode};
-export type Player={id:string;name:string;age?:number;ageBand?:AgeBand;score:number;hintsRemaining:number;bonusHints:number;bonusTimeSeconds:number;choiceAccess?:ChoiceAccess;requestedChoiceAccess?:ChoiceAccess;pendingChoiceAccess?:ChoiceAccess;joinedAt:number;doubleTakesRemaining:number};
+export type Settings={mode:Mode;answerSeconds:number;finalSeconds:number;normalHints:number;music:MusicStyle;arrangement:0|1;effects:boolean;displayMode?:DisplayMode;answerStyle?:AnswerStyle;mixedAccess?:'hard'|'medium-hard';answerFormatConfigured?:boolean;playerMusic?:boolean;countdownMusic?:CountdownMode;presentations?:boolean;showInstructions?:boolean;allowedGenres?:GenreId[]};
+export type Player={id:string;name:string;avatarId?:AvatarId;age?:number;ageBand?:AgeBand;score:number;hintsRemaining:number;bonusHints:number;bonusTimeSeconds:number;choiceAccess?:ChoiceAccess;requestedChoiceAccess?:ChoiceAccess;pendingChoiceAccess?:ChoiceAccess;joinedAt:number;doubleTakesRemaining:number};
 export type Submission={answer:string;at:number;correct:boolean;points:number;doubleTake:boolean;hintUsed:boolean;answerFormat?:'written'|'choices';assistance?:'written'|'provided-options'|'purchased-options'|'fifty-fifty';optionsPurchased?:boolean;fiftyFiftyPurchased?:boolean;responseMs?:number;initialCorrect?:boolean;overturned?:boolean;optionIndex?:number;recallBonus?:number;speedBonus?:number;baseAward?:number};
 export type ActiveQuestion={hintPurchases?:Record<string,RegularHintPurchases>;choiceSnapshot?:Record<string,ChoiceAccess>;drafts?:Record<string,{answer:string;doubleTake:boolean}>;key:string;questionId:string;introUntilAt:number;previewStartsAt?:number;startedAt?:number;deadlineAt?:number;answers:Record<string,Submission>;hintUsers:string[];turnId?:string;stealId?:string;stealTurn?:boolean};
-export type Resolution={audioTail?:CountdownCue;hintPurchases?:Record<string,RegularHintPurchases>;reviewedIds?:string[];resumePhase?:'board'|'draft'|'final-wager';feedbackPauseUntil?:number;round?:0|1;key:string;questionId:string;answer:string;category:string;points:number;answers:Record<string,Submission>;finishedAt:number;endsAt:number;disputeIds:string[];skipped?:boolean;noShow?:boolean;hintUsers?:string[];eligibleSeats?:number;revealedAt?:number};
+export type Resolution={previousRanks?:Record<string,number>;audioTail?:CountdownCue;hintPurchases?:Record<string,RegularHintPurchases>;reviewedIds?:string[];resumePhase?:'board'|'draft'|'final-wager';feedbackPauseUntil?:number;round?:0|1;key:string;questionId:string;answer:string;category:string;points:number;answers:Record<string,Submission>;finishedAt:number;endsAt:number;disputeIds:string[];skipped?:boolean;noShow?:boolean;hintUsers?:string[];eligibleSeats?:number;revealedAt?:number};
 export type FinalState={revealedAt?:number;purchasedLetters?:Record<string,number[]>;extraLetterUsed?:Record<string,boolean>;audioTail?:CountdownCue;reviewedIds?:string[];feedbackPauseUntil?:number;drafts?:Record<string,string>;purchasedHints?:Record<string,number>;purchasedHintsUsed?:Record<string,number>;revealedHints?:Record<string,number>;id:string;wagers:Record<string,number>;answers:Record<string,Submission>;startedAt?:number;deadlineAt?:number;endsAt?:number;disputeIds:string[];noShow?:boolean};
 export type CategoryVote={round:0|1;id:string;ballots:Record<string,string[]>;totals?:Record<string,number>};
-export type GameState={audio?:RoomAudio;schemaVersion:3;catalogId?:string;id:string;feedbackShowId?:string;createdAt:number;phase:Phase;settings:Settings;players:Player[];round:0|1;selected:[string[],string[]];draftPool:string[];draftIndex:number;categoryVote?:CategoryVote;usedKeys:string[];questionMap:Record<string,string>;chooserIndex:number;active?:ActiveQuestion;resolution?:Resolution;final?:FinalState;pausedAt?:number;announcement?:string;eventLog:string[];recentQuestionIds:string[];recentCategoryIds?:string[];recentCategoryOffers?:string[];hostHistoryId?:string;musicChangedAt?:number;disabledCategoryIds?:string[];hostFeaturedCategories?:string[];selectionAudit?:Record<string,SelectionAudit>;guestHistoryKeys?:Record<string,string>;questionSeenCounts?:Record<string,number>;historyScopeCount?:number;seedHistory?:{recentQuestionIds:string[];recentCategoryIds:string[];recentCategoryOffers:string[]};categoryAudit?:Record<string,{id:string;unseenByLevel:number[];seasonalGuaranteed:boolean;weight:number}[]>};
+export type Presentation={kind:'opening'|'round2'|'play'|'final'|'final-play';startedAt:number;endsAt:number};
+export type FinalVote={options:string[];ballots:Record<string,string>;eligible:string[]};
+export type GameState={presentation?:Presentation;finalVote?:FinalVote;finishedAt?:number;audio?:RoomAudio;schemaVersion:3;catalogId?:string;id:string;feedbackShowId?:string;createdAt:number;phase:Phase;settings:Settings;players:Player[];round:0|1;selected:[string[],string[]];draftPool:string[];draftIndex:number;categoryVote?:CategoryVote;usedKeys:string[];questionMap:Record<string,string>;chooserIndex:number;active?:ActiveQuestion;resolution?:Resolution;final?:FinalState;pausedAt?:number;announcement?:string;eventLog:string[];recentQuestionIds:string[];recentCategoryIds?:string[];recentCategoryOffers?:string[];hostHistoryId?:string;musicChangedAt?:number;disabledCategoryIds?:string[];hostFeaturedCategories?:string[];selectionAudit?:Record<string,SelectionAudit>;guestHistoryKeys?:Record<string,string>;questionSeenCounts?:Record<string,number>;historyScopeCount?:number;seedHistory?:{recentQuestionIds:string[];recentCategoryIds:string[];recentCategoryOffers:string[]};categoryAudit?:Record<string,{id:string;unseenByLevel:number[];seasonalGuaranteed:boolean;weight:number}[]>};
 export type Actor={kind:'host'|'player'|'spectator';id?:string};
 export type Action=
  |MusicAction
+ |{type:'set-avatar';avatarId:AvatarId}|{type:'skip-presentation'}|{type:'final-vote';optionId:string}|{type:'close-final-vote'}
  |{type:'settings';settings:Partial<Settings>}
  |{type:'choose-music';music:MusicStyle;arrangement:0|1}
  |{type:'player-bonuses';playerId:string;bonusHints?:number;bonusTimeSeconds?:number;choiceAccess?:ChoiceAccess}
@@ -95,11 +101,11 @@ export function makeGame(recentQuestionIds:string[]=[],recentCategoryIds:string[
   recentCategoryOffers:recentCategoryOffers.filter(id=>typeof id==='string'&&valid.has(id)).slice(-CATEGORIES.length),
   hostHistoryId:hostHistoryId&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(hostHistoryId)?hostHistoryId:undefined};
 }
-export function joinGame(original:GameState,name:string,age?:number,now=Date.now(),preference?:unknown) {
+export function joinGame(original:GameState,name:string,age?:number,now=Date.now(),preference?:unknown,avatarId?:unknown) {
  assert(original.phase==='lobby','The show has already started.');assert(original.players.length<seatLimit(original.settings.mode),'The room is full.');
  const n=String(name||'').trim().replace(/\s+/g,' ').slice(0,28);assert(n.length>=2,'Enter a name of at least two characters.');
  assert(!original.players.some(p=>p.name.toLowerCase()===n.toLowerCase()),'That name is already in use.');
- const s=structuredClone(original);const p:Player={id:randomUUID(),name:n,score:0,hintsRemaining:s.settings.normalHints,bonusHints:0,bonusTimeSeconds:0,choiceAccess:s.settings.answerStyle==='individual'&&isChoiceAccess(preference)?preference:defaultChoiceAccess(s.settings),requestedChoiceAccess:s.settings.answerStyle==='individual'&&isChoiceAccess(preference)?preference:undefined,joinedAt:now,doubleTakesRemaining:1};s.players.push(p);log(s,`${n} joined the show.`);return {state:s,player:p};
+ const s=structuredClone(original);const p:Player={id:randomUUID(),name:n,avatarId:chooseAvatar(s.players.map(p=>p.avatarId),avatarId),score:0,hintsRemaining:s.settings.normalHints,bonusHints:0,bonusTimeSeconds:0,choiceAccess:s.settings.answerStyle==='individual'&&isChoiceAccess(preference)?preference:defaultChoiceAccess(s.settings),requestedChoiceAccess:s.settings.answerStyle==='individual'&&isChoiceAccess(preference)?preference:undefined,joinedAt:now,doubleTakesRemaining:1};s.players.push(p);log(s,`${n} joined the show.`);return {state:s,player:p};
 }
 /** A previously played or offered category remains possible: these weights
  * merely make more familiar/recently seen categories less likely to be offered.
@@ -209,8 +215,8 @@ function closeQuestion(s:GameState,now:number,skipped=false){
  const a=s.active!;const q=getQuestion(a.questionId)!;
  const noShow=!skipped&&everyoneMissed(s,a.answers);
  const deadline=regularAudioDeadline(s);const audioTail=!skipped&&deadline!==undefined&&now>=deadline?activeAudioCue(s):undefined;
- const resolution:Resolution={audioTail,key:a.key,questionId:a.questionId,answer:q.answer,category:currentCatalog().categoryLookup.get(q.categoryId)!.name,
-   points:roundPoints(s,a.key),round:s.round,answers:a.answers,finishedAt:now,endsAt:now+resultDuration(),disputeIds:[],skipped,noShow,revealedAt:a.startedAt??now,hintUsers:[...a.hintUsers],hintPurchases:a.hintPurchases,eligibleSeats:s.settings.mode==='teams'?Math.max(1,new Set([a.turnId,a.stealId].filter(Boolean)).size):s.players.length};
+ const resolution:Resolution={previousRanks:Object.fromEntries(s.players.map(p=>[p.id,1+s.players.filter(o=>o.score>p.score).length])),audioTail,key:a.key,questionId:a.questionId,answer:q.answer,category:currentCatalog().categoryLookup.get(q.categoryId)!.name,
+   points:roundPoints(s,a.key),round:s.round,answers:a.answers,finishedAt:now,endsAt:now+resultDuration()+(s.settings.presentations?1000:0),disputeIds:[],skipped,noShow,revealedAt:a.startedAt??now,hintUsers:[...a.hintUsers],hintPurchases:a.hintPurchases,eligibleSeats:s.settings.mode==='teams'?Math.max(1,new Set([a.turnId,a.stealId].filter(Boolean)).size):s.players.length};
  for(const [id,submission] of Object.entries(a.answers)){const p=s.players.find(x=>x.id===id);if(p)p.score+=submission.points;}
  s.usedKeys.push(a.key);s.recentQuestionIds=[...s.recentQuestionIds.filter(id=>id!==q.id),q.id].slice(-historyLimit());s.resolution=resolution;s.active=undefined;s.phase='results';s.chooserIndex++;
  log(s,skipped?'Question skipped.':`The answer is ${q.answer}.`);
@@ -273,6 +279,20 @@ export function chooseFinalQuestion(s:GameState,now:number){
  return chooseFinalCategoryBalanced(leastSeen.filter(q=>age(q.id)===oldest));
 }
 
+function beginPresentation(s:GameState,kind:Presentation['kind'],now:number,duration:number){if(s.settings.presentations)s.presentation={kind,startedAt:now,endsAt:now+duration};}
+function beginFinal(s:GameState,now:number){
+ const candidates=finalCandidates(s,now);
+ if(!s.settings.presentations){const final=chooseFinalQuestion(s,now);(s.selectionAudit??={})[final.id]=auditSelection(s,final.id,candidates);s.final={id:final.id,wagers:{},answers:{},disputeIds:[]};s.phase='final-wager';log(s,'The Final Word: Place your wagers.');return;}
+ const groups=shuffle([...new Set(candidates.map(q=>q.categoryId))]);
+ const options=groups.slice(0,4).map(id=>{const qs=candidates.filter(q=>q.categoryId===id);return (shuffle(qs.filter(q=>!s.recentQuestionIds.includes(q.id)))[0]??shuffle(qs)[0]).id;});
+ assert(options.length>0,'No eligible Final Word questions.');
+ const lowest=Math.min(...s.players.map(p=>p.score));
+ const eligible=s.players.length===2?s.players.filter(p=>p.score===lowest).map(p=>p.id):s.players.map(p=>p.id);
+ s.finalVote={options,eligible,ballots:{}};s.phase='final-vote';beginPresentation(s,'final',now,s.settings.showInstructions===false?12000:19000);log(s,'Choose the Final Word category.');
+}
+export function finalVoteWeight(players:readonly Player[],id:string){const p=players.find(p=>p.id===id);return p?1+players.filter(other=>other.score>p.score).length:0;}
+function closeFinalVote(s:GameState,now:number){const vote=s.finalVote!;const totals=Object.fromEntries(vote.options.map(id=>[id,0]));for(const [id,option] of Object.entries(vote.ballots)){if(vote.eligible.includes(id)&&Object.hasOwn(totals,option))totals[option]+=finalVoteWeight(s.players,id);}
+ const id=shuffle(vote.options).sort((a,b)=>totals[b]-totals[a])[0];(s.selectionAudit??={})[id]=auditSelection(s,id,finalCandidates(s,now));s.final={id,wagers:{},answers:{},disputeIds:[]};delete s.finalVote;s.phase='final-wager';beginPresentation(s,'final-play',now,4000);log(s,'The Final Word: Place your wagers.');}
 // Reveal every paid hint at the same instant the Final Word question opens.
 function openFinalQuestion(s:GameState,now:number){
  const f=s.final!;s.resolution=undefined;
@@ -288,11 +308,12 @@ function finishFinal(s:GameState,now:number){
  const f=s.final!;if(f.deadlineAt!==undefined&&now>=f.deadlineAt)f.audioTail=activeAudioCue(s);for(const p of s.players){const r=f.answers[p.id];if(r)p.score+=r.points;else {const loss=f.wagers[p.id]||0;p.score-=loss;f.answers[p.id]={answer:'(no answer)',at:now,correct:false,points:-loss,doubleTake:false,hintUsed:Boolean(f.revealedHints?.[p.id]||f.purchasedLetters?.[p.id]?.length)};}}
  s.recentQuestionIds=[...s.recentQuestionIds.filter(id=>id!==f.id),f.id].slice(-historyLimit());s.phase='final-results';f.noShow=everyoneMissed(s,f.answers);f.endsAt=now+resultDuration(true);log(s,'Final answers are in.');
 }
-function shiftTimers(s:GameState,delta:number){if(s.active){s.active.introUntilAt+=delta;if(s.active.previewStartsAt!==undefined)s.active.previewStartsAt+=delta;if(s.active.startedAt)s.active.startedAt+=delta;if(s.active.deadlineAt)s.active.deadlineAt+=delta;}if(s.resolution)s.resolution.endsAt+=delta;if(s.final){if(s.final.startedAt)s.final.startedAt+=delta;if(s.final.deadlineAt)s.final.deadlineAt+=delta;if(s.final.endsAt)s.final.endsAt+=delta;}}
+function shiftTimers(s:GameState,delta:number){if(s.presentation){s.presentation.startedAt+=delta;s.presentation.endsAt+=delta;}if(s.active){s.active.introUntilAt+=delta;if(s.active.previewStartsAt!==undefined)s.active.previewStartsAt+=delta;if(s.active.startedAt)s.active.startedAt+=delta;if(s.active.deadlineAt)s.active.deadlineAt+=delta;}if(s.resolution)s.resolution.endsAt+=delta;if(s.final){if(s.final.startedAt)s.final.startedAt+=delta;if(s.final.deadlineAt)s.final.deadlineAt+=delta;if(s.final.endsAt)s.final.endsAt+=delta;}}
 export function tick(original:GameState,now=Date.now()):GameState {
  if(original.schemaVersion!==3)throw new GameError('This room uses older game rules. Please create a new v1.0 room.');
  if(original.pausedAt)return original;
  const s:GameState=structuredClone(original);
+ if(s.presentation&&now>=s.presentation.endsAt)delete s.presentation;
  if(s.phase==='intro'&&s.active&&now>=s.active.introUntilAt){s.phase='question';s.recentQuestionIds=rememberRecent(s.recentQuestionIds,[s.active.questionId],historyLimit());s.active.startedAt=s.active.introUntilAt;s.active.choiceSnapshot=Object.fromEntries(s.players.map(p=>[p.id,p.choiceAccess??'off']));const p=s.players.find(p=>p.id===s.active?.turnId);s.active.deadlineAt=s.active.introUntilAt+(s.settings.answerSeconds+(s.settings.mode==='teams'?(p?.bonusTimeSeconds||0):0))*1000;}
  if(s.phase==='question'&&s.active){const a=s.active;
    if(s.settings.mode==='individual'){
@@ -321,7 +342,7 @@ export function tick(original:GameState,now=Date.now()):GameState {
  if(s.phase==='results'&&s.resolution&&!s.resolution.disputeIds.length&&now>=s.resolution.endsAt&&now>=(s.resolution.feedbackPauseUntil??0)){
    if(s.resolution.resumePhase){s.phase=s.resolution.resumePhase;delete s.resolution.resumePhase;}
    else if(s.usedKeys.filter(k=>s.selected[s.round].includes(k.split(':')[0])).length===12){
-     if(s.round===0){s.round=1;goDraft(s,now);}else{s.phase='final-wager';const final=chooseFinalQuestion(s,now);const candidates=finalCandidates(s,now);(s.selectionAudit??={})[final.id]=auditSelection(s,final.id,candidates);s.final={id:final.id,wagers:{},answers:{},disputeIds:[]};log(s,'The Final Word: Place your wagers.');}
+     if(s.round===0){s.round=1;goDraft(s,now);beginPresentation(s,'round2',now,8000);}else{beginFinal(s,now);}
    }else{s.phase='board';}
  }
  if(s.phase==='final-question'&&s.final){
@@ -337,13 +358,13 @@ export function tick(original:GameState,now=Date.now()):GameState {
    }
    if(s.players.every(p=>s.final!.answers[p.id])||now>=(s.final.deadlineAt??now))finishFinal(s,now);
  }
- if(s.phase==='final-results'&&s.final&&!s.final.disputeIds.length&&now>=(s.final.endsAt??now)&&now>=(s.final.feedbackPauseUntil??0)){s.phase='finished';log(s,'That’s a wrap!');}
+ if(s.phase==='final-results'&&s.final&&!s.final.disputeIds.length&&now>=(s.final.endsAt??now)&&now>=(s.final.feedbackPauseUntil??0)){s.phase='finished';s.finishedAt=now;log(s,'That’s a wrap!');}
  return s;
 }
-function finishDraft(s:GameState){
- nextQuestionChoices(s);s.phase='board';s.chooserIndex=s.round===0?0:s.players.length>8?12:4;log(s,`${ROUND_NAMES[s.round]} begins!`);
+function finishDraft(s:GameState,now=Date.now()){
+ nextQuestionChoices(s);s.phase='board';beginPresentation(s,'play',now,2500);s.chooserIndex=s.round===0?0:s.players.length>8?12:4;log(s,`${ROUND_NAMES[s.round]} begins!`);
 }
-function closeCategoryVote(s:GameState){
+function closeCategoryVote(s:GameState,now=Date.now()){
  const vote=s.categoryVote!;
  const totals=Object.fromEntries(s.draftPool.map(id=>[id,0]));
  for(const ballot of Object.values(vote.ballots))for(const id of ballot)totals[id]++;
@@ -351,12 +372,17 @@ function closeCategoryVote(s:GameState){
  const winners=shuffle(s.draftPool).sort((a,b)=>totals[b]-totals[a]).slice(0,4);
  vote.totals=totals;s.selected[s.round]=winners;s.draftIndex=4;
  s.recentCategoryIds=rememberRecent(s.recentCategoryIds??[],winners,CATEGORIES.length);
- finishDraft(s);
+ finishDraft(s,now);
 }
 export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now()):GameState {
  assert(action&&typeof action.type==='string','Invalid action.');let s:GameState=structuredClone(tick(original,now));
+ if(s.presentation&&['draft-category','category-ballot','close-category-vote','open-question','final-vote','close-final-vote','buy-final-hint','buy-final-letter','set-final-hints','wager','start-final'].includes(action.type))throw new GameError('Wait for the introduction to finish.');
  if(action.type.startsWith('music-')){mutateMusic(s,action as MusicAction,actor,now);return s;}
  switch(action.type){
+ case 'skip-presentation':{host(actor);delete s.presentation;break;}
+ case 'final-vote':{const p=player(s,actor),v=s.finalVote;assert(s.phase==='final-vote'&&v&&!s.pausedAt,'Voting is closed.');assert(v.eligible.includes(p.id)&&!Object.hasOwn(v.ballots,p.id),'You cannot vote again.');assert(v.options.includes(action.optionId),'Choose an offered category.');v.ballots[p.id]=action.optionId;if(v.eligible.every(id=>Object.hasOwn(v.ballots,id)))closeFinalVote(s,now);break;}
+ case 'close-final-vote':{host(actor);assert(s.phase==='final-vote'&&s.finalVote&&!s.pausedAt,'Voting is closed.');closeFinalVote(s,now);break;}
+ case 'set-avatar':{const p=player(s,actor);assert(s.phase==='lobby','Avatars can be changed in the Green Room.');assert(isAvatarId(action.avatarId),'Choose an available avatar.');p.avatarId=action.avatarId;break;}
  case 'choose-music':{
    // A joined player may choose the shared room soundtrack when permitted by the host.
    // Music always plays from a single host/TV embed, not from every player phone.
@@ -386,6 +412,9 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    if(opts.countdownMusic!==undefined){assert(['all','hard','final','off'].includes(opts.countdownMusic),'Invalid countdown music setting.');s.settings.countdownMusic=opts.countdownMusic;}
    if(opts.arrangement!==undefined){assert(opts.arrangement===0||opts.arrangement===1,'Invalid arrangement.');s.settings.arrangement=opts.arrangement;}
    if(opts.effects!==undefined){assert(typeof opts.effects==='boolean','Invalid effects choice.');s.settings.effects=opts.effects;}
+   if(opts.allowedGenres!==undefined){assert(Array.isArray(opts.allowedGenres)&&opts.allowedGenres.every(isGenre)&&new Set(opts.allowedGenres).size===opts.allowedGenres.length,'Invalid soundtrack selection.');s.settings.allowedGenres=[...opts.allowedGenres];const a=s.audio??=initialAudio(s.settings.music);a.allowedGenres=[...opts.allowedGenres];a.queue=a.queue.filter(q=>opts.allowedGenres!.includes(q.trackId));if(a.trackId!=='off'&&!opts.allowedGenres.includes(a.trackId))setAudioTrack(a,opts.allowedGenres[0]??'off',now);}
+   if(opts.presentations!==undefined){assert(typeof opts.presentations==='boolean','Invalid presentation setting.');s.settings.presentations=opts.presentations;}
+   if(opts.showInstructions!==undefined){assert(typeof opts.showInstructions==='boolean','Invalid instruction setting.');s.settings.showInstructions=opts.showInstructions;}
    if(opts.playerMusic!==undefined){assert(typeof opts.playerMusic==='boolean','Invalid music permission.');s.settings.playerMusic=opts.playerMusic;}
    
    break;
@@ -416,14 +445,14 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    s.hostFeaturedCategories=[...ids];break;
  }
  case 'start-draft':{
-   host(actor);assert(s.phase==='lobby'&&s.players.length>=2,'At least two players or teams are required.');assert((s.hostFeaturedCategories??[]).every(id=>featureEligible(s,now).some(c=>c.id===id)),'A host-featured category is no longer available. Remove it in the Green Room before starting.');assert(currentCatalog().categories.filter(c=>!c.activeMonths&&!s.disabledCategoryIds?.includes(c.id)&&[1,2,3].every(n=>(c.questionsByLevel[String(n)]??[]).length>=4)).length>=12,'At least 12 year-round categories must be enabled. Ask the developer to update category availability.');assert(new Set(currentCatalog().eligibleFinals.filter(q=>q.categoryId&&!currentCatalog().categoryLookup.get(q.categoryId)?.activeMonths&&!s.disabledCategoryIds?.includes(q.categoryId)).map(q=>q.categoryId)).size>=9,'At least 9 year-round Final Word eligible categories must be enabled. Ask the developer to update category availability.');for(const p of s.players)if(!isAdultAgeBand(p.ageBand))delete p.ageBand;if(s.settings.answerStyle==='recall'){if(!validTimingPair(s.settings))Object.assign(s.settings,TIMING_PRESETS[timingPreset(s.settings)]);for(const p of s.players){p.choiceAccess='off';delete p.pendingChoiceAccess;delete p.requestedChoiceAccess;}}goDraft(s,now);break;
+   host(actor);assert(s.phase==='lobby'&&s.players.length>=2,'At least two players or teams are required.');assert((s.hostFeaturedCategories??[]).every(id=>featureEligible(s,now).some(c=>c.id===id)),'A host-featured category is no longer available. Remove it in the Green Room before starting.');assert(currentCatalog().categories.filter(c=>!c.activeMonths&&!s.disabledCategoryIds?.includes(c.id)&&[1,2,3].every(n=>(c.questionsByLevel[String(n)]??[]).length>=4)).length>=12,'At least 12 year-round categories must be enabled. Ask the developer to update category availability.');assert(new Set(currentCatalog().eligibleFinals.filter(q=>q.categoryId&&!currentCatalog().categoryLookup.get(q.categoryId)?.activeMonths&&!s.disabledCategoryIds?.includes(q.categoryId)).map(q=>q.categoryId)).size>=9,'At least 9 year-round Final Word eligible categories must be enabled. Ask the developer to update category availability.');for(const p of s.players)if(!isAdultAgeBand(p.ageBand))delete p.ageBand;if(s.settings.answerStyle==='recall'){if(!validTimingPair(s.settings))Object.assign(s.settings,TIMING_PRESETS[timingPreset(s.settings)]);for(const p of s.players){p.choiceAccess='off';delete p.pendingChoiceAccess;delete p.requestedChoiceAccess;}}goDraft(s,now);beginPresentation(s,'opening',now,29200);break;
  }
  case 'draft-category':{
    assert(s.phase==='draft','The category draft is closed.');assert(!s.categoryVote,'This round uses group voting.');const id=action.categoryId;
    assert(s.draftPool.includes(id),'Choose a category from the available draft.');assert(!s.selected[s.round].includes(id),'Already selected.');
    const chooser=s.players[(s.draftIndex+s.round*4)%s.players.length];assert(actor.kind==='host'||actor.id===chooser.id,`It is ${chooser.name}’s turn.`);
    s.selected[s.round].push(id);s.recentCategoryIds=rememberRecent(s.recentCategoryIds??[],[id],CATEGORIES.length);s.draftIndex++;log(s,`${chooser.name} selected ${currentCatalog().categoryLookup.get(id)!.name}.`);
-   if(s.selected[s.round].length===4)finishDraft(s);break;
+   if(s.selected[s.round].length===4)finishDraft(s,now);break;
  }
  case 'category-ballot':{
    const p=player(s,actor),vote=s.categoryVote;
@@ -433,12 +462,12 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    const ids=action.categoryIds;
    assert(Array.isArray(ids)&&ids.length>=1&&ids.length<=4&&new Set(ids).size===ids.length&&ids.every(id=>typeof id==='string'&&s.draftPool.includes(id)),'Vote for one to four different offered categories.');
    vote.ballots[p.id]=[...ids];
-   if(s.players.every(p=>Object.hasOwn(vote.ballots,p.id)))closeCategoryVote(s);
+   if(s.players.every(p=>Object.hasOwn(vote.ballots,p.id)))closeCategoryVote(s,now);
    break;
  }
  case 'close-category-vote':{
    host(actor);const vote=s.categoryVote;
-   assert(s.phase==='draft'&&vote&&vote.id===action.voteId&&!vote.totals,'This category vote is closed.');assert(!s.pausedAt,'Game is paused.');closeCategoryVote(s);break;
+   assert(s.phase==='draft'&&vote&&vote.id===action.voteId&&!vote.totals,'This category vote is closed.');assert(!s.pausedAt,'Game is paused.');closeCategoryVote(s,now);break;
  }
  case 'open-question':{
    assert(s.phase==='board','The board is not ready.');assert(actor.kind==='host'||actor.id===currentPlayer(s).id,'Another player is choosing.');
@@ -558,8 +587,8 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    const bought=s.final.purchasedHints?.[p.id]??0;
    // Final Word is a separate hint economy: regular-round hints never carry over.
    assert(bought<(getFinalQuestion(s.final.id)?.puzzle?1:MAX_FINAL_HINTS),getFinalQuestion(s.final.id)?.puzzle?'You already purchased the contextual hint.':'You already purchased both Final Word hints.');
-   assert(p.score>=FINAL_HINT_PRICE,'You need at least 500 points to buy a hint.');
-   p.score-=FINAL_HINT_PRICE;(s.final.purchasedHints??={})[p.id]=bought+1;
+   assert(p.score>=finalHintPrice(s),`You need at least ${finalHintPrice(s)} points to buy a hint.`);
+   p.score-=finalHintPrice(s);(s.final.purchasedHints??={})[p.id]=bought+1;
    // Assistance is reserved until the question is revealed.
    break;
  }
@@ -582,7 +611,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    assert(!getFinalQuestion(s.final.id)?.puzzle,'Use the contextual hint purchase for this question.');
    assert(Number.isInteger(action.count)&&action.count>=0&&action.count<=MAX_FINAL_HINTS,'Select zero, one or two hints.');
    const bought=s.final.purchasedHints?.[p.id]??0;
-   const cost=(action.count-bought)*FINAL_HINT_PRICE;
+   const cost=(action.count-bought)*finalHintPrice(s);
    assert(cost<=0||p.score>=cost,'Not enough points to purchase these hints.');
    p.score-=cost;(s.final.purchasedHints??={})[p.id]=action.count;
    break;
@@ -619,7 +648,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    s.final.answers[p.id]={answer:ans,at:now,correct,points,doubleTake:false,hintUsed:Boolean(s.final.revealedHints?.[p.id]||s.final.purchasedLetters?.[p.id]?.length),answerFormat:'written',responseMs:Math.max(0,now-(s.final.startedAt??now)),initialCorrect:correct};
    if(s.players.every(p=>s.final!.answers[p.id]))finishFinal(s,now);break;
  }
- case 'finish':{host(actor);assert(s.phase==='final-results'&&!s.final?.disputeIds.length&&now>=(s.final?.feedbackPauseUntil??0),'Resolve all disputes and let the feedback break finish before finishing.');s.phase='finished';break;}
+ case 'finish':{host(actor);assert(s.phase==='final-results'&&!s.final?.disputeIds.length&&now>=(s.final?.feedbackPauseUntil??0),'Resolve all disputes and let the feedback break finish before finishing.');s.phase='finished';s.finishedAt=now;break;}
  case 'new-game':{
    host(actor);assert(s.phase==='finished','Finish this show first.');// A rematch carries every played question and selected/offered category.
    // Include the selected categories for older rooms created before category histories existed.
@@ -658,7 +687,7 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    // Never send the answer before reveal—even to the host, who may also be playing.
    hostAnswer:undefined,
  }:undefined;
- const res=s.phase==='results'&&s.resolution?{...s.resolution,prompt:getQuestion(s.resolution.questionId)?.prompt,image:getQuestion(s.resolution.questionId)?.image,answers:Object.fromEntries(Object.entries(s.resolution.answers).map(([id,a])=>[id,{...a}]))}:undefined;
+ const res=s.phase==='results'&&s.resolution?{...s.resolution,prompt:getQuestion(s.resolution.questionId)?.prompt,image:getQuestion(s.resolution.questionId)?.image,answers:Object.fromEntries(Object.entries(s.resolution.answers).filter(([id])=>actor.kind==='host'||id===me?.id).map(([id,a])=>[id,{...a}]))}:undefined;
  const finalQ=s.final?getFinalQuestion(s.final.id):undefined;
  const f=s.final&&finalQ?{
    category:finalQ.category,topicPreview:finalQ.topicPreview,prompt:['final-question','final-results','finished'].includes(s.phase)?finalQ.prompt:undefined,
@@ -667,7 +696,7 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    startedAt:s.final.startedAt,deadlineAt:s.final.deadlineAt,endsAt:s.final.endsAt,noShow:s.final.noShow,wagerCount:Object.keys(s.final.wagers).length,answerCount:Object.keys(s.final.answers).length,
    myWager:me?s.final.wagers[me.id]:undefined,myAnswer:me?s.final.answers[me.id]?.answer:undefined,
    myDraft:me?s.final.drafts?.[me.id]:undefined,
-   hintPrice:FINAL_HINT_PRICE, maxHints:finalQ.puzzle?1:MAX_FINAL_HINTS,
+   hintPrice:finalHintPrice(s), maxHints:finalQ.puzzle?1:MAX_FINAL_HINTS,
    puzzleMode:!!finalQ.puzzle,
    tiles:finalQ.puzzle&&['final-question','final-results','finished'].includes(s.phase)?maskPuzzle(finalQ.puzzle,me?s.final.purchasedLetters?.[me.id]??[]:[],s.phase!=='final-question'):undefined,
    myPurchasedLetters:me&&finalQ.puzzle?(s.final.purchasedLetters?.[me.id]?.length??0):0,
@@ -678,10 +707,10 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    myPurchasableHints:me&&s.phase==='final-wager'&&s.final.wagers[me.id]===undefined?Math.max(0,(finalQ.puzzle?1:MAX_FINAL_HINTS)-(s.final.purchasedHints?.[me.id]??0)):0,
    myRevealedHints:me&&['final-question','final-results','finished'].includes(s.phase)?finalQ.hints.slice(0,finalQ.puzzle?s.final.purchasedHints?.[me.id]??0:s.final.revealedHints?.[me.id]??0):[],
    myAvailableHints:me&&!finalQ.puzzle&&s.phase==='final-question'&&(s.pausedAt??now)>=(s.final.startedAt??0)?Math.max(0,Math.min(MAX_FINAL_HINTS-(s.final.revealedHints?.[me.id]??0),(s.final.purchasedHints?.[me.id]??0)-(s.final.purchasedHintsUsed?.[me.id]??0))):0,
-   results:['final-results','finished'].includes(s.phase)?s.players.map(p=>({id:p.id,name:p.name,answer:s.final!.answers[p.id]?.answer||'(no answer)',correct:s.final!.answers[p.id]?.correct||false,points:s.final!.answers[p.id]?.points||0,wager:s.final!.wagers[p.id]??0})):undefined,
+   results:['final-results','finished'].includes(s.phase)?s.players.filter(p=>actor.kind==='host'||p.id===me?.id).map(p=>({id:p.id,name:p.name,answer:s.final!.answers[p.id]?.answer||'(no answer)',correct:s.final!.answers[p.id]?.correct||false,points:s.final!.answers[p.id]?.points||0,wager:s.final!.wagers[p.id]??0})):undefined,
    disputeIds:s.final.disputeIds,reviewedIds:s.final.reviewedIds,questionId:s.phase==='final-results'?s.final.id:undefined,
  }:undefined;
- return {revision,serverNow:now,soundtrack:publicAudio(s.audio??initialAudio(s.settings.music,false),now,actor.kind==='host'),soundCue:activeAudioCue(s),phase:s.phase,roomId:s.id,showInstance:s.feedbackShowId??s.id,role:actor,settings:{...s.settings,displayMode:s.settings.displayMode??'tv'},players:s.players.map((p):Player=>{if(actor.kind==='host'&&s.phase==='lobby')return p;const {ageBand,age,pendingChoiceAccess,requestedChoiceAccess,...publicPlayer}=p;return actor.kind==='host'||me?.id===p.id?{...publicPlayer,pendingChoiceAccess,requestedChoiceAccess}:publicPlayer;}),round:s.round,
+ return {presentation:s.presentation,finishedAt:s.finishedAt,finalVote:s.finalVote?{options:s.finalVote.options.map(id=>{const q=getFinalQuestion(id)!;return {id,categoryId:q.categoryId,category:q.category,topicPreview:q.topicPreview};}),submittedCount:Object.keys(s.finalVote.ballots).length,eligibleCount:s.finalVote.eligible.length,canVote:!!me&&s.finalVote.eligible.includes(me.id)&&!Object.hasOwn(s.finalVote.ballots,me.id),myVote:me?s.finalVote.ballots[me.id]:undefined}:undefined,revision,serverNow:now,soundtrack:publicAudio(s.audio??initialAudio(s.settings.music,false),now,actor.kind==='host'),soundCue:activeAudioCue(s),phase:s.phase,roomId:s.id,showInstance:s.feedbackShowId??s.id,role:actor,settings:{...s.settings,displayMode:s.settings.displayMode??'tv'},players:s.players.map((p):Player=>{if(actor.kind==='host'&&s.phase==='lobby')return p;const {ageBand,age,pendingChoiceAccess,requestedChoiceAccess,...publicPlayer}=p;return actor.kind==='host'||me?.id===p.id?{...publicPlayer,pendingChoiceAccess,requestedChoiceAccess}:publicPlayer;}),round:s.round,
  maxSeats:seatLimit(s.settings.mode),hostFeaturedCategories:actor.kind==='host'&&s.phase==='lobby'?(s.hostFeaturedCategories??[]):[],featureEligibleCategoryIds:actor.kind==='host'&&s.phase==='lobby'?featureEligible(s,now).map(c=>c.id):[],featuredCategoryIds:s.phase==='lobby'?[]:featuredForRound(s).filter(id=>s.draftPool.includes(id)),
  roundNames:ROUND_NAMES,roundValues:ROUND_VALUES,selected:s.selected,usedKeys:s.usedKeys,chooserId:currentPlayer(s)?.id,
  categories:currentCatalog().categories.filter(c=>!c.activeMonths||availableCategories(new Date(now)).some(x=>x.id===c.id)||(actor.kind==='host'&&s.phase==='lobby'&&s.hostFeaturedCategories?.includes(c.id))||s.draftPool.includes(c.id)||s.selected[0].includes(c.id)||s.selected[1].includes(c.id)).map(c=>({id:c.id,name:c.name,description:c.description,type:c.type})),draftPool:s.draftPool,draftIndex:s.draftIndex,

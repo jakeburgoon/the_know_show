@@ -28,14 +28,14 @@ export function mutateMusic(s:GameState,action:MusicAction,actor:Actor,now:numbe
  }
  case 'music-ended':check(owns(action.id,action.secret),'Audio output connection expired.');if(action.serial===a.serial&&!a.paused)advanceAudio(a,now);break;
  case 'music-request':{
-  check(!host,'Use the soundtrack library to select a song.');check(s.settings.playerMusic!==false,'Song requests are disabled.');check(isGenre(action.trackId),'Choose a genre soundtrack.');check(a.trackId!=='off','Music is off.');
+  check(!host,'Use the soundtrack library to select a song.');check(s.settings.playerMusic!==false,'Song requests are disabled.');check(!s.settings.allowedGenres||s.settings.allowedGenres.includes(action.trackId),'That song is not in this show’s soundtrack.');check(isGenre(action.trackId),'Choose a genre soundtrack.');check(a.trackId!=='off','Music is off.');
   const p=s.players.find(p=>actor.kind==='player'&&p.id===actor.id);check(host||p,'Join the show to request music.');const id=p?.id??'host';
   check(!a.queue.some(q=>q.playerId===id),'You already have a song in the queue.');check(a.queue.length<17,'The song queue is full.');check(action.trackId!==a.trackId,'That song is already playing.');
   a.queue.push({id:randomUUID(),trackId:action.trackId,playerId:id,name:p?.name??'Host'});break;
  }
  case 'music-remove':onlyHost();a.queue=a.queue.filter(q=>q.id!==action.requestId);break;
  case 'music-clear':onlyHost();a.queue=[];break;
- case 'music-select':onlyHost();check(action.trackId==='off'||isGenre(action.trackId),'Invalid soundtrack.');setAudioTrack(a,action.trackId,now);s.settings.music=action.trackId;break;
+ case 'music-select':onlyHost();check(action.trackId==='off'||isGenre(action.trackId),'Invalid soundtrack.');check(action.trackId==='off'||!s.settings.allowedGenres||s.settings.allowedGenres.includes(action.trackId),'That song is not in this show’s soundtrack.');setAudioTrack(a,action.trackId,now);s.settings.music=action.trackId;break;
  case 'music-skip':onlyHost();advanceAudio(a,now);break;
  case 'music-pause':onlyHost();check(typeof action.paused==='boolean','Invalid pause state.');a.paused=action.paused;a.playing=false;break;
  case 'music-volume':onlyHost();check(Number.isFinite(action.volume)&&action.volume>=0&&action.volume<=1,'Invalid volume.');a.volume=action.volume;break;
