@@ -12,9 +12,10 @@ export function playtestSelection(entries:PlaytestEntry[],{keys,category,kind,le
 export const playtestBase=(level:number|null,round:1|2)=>(([100,300,500][(level??1)-1])??100)*round;
 // Same speed formula used by individual live-game scoring.
 export function individualCorrectPoints(base:number,elapsedMs:number,durationMs:number,choices:boolean,doubleTake:boolean){const bonus=durationMs?Math.round(base*(choices ? 0.10 : 0.25)*Math.max(0,1-Math.max(0,elapsedMs)/durationMs)/5)*5:0;return base*(doubleTake?2:1)+bonus;}
-/** v1.16 scoring: a fixed recall reward plus a modest time-tier bonus. */
+/** Recall is a fixed percentage of base; speed and Double Take are separate. */
+export const RECALL_BONUS_RATE=0.10;
 export function recallScoring(base:number,elapsedMs:number,durationMs:number,choices:boolean,doubleTake:boolean){
- const recallBonus=choices?0:Math.round(base/4);
+ const recallBonus=choices?0:Math.round(base*RECALL_BONUS_RATE);
  const fraction=durationMs>0?Math.max(0,elapsedMs)/durationMs:1;
  const rate=fraction<1/3?0.10:fraction<2/3?0.05:0;
  const speedBonus=Math.round(base*rate*(choices?0.5:1));

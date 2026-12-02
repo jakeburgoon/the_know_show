@@ -1,7 +1,7 @@
 import {randomInt,randomUUID} from 'node:crypto';
 import type {Actor,GameState} from './game';
 import {GameError} from './game';
-import {AUDIO_LEASE_MS,initialAudio,isGenre,advanceAudio,setAudioTrack,makeCue,countdownEnabled,type MusicAction,type CountdownCue} from './room-soundtrack';
+import {AUDIO_LEASE_MS,initialAudio,isGenre,advanceAudio,setAudioTrack,makeCue,makeClockCue,countdownEnabled,type MusicAction,type CountdownCue} from './room-soundtrack';
 import {trackById} from './native-soundtrack';
 function check(v:unknown,m:string):asserts v{if(!v)throw new GameError(m);}
 export function mutateMusic(s:GameState,action:MusicAction,actor:Actor,now:number){
@@ -46,8 +46,8 @@ export function mutateMusic(s:GameState,action:MusicAction,actor:Actor,now:numbe
 export function regularAudioDeadline(s:GameState){const a=s.active;if(!a)return undefined;const team=s.players.find(p=>p.id===(a.stealTurn?a.stealId:a.turnId));const extra=s.settings.mode==='individual'?Math.max(0,...s.players.map(p=>p.bonusTimeSeconds)):team?.bonusTimeSeconds??0;
  return a.deadlineAt!==undefined?a.deadlineAt+(s.settings.mode==='individual'?extra*1000:0):a.introUntilAt+(s.settings.answerSeconds+extra)*1000;}
 export function activeAudioCue(s:GameState):CountdownCue|undefined{const a=s.active;const scope=s.feedbackShowId??s.id;
- if((s.phase==='intro'||s.phase==='question')&&a&&countdownEnabled(s.settings.countdownMusic,'regular',Number(a.key.split(':')[1])===2)){const deadline=regularAudioDeadline(s);return deadline===undefined?undefined:makeCue(`${scope}:${s.round}:${a.key}:${a.stealTurn?'steal':'first'}`,'regular',s.settings.answerSeconds,deadline,a.stealTurn?(a.startedAt??deadline):(a.previewStartsAt??a.introUntilAt));}
- if(s.phase==='final-question'&&s.final?.deadlineAt!==undefined&&countdownEnabled(s.settings.countdownMusic,'final'))return makeCue(`${scope}:final`,'final',s.settings.finalSeconds,s.final.deadlineAt,s.final.startedAt??s.final.deadlineAt);
- if(s.phase==='results'&&countdownEnabled(s.settings.countdownMusic,'regular',Number(s.resolution?.key.split(':')[1])===2))return s.resolution?.audioTail;
- if(s.phase==='final-results'&&countdownEnabled(s.settings.countdownMusic,'final'))return s.final?.audioTail;
+ if((s.phase==='intro'||s.phase==='question')&&a){const deadline=regularAudioDeadline(s);if(deadline===undefined)return;const id=`${scope}:${s.round}:${a.key}:${a.stealTurn?'steal':'first'}`;const notBefore=a.stealTurn?(a.startedAt??deadline):(a.previewStartsAt??a.introUntilAt);return (countdownEnabled(s.settings.countdownMusic,'regular',Number(a.key.split(':')[1])===2)?makeCue(id,'regular',s.settings.answerSeconds,deadline,notBefore):undefined)??makeClockCue(id,deadline,a.startedAt??a.introUntilAt);}
+ if(s.phase==='final-question'&&s.final?.deadlineAt!==undefined){const deadline=s.final.deadlineAt,start=s.final.startedAt??deadline;return (countdownEnabled(s.settings.countdownMusic,'final')?makeCue(`${scope}:final`,'final',s.settings.finalSeconds,deadline,start):undefined)??makeClockCue(`${scope}:final`,deadline,start);}
+ if(s.phase==='results')return s.resolution?.audioTail;
+ if(s.phase==='final-results')return s.final?.audioTail;
 }

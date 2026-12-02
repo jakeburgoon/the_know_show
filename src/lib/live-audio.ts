@@ -28,7 +28,7 @@ export class LiveAudioTransport {
  // Use the audio context clock to schedule the cue start (or seek a late load).
  // A rescheduled server deadline after pause invalidates the old source.
  syncCue(plan:CountdownCue|undefined,now:number,enabled:boolean,level=1,fade=.25){const c=this.cue,ctx=this.context;if(!c||!ctx)return false;if(!plan||!enabled||ctx.state!=='running'){c.stop(.12);return false;}const t=trackById(plan.trackId),offset=cuePosition(plan,now);if(!t||offset===null){c.stop();return false;}this.load(t);const b=this.buffers.get(t.id);if(!b||offset>=b.duration){c.stop();return false;}
- const startAt=Math.max(plan.notBefore,plan.deadline-(t.bellAt??0)*1000);const delay=Math.max(0,(startAt-now)/1000);if(delay>.6){c.stop();return false;}const startOffset=Math.max(0,offset+delay);const key=`${plan.id}:${plan.deadline}`;
+ const startAt=Math.max(plan.notBefore,plan.deadline-(t.bellAt??0)*1000);const delay=Math.max(0,(startAt-now)/1000);if(delay>.6){c.stop();return false;}const startOffset=Math.max(0,offset+delay);const key=`${plan.id}:${plan.trackId}:${plan.deadline}`;
  if(c.source&&c.key===key&&(delay>0||Math.abs(c.position-offset)<.32)){c.setLevel(level,.25);return true;}
  if(startOffset>=b.duration)return false;c.play(b,key,startOffset,delay,undefined,level,fade);return true;
  }

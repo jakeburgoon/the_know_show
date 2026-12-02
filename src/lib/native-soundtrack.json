@@ -190,6 +190,15 @@
       "sourceFile": "Final Word Countdown 60 seconds.mp3",
       "countdownSeconds": 60,
       "bellAt": 59.9
+    },
+    {
+      "id": "clock-bell",
+      "title": "Clock and Bell",
+      "kind": "clock",
+      "src": "/soundtrack/audio/clock-bell.mp3",
+      "duration": 16.056,
+      "sourceFile": "Clock and Bell.mp3",
+      "bellAt": 12.08
     }
   ],
   "unreleasedArt": [

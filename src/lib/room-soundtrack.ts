@@ -28,3 +28,15 @@ export type CountdownCue={id:string;trackId:string;deadline:number;notBefore:num
 // Backward alignment: at deadline, playhead reaches the calibrated strike, not EOF.
 export function cuePosition(cue:CountdownCue,now:number){const t=trackById(cue.trackId);return t?.bellAt===undefined?null:t.bellAt-(cue.deadline-now)/1000;}
 export function makeCue(id:string,kind:'regular'|'final',seconds:number,deadline:number,notBefore:number):CountdownCue|undefined{const t=countdownTrack(kind,seconds);return t?{id,trackId:t.id,deadline,notBefore}:undefined;}
+
+// Fallback cue is calibrated to the onset of the bell in the supplied recording.
+export const CLOCK_BELL_ID='clock-bell';
+export function makeClockCue(id:string,deadline:number,notBefore:number):CountdownCue{return {id,trackId:CLOCK_BELL_ID,deadline,notBefore};}
+export function clockMix(cue:CountdownCue,now:number){
+ const track=trackById(CLOCK_BELL_ID)!;const strike=track.bellAt!*1000;
+ const remaining=cue.deadline-now;const span=Math.max(1,Math.min(strike,cue.deadline-cue.notBefore));
+ const progress=Math.max(0,Math.min(1,1-remaining/span));
+ const tail=Math.max(0,Math.min(1,-remaining/((track.duration-track.bellAt!)*1000)));
+ // Complementary gain ramps during the ticking; preserve the natural bell decay.
+ return {genre:remaining>=0?.75-.60*progress:.15+.85*tail,cue:.05+.60*progress};
+}

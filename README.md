@@ -1,3 +1,11 @@
+# v1.17.0 — Stage 3, Refinement 8 (cumulative testing update)
+
+Includes all Refinement 7 changes, plus the optional seven-second Round 1 Let’s Play instruction cards and deadline-aligned Clock and Bell fallback with complementary audio gain ramps. Dedicated countdown music overrides the clock. Install directly over Refinement 6 on testing only. No SQL. 209 engine, 123 UI source-contract and 9 audio tests pass; strict game TypeScript and changed UI syntax pass. Full Vercel build and live device/audio verification pending. See `V117_STAGE3_REFINEMENT_8.md`.
+
+# v1.17.0 — Stage 3, Refinement 7 (testing playtest follow-up)
+
+Adaptive player portraits and names, neutral avatar placeholder, simplified featured-category modal, aligned host controls, written-only answer reviews, Build the Board transition and opening audio crossfade, gentler background ducking, and a trial 10% Recall Bonus. No SQL; apply over Refinement 6 on testing only. 206 engine, 122 UI source-contract and 7 audio tests pass. Full deployment and live device checks pending. See `V117_STAGE3_REFINEMENT_7.md`.
+
 # v1.17.0 — Stage 3, Refinement 6 (reconciled testing candidate)
 
 Avatar selection and persistence, presentation and Final Word redesign, host/audio UI refinements. All 204 engine, 120 UI source-contract and 7 audio tests pass; strict engine types and modified TS/TSX syntax pass. Restores images during answer reveals and places the Final Word ballot in the player interface. Testing branch only; full Vercel build and live playtest pending. No new SQL. See `V117_STAGE3_REFINEMENT_6_REVIEW.md` for installation and verification details.

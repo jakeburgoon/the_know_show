@@ -6,7 +6,7 @@ import { randomInt, randomUUID, createHash } from 'node:crypto';
 import { CATEGORIES, CATEGORY_FINALS, currentCatalog, getFinalQuestion, availableCategories, getQuestion, type Category, type FinalQuestion } from './questions';
 import {auditSelection,seenCount,type SelectionAudit} from './exposure';
 import {normalize,isCorrect,isCorrectForQuestion} from './answer-matching';
-import {individualCorrectPoints,recallScoring} from './playtest';
+import {individualCorrectPoints,recallScoring,RECALL_BONUS_RATE} from './playtest';
 import {AGE_SUPPORT,isAgeBand,isAdultAgeBand,type AgeBand} from './age-support';
 export {isCorrect,isCorrectForQuestion} from './answer-matching';
 import {TIMING_PRESETS,timingPreset,validTimingPair,RESULT_TIMING,resultDuration,CATEGORY_PREVIEW_MS,QUESTION_PREVIEW_MS} from './timing';
@@ -42,7 +42,7 @@ export type FinalState={revealedAt?:number;purchasedLetters?:Record<string,numbe
 export type CategoryVote={round:0|1;id:string;ballots:Record<string,string[]>;totals?:Record<string,number>};
 export type Presentation={kind:'opening'|'round2'|'play'|'final'|'final-play';startedAt:number;endsAt:number};
 export type FinalVote={options:string[];ballots:Record<string,string>;eligible:string[]};
-export type GameState={presentation?:Presentation;finalVote?:FinalVote;finishedAt?:number;audio?:RoomAudio;schemaVersion:3;catalogId?:string;id:string;feedbackShowId?:string;createdAt:number;phase:Phase;settings:Settings;players:Player[];round:0|1;selected:[string[],string[]];draftPool:string[];draftIndex:number;categoryVote?:CategoryVote;usedKeys:string[];questionMap:Record<string,string>;chooserIndex:number;active?:ActiveQuestion;resolution?:Resolution;final?:FinalState;pausedAt?:number;announcement?:string;eventLog:string[];recentQuestionIds:string[];recentCategoryIds?:string[];recentCategoryOffers?:string[];hostHistoryId?:string;musicChangedAt?:number;disabledCategoryIds?:string[];hostFeaturedCategories?:string[];selectionAudit?:Record<string,SelectionAudit>;guestHistoryKeys?:Record<string,string>;questionSeenCounts?:Record<string,number>;historyScopeCount?:number;seedHistory?:{recentQuestionIds:string[];recentCategoryIds:string[];recentCategoryOffers:string[]};categoryAudit?:Record<string,{id:string;unseenByLevel:number[];seasonalGuaranteed:boolean;weight:number}[]>};
+export type GameState={openingMusicStartedAt?:number;presentation?:Presentation;finalVote?:FinalVote;finishedAt?:number;audio?:RoomAudio;schemaVersion:3;catalogId?:string;id:string;feedbackShowId?:string;createdAt:number;phase:Phase;settings:Settings;players:Player[];round:0|1;selected:[string[],string[]];draftPool:string[];draftIndex:number;categoryVote?:CategoryVote;usedKeys:string[];questionMap:Record<string,string>;chooserIndex:number;active?:ActiveQuestion;resolution?:Resolution;final?:FinalState;pausedAt?:number;announcement?:string;eventLog:string[];recentQuestionIds:string[];recentCategoryIds?:string[];recentCategoryOffers?:string[];hostHistoryId?:string;musicChangedAt?:number;disabledCategoryIds?:string[];hostFeaturedCategories?:string[];selectionAudit?:Record<string,SelectionAudit>;guestHistoryKeys?:Record<string,string>;questionSeenCounts?:Record<string,number>;historyScopeCount?:number;seedHistory?:{recentQuestionIds:string[];recentCategoryIds:string[];recentCategoryOffers:string[]};categoryAudit?:Record<string,{id:string;unseenByLevel:number[];seasonalGuaranteed:boolean;weight:number}[]>};
 export type Actor={kind:'host'|'player'|'spectator';id?:string};
 export type Action=
  |MusicAction
@@ -223,7 +223,7 @@ function closeQuestion(s:GameState,now:number,skipped=false){
 }
 function correctPoints(s:GameState,a:ActiveQuestion,p:Player,at:number,doubleTake=false){
  const base=roundPoints(s,a.key);
- if(s.settings.mode==='teams'){const award=a.stealTurn?Math.floor(base/2):base;return award+(s.settings.answerStyle==='recall'&&!activeChoices(a,p)?Math.round(award/4):0);}
+ if(s.settings.mode==='teams'){const award=a.stealTurn?Math.floor(base/2):base;return award+(s.settings.answerStyle==='recall'&&!activeChoices(a,p)?Math.round(award*RECALL_BONUS_RATE):0);}
  const duration=s.settings.answerSeconds*1000;
  const elapsed=Math.max(0,at-(a.startedAt??at));
  const hasChoices=activeChoices(a,p);
@@ -241,7 +241,7 @@ function storeSubmission(s:GameState,p:Player,answer:string,now:number,useDouble
  if(useDoubleTake){assert(s.settings.mode==='individual'&&p.doubleTakesRemaining>0,'No Double Takes remaining.');p.doubleTakesRemaining--;}
  const points=correct?correctPoints(s,a,p,now,useDoubleTake):0;
  const base=roundPoints(s,a.key),teamBase=a.stealTurn?Math.floor(base/2):base;
- const bonuses=s.settings.answerStyle==='recall'&&correct?(s.settings.mode==='teams'?{recallBonus:usesChoices?0:Math.round(teamBase/4),speedBonus:0}:recallScoring(base,now-(a.startedAt??now),s.settings.answerSeconds*1000,usesChoices,useDoubleTake)):undefined;
+ const bonuses=s.settings.answerStyle==='recall'&&correct?(s.settings.mode==='teams'?{recallBonus:usesChoices?0:Math.round(teamBase*RECALL_BONUS_RATE),speedBonus:0}:recallScoring(base,now-(a.startedAt??now),s.settings.answerSeconds*1000,usesChoices,useDoubleTake)):undefined;
  a.answers[p.id]={answer,at:now,correct,points,baseAward:s.settings.answerStyle==='recall'?(s.settings.mode==='teams'?teamBase:base*(useDoubleTake?2:1)):undefined,recallBonus:bonuses?.recallBonus,speedBonus:bonuses?.speedBonus,doubleTake:useDoubleTake,hintUsed:a.hintUsers.includes(p.id),answerFormat:usesChoices?'choices':'written',assistance:purchases?.fiftyFifty?'fifty-fifty':purchases?.options?'purchased-options':usesChoices?'provided-options':'written',optionsPurchased:!!purchases?.options,fiftyFiftyPurchased:!!purchases?.fiftyFifty,responseMs:Math.max(0,now-(a.startedAt??now)),initialCorrect:correct,optionIndex:usesChoices?[q.answer,...(q.distractors??[])].indexOf(answer):undefined};
  if(s.settings.mode==='teams') {
    if(correct||a.stealTurn||s.players.length<2)closeQuestion(s,now);
@@ -308,7 +308,7 @@ function finishFinal(s:GameState,now:number){
  const f=s.final!;if(f.deadlineAt!==undefined&&now>=f.deadlineAt)f.audioTail=activeAudioCue(s);for(const p of s.players){const r=f.answers[p.id];if(r)p.score+=r.points;else {const loss=f.wagers[p.id]||0;p.score-=loss;f.answers[p.id]={answer:'(no answer)',at:now,correct:false,points:-loss,doubleTake:false,hintUsed:Boolean(f.revealedHints?.[p.id]||f.purchasedLetters?.[p.id]?.length)};}}
  s.recentQuestionIds=[...s.recentQuestionIds.filter(id=>id!==f.id),f.id].slice(-historyLimit());s.phase='final-results';f.noShow=everyoneMissed(s,f.answers);f.endsAt=now+resultDuration(true);log(s,'Final answers are in.');
 }
-function shiftTimers(s:GameState,delta:number){if(s.presentation){s.presentation.startedAt+=delta;s.presentation.endsAt+=delta;}if(s.active){s.active.introUntilAt+=delta;if(s.active.previewStartsAt!==undefined)s.active.previewStartsAt+=delta;if(s.active.startedAt)s.active.startedAt+=delta;if(s.active.deadlineAt)s.active.deadlineAt+=delta;}if(s.resolution)s.resolution.endsAt+=delta;if(s.final){if(s.final.startedAt)s.final.startedAt+=delta;if(s.final.deadlineAt)s.final.deadlineAt+=delta;if(s.final.endsAt)s.final.endsAt+=delta;}}
+function shiftTimers(s:GameState,delta:number){if(s.openingMusicStartedAt!==undefined)s.openingMusicStartedAt+=delta;if(s.presentation){s.presentation.startedAt+=delta;s.presentation.endsAt+=delta;}if(s.active){s.active.introUntilAt+=delta;if(s.active.previewStartsAt!==undefined)s.active.previewStartsAt+=delta;if(s.active.startedAt)s.active.startedAt+=delta;if(s.active.deadlineAt)s.active.deadlineAt+=delta;}if(s.resolution)s.resolution.endsAt+=delta;if(s.final){if(s.final.startedAt)s.final.startedAt+=delta;if(s.final.deadlineAt)s.final.deadlineAt+=delta;if(s.final.endsAt)s.final.endsAt+=delta;}}
 export function tick(original:GameState,now=Date.now()):GameState {
  if(original.schemaVersion!==3)throw new GameError('This room uses older game rules. Please create a new v1.0 room.');
  if(original.pausedAt)return original;
@@ -342,7 +342,7 @@ export function tick(original:GameState,now=Date.now()):GameState {
  if(s.phase==='results'&&s.resolution&&!s.resolution.disputeIds.length&&now>=s.resolution.endsAt&&now>=(s.resolution.feedbackPauseUntil??0)){
    if(s.resolution.resumePhase){s.phase=s.resolution.resumePhase;delete s.resolution.resumePhase;}
    else if(s.usedKeys.filter(k=>s.selected[s.round].includes(k.split(':')[0])).length===12){
-     if(s.round===0){s.round=1;goDraft(s,now);beginPresentation(s,'round2',now,8000);}else{beginFinal(s,now);}
+     if(s.round===0){s.round=1;goDraft(s,now);beginPresentation(s,'round2',now,10000);}else{beginFinal(s,now);}
    }else{s.phase='board';}
  }
  if(s.phase==='final-question'&&s.final){
@@ -362,7 +362,7 @@ export function tick(original:GameState,now=Date.now()):GameState {
  return s;
 }
 function finishDraft(s:GameState,now=Date.now()){
- nextQuestionChoices(s);s.phase='board';beginPresentation(s,'play',now,2500);s.chooserIndex=s.round===0?0:s.players.length>8?12:4;log(s,`${ROUND_NAMES[s.round]} begins!`);
+ nextQuestionChoices(s);s.phase='board';beginPresentation(s,'play',now,s.round===0&&s.settings.showInstructions!==false?7000:2500);s.chooserIndex=s.round===0?0:s.players.length>8?12:4;log(s,`${ROUND_NAMES[s.round]} begins!`);
 }
 function closeCategoryVote(s:GameState,now=Date.now()){
  const vote=s.categoryVote!;
@@ -445,7 +445,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    s.hostFeaturedCategories=[...ids];break;
  }
  case 'start-draft':{
-   host(actor);assert(s.phase==='lobby'&&s.players.length>=2,'At least two players or teams are required.');assert((s.hostFeaturedCategories??[]).every(id=>featureEligible(s,now).some(c=>c.id===id)),'A host-featured category is no longer available. Remove it in the Green Room before starting.');assert(currentCatalog().categories.filter(c=>!c.activeMonths&&!s.disabledCategoryIds?.includes(c.id)&&[1,2,3].every(n=>(c.questionsByLevel[String(n)]??[]).length>=4)).length>=12,'At least 12 year-round categories must be enabled. Ask the developer to update category availability.');assert(new Set(currentCatalog().eligibleFinals.filter(q=>q.categoryId&&!currentCatalog().categoryLookup.get(q.categoryId)?.activeMonths&&!s.disabledCategoryIds?.includes(q.categoryId)).map(q=>q.categoryId)).size>=9,'At least 9 year-round Final Word eligible categories must be enabled. Ask the developer to update category availability.');for(const p of s.players)if(!isAdultAgeBand(p.ageBand))delete p.ageBand;if(s.settings.answerStyle==='recall'){if(!validTimingPair(s.settings))Object.assign(s.settings,TIMING_PRESETS[timingPreset(s.settings)]);for(const p of s.players){p.choiceAccess='off';delete p.pendingChoiceAccess;delete p.requestedChoiceAccess;}}goDraft(s,now);beginPresentation(s,'opening',now,29200);break;
+   host(actor);assert(s.phase==='lobby'&&s.players.length>=2,'At least two players or teams are required.');assert((s.hostFeaturedCategories??[]).every(id=>featureEligible(s,now).some(c=>c.id===id)),'A host-featured category is no longer available. Remove it in the Green Room before starting.');assert(currentCatalog().categories.filter(c=>!c.activeMonths&&!s.disabledCategoryIds?.includes(c.id)&&[1,2,3].every(n=>(c.questionsByLevel[String(n)]??[]).length>=4)).length>=12,'At least 12 year-round categories must be enabled. Ask the developer to update category availability.');assert(new Set(currentCatalog().eligibleFinals.filter(q=>q.categoryId&&!currentCatalog().categoryLookup.get(q.categoryId)?.activeMonths&&!s.disabledCategoryIds?.includes(q.categoryId)).map(q=>q.categoryId)).size>=9,'At least 9 year-round Final Word eligible categories must be enabled. Ask the developer to update category availability.');for(const p of s.players)if(!isAdultAgeBand(p.ageBand))delete p.ageBand;if(s.settings.answerStyle==='recall'){if(!validTimingPair(s.settings))Object.assign(s.settings,TIMING_PRESETS[timingPreset(s.settings)]);for(const p of s.players){p.choiceAccess='off';delete p.pendingChoiceAccess;delete p.requestedChoiceAccess;}}goDraft(s,now);if(s.settings.presentations)s.openingMusicStartedAt=now;beginPresentation(s,'opening',now,24000);break;
  }
  case 'draft-category':{
    assert(s.phase==='draft','The category draft is closed.');assert(!s.categoryVote,'This round uses group voting.');const id=action.categoryId;
@@ -543,7 +543,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    const ids=s.phase==='results'?s.resolution?.disputeIds:s.final?.disputeIds;assert(ids,'No results.');assert(!ids.includes(p.id),'You already requested review.');
    const submitted=s.phase==='results'?s.resolution?.answers[p.id]:s.final?.answers[p.id];
    assert(submitted&&!submitted.correct&&submitted.answer.trim()&&submitted.answer!=='(no answer)','Only submitted answers marked incorrect can be reviewed.');
-   if(s.settings.answerStyle==='recall')assert(submitted.answerFormat!=='choices','Only written answers can be reviewed.');
+   assert(submitted.answerFormat==='written','Only written answers can be reviewed.');
    if(s.phase==='results'){s.resolution!.disputeIds.push(p.id);}else{s.final!.disputeIds.push(p.id);}log(s,`${p.name} requested a ruling review.`);break;
  }
  case 'resolve-dispute':{
@@ -553,7 +553,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    if(r.correct!==action.correct){r.initialCorrect??=r.correct;r.overturned=true;p.score-=r.points;r.correct=action.correct;
      if(s.phase==='results'){const a=s.resolution!;const base=a.points;r.points=action.correct?(s.settings.mode==='individual'?base*(r.doubleTake?2:1):base):0;
        // A successful written-answer review earns recall, but no speculative speed bonus.
-       if(s.settings.answerStyle==='recall'){r.recallBonus=action.correct&&r.answerFormat==='written'?Math.round((s.settings.mode==='teams'?(r.baseAward??base):base)/4):0;r.speedBonus=0;r.points=action.correct?(r.baseAward??base*(r.doubleTake?2:1))+r.recallBonus:0;}
+       if(s.settings.answerStyle==='recall'){r.recallBonus=action.correct&&r.answerFormat==='written'?Math.round((s.settings.mode==='teams'?(r.baseAward??base):base)*RECALL_BONUS_RATE):0;r.speedBonus=0;r.points=action.correct?(r.baseAward??base*(r.doubleTake?2:1))+r.recallBonus:0;}
      }else{r.points=action.correct?(s.final?.wagers[p.id]??0):-(s.final?.wagers[p.id]??0);}
      p.score+=r.points;
    }
@@ -710,14 +710,14 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    results:['final-results','finished'].includes(s.phase)?s.players.filter(p=>actor.kind==='host'||p.id===me?.id).map(p=>({id:p.id,name:p.name,answer:s.final!.answers[p.id]?.answer||'(no answer)',correct:s.final!.answers[p.id]?.correct||false,points:s.final!.answers[p.id]?.points||0,wager:s.final!.wagers[p.id]??0})):undefined,
    disputeIds:s.final.disputeIds,reviewedIds:s.final.reviewedIds,questionId:s.phase==='final-results'?s.final.id:undefined,
  }:undefined;
- return {presentation:s.presentation,finishedAt:s.finishedAt,finalVote:s.finalVote?{options:s.finalVote.options.map(id=>{const q=getFinalQuestion(id)!;return {id,categoryId:q.categoryId,category:q.category,topicPreview:q.topicPreview};}),submittedCount:Object.keys(s.finalVote.ballots).length,eligibleCount:s.finalVote.eligible.length,canVote:!!me&&s.finalVote.eligible.includes(me.id)&&!Object.hasOwn(s.finalVote.ballots,me.id),myVote:me?s.finalVote.ballots[me.id]:undefined}:undefined,revision,serverNow:now,soundtrack:publicAudio(s.audio??initialAudio(s.settings.music,false),now,actor.kind==='host'),soundCue:activeAudioCue(s),phase:s.phase,roomId:s.id,showInstance:s.feedbackShowId??s.id,role:actor,settings:{...s.settings,displayMode:s.settings.displayMode??'tv'},players:s.players.map((p):Player=>{if(actor.kind==='host'&&s.phase==='lobby')return p;const {ageBand,age,pendingChoiceAccess,requestedChoiceAccess,...publicPlayer}=p;return actor.kind==='host'||me?.id===p.id?{...publicPlayer,pendingChoiceAccess,requestedChoiceAccess}:publicPlayer;}),round:s.round,
+ return {presentation:s.presentation,openingMusicStartedAt:s.openingMusicStartedAt,finishedAt:s.finishedAt,finalVote:s.finalVote?{options:s.finalVote.options.map(id=>{const q=getFinalQuestion(id)!;return {id,categoryId:q.categoryId,category:q.category,topicPreview:q.topicPreview};}),submittedCount:Object.keys(s.finalVote.ballots).length,eligibleCount:s.finalVote.eligible.length,canVote:!!me&&s.finalVote.eligible.includes(me.id)&&!Object.hasOwn(s.finalVote.ballots,me.id),myVote:me?s.finalVote.ballots[me.id]:undefined}:undefined,revision,serverNow:now,soundtrack:publicAudio(s.audio??initialAudio(s.settings.music,false),now,actor.kind==='host'),soundCue:activeAudioCue(s),phase:s.phase,roomId:s.id,showInstance:s.feedbackShowId??s.id,role:actor,settings:{...s.settings,displayMode:s.settings.displayMode??'tv'},players:s.players.map((p):Player=>{if(actor.kind==='host'&&s.phase==='lobby')return p;const {ageBand,age,pendingChoiceAccess,requestedChoiceAccess,...publicPlayer}=p;return actor.kind==='host'||me?.id===p.id?{...publicPlayer,pendingChoiceAccess,requestedChoiceAccess}:publicPlayer;}),round:s.round,
  maxSeats:seatLimit(s.settings.mode),hostFeaturedCategories:actor.kind==='host'&&s.phase==='lobby'?(s.hostFeaturedCategories??[]):[],featureEligibleCategoryIds:actor.kind==='host'&&s.phase==='lobby'?featureEligible(s,now).map(c=>c.id):[],featuredCategoryIds:s.phase==='lobby'?[]:featuredForRound(s).filter(id=>s.draftPool.includes(id)),
  roundNames:ROUND_NAMES,roundValues:ROUND_VALUES,selected:s.selected,usedKeys:s.usedKeys,chooserId:currentPlayer(s)?.id,
  categories:currentCatalog().categories.filter(c=>!c.activeMonths||availableCategories(new Date(now)).some(x=>x.id===c.id)||(actor.kind==='host'&&s.phase==='lobby'&&s.hostFeaturedCategories?.includes(c.id))||s.draftPool.includes(c.id)||s.selected[0].includes(c.id)||s.selected[1].includes(c.id)).map(c=>({id:c.id,name:c.name,description:c.description,type:c.type})),draftPool:s.draftPool,draftIndex:s.draftIndex,
  draftTurnId:s.players.length&&!s.categoryVote?s.players[(s.draftIndex+s.round*4)%s.players.length]?.id:undefined,
  categoryVote:s.categoryVote?{id:s.categoryVote.id,submittedCount:Object.keys(s.categoryVote.ballots).length,eligibleCount:s.players.length,myBallot:me?s.categoryVote.ballots[me.id]:undefined,totals:s.categoryVote.totals}:undefined,
  active:current,intro,results:res,final:f,feedbackPauseUntil:s.phase==='results'?s.resolution?.feedbackPauseUntil:s.phase==='final-results'?s.final?.feedbackPauseUntil:undefined,
- lastReview:me&&s.resolution&&s.phase==='board'&&s.resolution.round===s.round&&s.resolution.answers[me.id]&&!s.resolution.answers[me.id].correct&&s.resolution.answers[me.id].answer.trim()&&s.resolution.answers[me.id].answer!=='(no answer)'&&!s.resolution.reviewedIds?.includes(me.id)?{questionId:s.resolution.questionId}:undefined,myHints:me?.hintsRemaining,paused:!!s.pausedAt,pausedAt:s.pausedAt,announcement:s.announcement,eventLog:s.eventLog.slice(0,10),
+ lastReview:me&&s.resolution&&s.phase==='board'&&s.resolution.round===s.round&&s.resolution.answers[me.id]?.answerFormat==='written'&&!s.resolution.answers[me.id].correct&&s.resolution.answers[me.id].answer.trim()&&s.resolution.answers[me.id].answer!=='(no answer)'&&!s.resolution.reviewedIds?.includes(me.id)?{questionId:s.resolution.questionId}:undefined,myHints:me?.hintsRemaining,paused:!!s.pausedAt,pausedAt:s.pausedAt,announcement:s.announcement,eventLog:s.eventLog.slice(0,10),
  answerFormatRequestCount:s.players.filter(p=>p.pendingChoiceAccess!==undefined).length,yourPlayer:me?.id,playedQuestionIds:s.recentQuestionIds,playedCategoryIds:s.recentCategoryIds??[],offeredCategoryIds:s.recentCategoryOffers??[],
  };
 }

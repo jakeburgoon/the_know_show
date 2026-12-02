@@ -1530,3 +1530,68 @@ body{background:var(--ks-cream)}
 
 /* Refinement 6 reconciliation: preserve visual clues in answer reveals; compact large groups. */
 .ks-r6-reveal>.ks-question-visual{margin:0;max-height:20vh;max-width:70%;display:flex;justify-content:center}.ks-r6-reveal>.ks-question-visual img{max-height:20vh;max-width:100%;object-fit:contain}.ks-r6-reveal.ks-large-reveal{gap:clamp(8px,1.4vh,18px);padding-block:clamp(12px,2vh,30px)}.ks-r6-reveal.ks-large-reveal .v2score{padding-block:3px}.ks-r6-reveal.ks-large-reveal .ks-avatar{width:30px;height:30px}@media(min-width:900px){.ks-r6-stage .ks-large-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
+
+/* Refinement 7 — density follows the number of contestants. */
+.ks-adaptive-roster{--roster-avatar:40px;--roster-name:15px;--roster-gap:8px}
+.ks-adaptive-roster[data-roster-size="small"]{--roster-avatar:clamp(46px,5vw,72px);--roster-name:clamp(17px,1.5vw,24px);--roster-gap:12px}
+.ks-adaptive-roster[data-roster-size="medium"]{--roster-avatar:clamp(34px,3.5vw,49px);--roster-name:clamp(14px,1.2vw,19px)}
+.ks-adaptive-roster[data-roster-size="large"]{--roster-avatar:32px;--roster-name:14px;--roster-gap:5px}
+.ks-adaptive-roster .ks-avatar,.ks-r6-stage .ks-adaptive-roster .v2score .ks-avatar,.ks-r6-closing .ks-adaptive-roster .v2score .ks-avatar{width:var(--roster-avatar);height:var(--roster-avatar);object-fit:contain}
+.ks-adaptive-roster .v2score strong,.v2tv .ks-adaptive-roster .v2score strong,.ks-r6-stage .ks-adaptive-roster .v2score strong,.ks-adaptive-roster .ks-player-name,.ks-adaptive-roster>div>strong{font-size:var(--roster-name);min-width:0;overflow-wrap:anywhere}
+.ks-adaptive-roster .v2score{gap:var(--roster-gap)}
+.ks-r6-lobby-names.ks-adaptive-roster>div,.ks16-names.ks-adaptive-roster>div{gap:var(--roster-gap);padding-block:3px}
+.ks-r6-lobby-names[data-roster-size="large"],.ks16-names[data-roster-size="large"]{max-height:480px;overflow-y:auto}
+.ks-r6-stage-scores.ks-adaptive-roster .ks-r6-score-row{font-size:var(--roster-name);gap:var(--roster-gap)}
+.ks-r6-intro-players[data-roster-size="pair"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1100px;gap:clamp(24px,6vw,90px)}
+.ks-r6-intro-players[data-roster-size="pair"] .ks-avatar{width:min(100%,clamp(130px,26vw,360px),39vh);max-width:none}
+.ks-r6-intro-players[data-roster-size="pair"] strong{font-size:clamp(24px,4vw,58px)}
+.ks-r6-intro-players[data-roster-size="small"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,3vw,44px)}
+.ks-r6-intro-players[data-roster-size="small"] .ks-avatar{width:min(100%,clamp(105px,18vw,250px),34vh);max-width:none}
+.ks-r6-intro-players[data-roster-size="small"] strong{font-size:clamp(20px,3vw,44px)}
+.ks-r6-intro-players[data-roster-size="medium"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vh,22px)}
+.ks-r6-intro-players[data-roster-size="medium"] .ks-avatar{width:min(100%,clamp(80px,12vw,170px),24vh);max-width:none}
+.ks-r6-intro-players[data-roster-size="large"] .ks-avatar{width:min(100%,120px,19vh)}
+.ks-featured-count{text-align:right;font-size:.85rem;font-weight:750;color:#87621c;margin-bottom:.65rem}
+.ks-room-head-actions>.ks-r7-inline-control{position:static;white-space:nowrap;flex:none;margin:0;z-index:auto}
+.ks-r7-stage-control{display:none}
+.v2phone:is(.ks-phase-results,.ks-phase-final-vote,.ks-phase-final-wager,.ks-phase-final-question,.ks-phase-final-results):not(.v11hostmode)>.ks-r7-stage-control{display:inline-flex}
+.ks-r7-build-icon{width:clamp(85px,13vw,160px);height:auto;filter:drop-shadow(0 4px 3px #0005)}
+.ks-r7-build-title{font-size:clamp(28px,5.2vw,78px);max-width:100%;text-align:center;line-height:1.12}
+.ks-r7-build-description{font-size:clamp(18px,2.8vw,42px);font-weight:650;text-align:center;margin:0}
+@media(max-width:700px){
+ .ks-adaptive-roster[data-roster-size="small"]{--roster-avatar:48px;--roster-name:18px;--roster-gap:8px}
+ .ks-adaptive-roster[data-roster-size="medium"]{--roster-avatar:36px;--roster-name:15px}
+ .ks-adaptive-roster[data-roster-size="large"]{--roster-avatar:27px;--roster-name:13px}
+ .ks-r6-intro-players[data-roster-size="pair"],.ks-r6-intro-players[data-roster-size="small"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 8px}
+ .ks-r6-intro-players[data-roster-size="medium"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ks-r6-intro-players[data-roster-size="large"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 5px}
+ .ks-r6-intro-players[data-roster-size="pair"] strong{font-size:clamp(20px,6vw,30px)}
+ .ks-r6-intro-players[data-roster-size="large"] strong{font-size:12px}
+ .ks-brand-play .v2phonehead:has(.ks-r7-inline-control),.v2phone.ks-player-question-phase .v2phonehead:has(.ks-r7-inline-control){grid-template-columns:minmax(0,1fr) auto;gap:4px}
+ .ks-brand-play .v2phonehead:has(.ks-r7-inline-control)>a,.v2phone.ks-player-question-phase .v2phonehead:has(.ks-r7-inline-control)>a{grid-column:1;justify-content:flex-start}
+ .ks-brand-play .v2phonehead:has(.ks-r7-inline-control) .ks-room-head-actions,.v2phone.ks-player-question-phase .v2phonehead:has(.ks-r7-inline-control) .ks-room-head-actions{grid-column:2;flex-wrap:nowrap}
+}
+@media(min-width:701px){
+ .ks-r6-intro-players[data-roster-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1050px}
+ .ks-r6-stage .ks-adaptive-roster[data-roster-size="small"]{--roster-avatar:clamp(50px,6vh,78px);--roster-name:clamp(24px,2.7vw,38px)}
+ .ks-r6-stage .ks-adaptive-roster[data-roster-size="medium"]{--roster-avatar:clamp(32px,4vh,49px);--roster-name:clamp(18px,2vw,28px)}
+}
+.ks16-names.ks-adaptive-roster>div>strong{min-width:0;overflow-wrap:anywhere;white-space:normal}
+@media(min-width:701px){
+ .ks-r6-stage-scores[data-roster-size="large"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .ks-brand-play .ks-room-head-actions:has(.ks-r7-inline-control),.v2phone.ks-player-question-phase .ks-room-head-actions:has(.ks-r7-inline-control){flex-wrap:nowrap}
+}
+
+/* Refinement 8: compact first-round instruction cards, using the approved stage. */
+.ks-r8-instructions{width:min(100%,1120px);display:grid;justify-items:center;gap:clamp(18px,5vh,55px)}
+.ks-r8-instructions .ks-r6-letsplay{width:auto;font-size:clamp(38px,7vw,100px);padding:clamp(12px,2vw,26px) clamp(25px,6vw,92px)}
+.ks-r8-instruction-grid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,25px)}
+.ks-r8-instruction-grid article{display:flex;flex-direction:column;overflow:hidden;background:#fff8e9;color:#102e44;border:3px solid #d4ab54;border-top-color:#f4d78c;border-bottom:6px solid #987225;border-radius:18px;box-shadow:0 7px 18px #0005;min-width:0}
+.ks-r8-instruction-grid h2{background:#102e44;color:#fffdf6;font-size:clamp(20px,3vw,42px);padding:clamp(8px,1.5vw,20px);font-weight:800}
+.ks-r8-instruction-grid article>div{padding:clamp(12px,2vw,26px);display:grid;justify-items:center;align-content:start;gap:clamp(10px,2vh,24px);flex:1}
+.ks-r8-instruction-grid svg{width:clamp(42px,7vw,100px);height:clamp(42px,7vw,100px);color:#102e44;fill:#f2d17f;stroke-linecap:round;stroke-linejoin:round}
+.ks-r8-instruction-grid p{border-top:1px solid #bc8d23;padding-top:clamp(8px,1.8vh,20px);width:100%;font-size:clamp(16px,2.2vw,31px);font-weight:650;line-height:1.25;text-wrap:balance}
+@media(max-width:600px){.ks-r8-instruction-grid{grid-template-columns:1fr;gap:10px}.ks-r8-instruction-grid article{border-radius:12px;border-bottom-width:4px}.ks-r8-instruction-grid h2{font-size:20px;padding:7px}.ks-r8-instruction-grid article>div{grid-template-columns:42px 1fr;align-items:center;gap:12px;padding:10px 13px;text-align:left}.ks-r8-instruction-grid p{border-top:0;border-left:1px solid #bc8d23;padding:0 0 0 12px;font-size:16px;text-wrap:initial}.ks-r8-instructions{gap:15px}.ks-r8-instructions .ks-r6-letsplay{font-size:38px}.ks-r8-instruction-grid svg{width:38px;height:38px}}
+
+.ks-r8-instruction-title{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,32px);width:100%;min-width:0}.ks-r8-instruction-title .ks-r6-rays{width:clamp(22px,4.5vw,65px);flex:none;transform:rotate(-90deg)}.ks-r8-instruction-title .ks-r6-rays:last-child{transform:rotate(90deg)}
+@media(max-width:600px){.ks-r8-instruction-title .ks-r6-rays{width:22px}.ks-r8-instruction-title .ks-r6-letsplay{padding-inline:12px;font-size:clamp(25px,8vw,38px)}}

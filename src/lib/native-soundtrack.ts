@@ -1,5 +1,5 @@
 import manifest from './native-soundtrack.json';
-export type TrackKind='genre'|'opening'|'closing'|'regular'|'final';
+export type TrackKind='genre'|'opening'|'closing'|'regular'|'final'|'clock';
 export type NativeTrack={id:string;title:string;kind:TrackKind;src:string;duration:number;sourceFile:string;art?:string;sourceArt?:string;countdownSeconds?:number;bellAt?:number};
 export const NATIVE_TRACKS:readonly NativeTrack[]=manifest.tracks as NativeTrack[];
 export const GENRE_TRACKS=NATIVE_TRACKS.filter(t=>t.kind==='genre');

@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import type {GameView} from '@/lib/game';
-import type {MusicAction,OutputKind} from '@/lib/room-soundtrack';
+import {clockMix,CLOCK_BELL_ID,type MusicAction,type OutputKind} from '@/lib/room-soundtrack';
 import {LiveAudioTransport} from '@/lib/live-audio';
 import {RESULT_TIMING} from '@/lib/timing';
 import {trackById} from '@/lib/native-soundtrack';
@@ -30,18 +30,25 @@ export function useRoomAudio({view,code,hostToken,displayOnly,serverOffset,refre
    if(running){e.setVolume(a.volume);
    const enabled=!a.paused&&!v.paused&&a.trackId!=='off';const suspense=['intro','question','final-question'].includes(v.phase);
    const results=v.phase==='results'?v.results:v.phase==='final-results'?v.final:undefined;const standings=!!results&&!results.disputeIds?.length&&(results.endsAt??Infinity)-Math.max(t,v.feedbackPauseUntil??0)<=(v.phase==='results'?RESULT_TIMING.regular.standings:RESULT_TIMING.final.standings);
-   const scheduled=!!v.soundCue&&suspense;
+   const clock=v.soundCue?.trackId===CLOCK_BELL_ID;
+   const scheduled=!!v.soundCue&&suspense&&!clock;
    const cueTrack=v.soundCue&&trackById(v.soundCue.trackId);const tail=!!v.soundCue&&!!cueTrack&&t<v.soundCue.deadline+Math.max(0,cueTrack.duration-(cueTrack.bellAt??cueTrack.duration))*1000;
    // A question with a cue fades genre immediately; other questions merely duck it.
-   const playCue=enabled&&!standings&&(scheduled||tail);
-   const scripted=v.presentation?.kind==='opening'?{id:'opening-theme',start:v.presentation.startedAt}:v.phase==='finished'&&v.finishedAt?{id:'curtain-call-theme',start:v.finishedAt}:undefined;
-   blockGenre=!!v.presentation?.kind.startsWith('final')||['final-vote','final-wager','final-question','final-results'].includes(v.phase)||scheduled||(!standings&&!!results&&(tail||previousCue.current));
+   const playCue=enabled&&(clock?(suspense||tail):!standings&&(scheduled||tail));
+   const openingStart=v.openingMusicStartedAt??(v.presentation?.kind==='opening'?v.presentation.startedAt:undefined);
+   const openingDuration=(trackById('opening-theme')?.duration??29.232)*1000;
+   const openingRemaining=openingStart===undefined?0:openingDuration-(t-openingStart);
+   const opening=openingStart!==undefined&&openingRemaining>0&&['draft','board'].includes(v.phase);
+   const openingOverlap=opening&&!v.presentation&&openingRemaining<=2500;
+   const scripted=opening&&openingStart!==undefined?{id:'opening-theme',start:openingStart}:v.phase==='finished'&&v.finishedAt?{id:'curtain-call-theme',start:v.finishedAt}:undefined;
+   blockGenre=!!v.presentation?.kind.startsWith('final')||(['final-vote','final-wager'].includes(v.phase)||(['final-question','final-results'].includes(v.phase)&&!clock&&v.settings.countdownMusic!=='off'))||scheduled||(!clock&&!standings&&!!results&&(tail||previousCue.current));
    if(scheduled)previousCue.current=true;else if(!results)previousCue.current=false;
    const duration=cueTrack?.countdownSeconds??20;const elapsed=v.soundCue?1-Math.max(0,Math.min(1,(v.soundCue.deadline-t)/(duration*1000))):0;
-   const cueLevel=.55+.45*elapsed;
-   if(!enabled||blockGenre)e.stopGenre(enabled?1.25:.12);
-   if(scripted){blockGenre=true;e.stopGenre(.2);cue=e.syncPresentation(scripted.id,`${scripted.id}:${scripted.start}`,scripted.start,t,enabled);}else cue=e.syncCue(playCue?v.soundCue:undefined,t,playCue,cueLevel);
-   const duck=(suspense&&!scheduled)||!!results&&!standings&&!blockGenre||v.phase==='final-vote'||v.phase==='final-wager'; e.syncGenre(enabled&&!blockGenre,duck?.45:1,standings?2:duck?.35:2);
+   const mix=clock&&v.soundCue?clockMix(v.soundCue,t):undefined;
+   const cueLevel=mix?.cue??(.55+.45*elapsed);
+   if(scripted){blockGenre=!openingOverlap;cue=e.syncPresentation(scripted.id,`${scripted.id}:${scripted.start}`,scripted.start,t,enabled);}else cue=e.syncCue(playCue?v.soundCue:undefined,t,playCue,cueLevel);
+   if(!enabled||blockGenre)e.stopGenre(enabled?(scripted?.id==='opening-theme'?.35:1.25):.12);
+   const duck=(suspense&&!scheduled)||!!results&&!standings&&!blockGenre||v.phase==='final-vote'||v.phase==='final-wager'; e.syncGenre(enabled&&!blockGenre,mix?.genre??(duck?.75:1),mix?.genre!==undefined?.15:openingOverlap?2.5:standings?2:duck?.35:2);
    if(standings)previousCue.current=false;
    if(e.error)setError(e.error);
    }
