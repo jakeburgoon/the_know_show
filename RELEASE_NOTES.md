@@ -1,3 +1,11 @@
+# v1.17.0 — Stage 3 Refinement 5 (testing preview)
+
+- Responsive Green Room without duplicated header; prominent original logo.
+- Inline host-only soundtrack controls in Green Room and gameplay, explicit host authorization in Player View.
+- Eight-card category draft, selected-by labels, and classic four-column wide gameboard / four stacked phone rows.
+- Solid gold, subtle elevation, uniform DM Sans and seven provisional category art assets.
+- Engine, UI source, audio and strict game types pass; 14 static browser layouts checked. Full deployment/live checks pending. No gameplay/scoring, bank or SQL changes.
+
 # v1.17.0 — Testing branch synchronization
 
 - Current main baseline plus approved Stage 3 Refinement 4. Independent Preview revision numbering retains live test overlays without changing production library metadata or syncing test data into production. See V117_TESTING_SYNC.md. No new SQL, content changes relative to main, or gameplay changes relative to Refinement 4.

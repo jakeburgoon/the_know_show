@@ -1,3 +1,7 @@
+# v1.17.0 — Stage 3 Refinement 5 (testing preview)
+
+Green Room, category draft and classic round-board redesign; shared host playback controls, matte cream/navy/gold visual system, DM Sans, and provisional category artwork pilot. See `V117_STAGE3_REFINEMENT_5.md` for installation, test results and limits. Apply only to the synchronized testing baseline; no Supabase migrations.
+
 # The Know Show — v1.17.0 Stage 3 refinement 4 (synchronized Preview candidate)
 
 A multiplayer trivia game for phones or a shared TV. Two rounds, four selected categories per round, Easy/Medium/Hard, and a written wagering finale (Final Word). Supports 2–16 individuals or 2–8 teams, with turn-based drafting or private category voting for large individual groups. Host and player credentials remain separate; display-only devices are spectators.
