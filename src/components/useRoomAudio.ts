@@ -39,7 +39,7 @@ export function useRoomAudio({view,code,hostToken,displayOnly,serverOffset,refre
    const openingDuration=(trackById('opening-theme')?.duration??29.232)*1000;
    const openingRemaining=openingStart===undefined?0:openingDuration-(t-openingStart);
    const opening=openingStart!==undefined&&openingRemaining>0&&['draft','board'].includes(v.phase);
-   const openingOverlap=opening&&!v.presentation&&openingRemaining<=2500;
+   const openingOverlap=opening&&v.presentation?.kind!=='opening'&&openingRemaining<=2500;
    const scripted=opening&&openingStart!==undefined?{id:'opening-theme',start:openingStart}:v.phase==='finished'&&v.finishedAt?{id:'curtain-call-theme',start:v.finishedAt}:undefined;
    blockGenre=!!v.presentation?.kind.startsWith('final')||(['final-vote','final-wager'].includes(v.phase)||(['final-question','final-results'].includes(v.phase)&&!clock&&v.settings.countdownMusic!=='off'))||scheduled||(!clock&&!standings&&!!results&&(tail||previousCue.current));
    if(scheduled)previousCue.current=true;else if(!results)previousCue.current=false;

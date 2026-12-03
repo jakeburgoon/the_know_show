@@ -1,5 +1,5 @@
 import {chooseAvatar,isAvatarId,type AvatarId} from './avatars';
-import {FINAL_LETTER_PRICE,pickLetter,maskPuzzle} from './final-puzzle';
+import {FINAL_LETTER_PRICE,finalLetterLimit,finalLetterSequence,maskPuzzle} from './final-puzzle';
 import {initialAudio,publicAudio,validMusic,isGenre,genreId,setAudioTrack,shuffledGenres,type CountdownMode,type GenreId,type RoomAudio,type MusicAction,type CountdownCue} from './room-soundtrack';
 import {mutateMusic,activeAudioCue,regularAudioDeadline} from './room-soundtrack-server';
 import { randomInt, randomUUID, createHash } from 'node:crypto';
@@ -18,7 +18,7 @@ export const seatLimit=(mode:Mode)=>mode==='teams'?MAX_TEAMS:MAX_SEATS;
 export const DRAFT_POOL_SIZE=8;
 export const FINAL_HINT_PRICE=500;
 export const REFINEMENT6_FINAL_HINT_PRICE=1000;
-const finalHintPrice=(s:GameState)=>s.settings.presentations?REFINEMENT6_FINAL_HINT_PRICE:FINAL_HINT_PRICE;
+const finalHintPrice=(s:GameState)=>(s.settings.presentations||(s.final&&getFinalQuestion(s.final.id)?.puzzle))?REFINEMENT6_FINAL_HINT_PRICE:FINAL_HINT_PRICE;
 export const MAX_FINAL_HINTS=2;
 export type RegularHintKind='options'|'fifty-fifty';
 export type RegularHintPurchases={options?:true;fiftyFifty?:true};
@@ -38,7 +38,7 @@ export type Player={id:string;name:string;avatarId?:AvatarId;age?:number;ageBand
 export type Submission={answer:string;at:number;correct:boolean;points:number;doubleTake:boolean;hintUsed:boolean;answerFormat?:'written'|'choices';assistance?:'written'|'provided-options'|'purchased-options'|'fifty-fifty';optionsPurchased?:boolean;fiftyFiftyPurchased?:boolean;responseMs?:number;initialCorrect?:boolean;overturned?:boolean;optionIndex?:number;recallBonus?:number;speedBonus?:number;baseAward?:number};
 export type ActiveQuestion={hintPurchases?:Record<string,RegularHintPurchases>;choiceSnapshot?:Record<string,ChoiceAccess>;drafts?:Record<string,{answer:string;doubleTake:boolean}>;key:string;questionId:string;introUntilAt:number;previewStartsAt?:number;startedAt?:number;deadlineAt?:number;answers:Record<string,Submission>;hintUsers:string[];turnId?:string;stealId?:string;stealTurn?:boolean};
 export type Resolution={previousRanks?:Record<string,number>;audioTail?:CountdownCue;hintPurchases?:Record<string,RegularHintPurchases>;reviewedIds?:string[];resumePhase?:'board'|'draft'|'final-wager';feedbackPauseUntil?:number;round?:0|1;key:string;questionId:string;answer:string;category:string;points:number;answers:Record<string,Submission>;finishedAt:number;endsAt:number;disputeIds:string[];skipped?:boolean;noShow?:boolean;hintUsers?:string[];eligibleSeats?:number;revealedAt?:number};
-export type FinalState={revealedAt?:number;purchasedLetters?:Record<string,number[]>;extraLetterUsed?:Record<string,boolean>;audioTail?:CountdownCue;reviewedIds?:string[];feedbackPauseUntil?:number;drafts?:Record<string,string>;purchasedHints?:Record<string,number>;purchasedHintsUsed?:Record<string,number>;revealedHints?:Record<string,number>;id:string;wagers:Record<string,number>;answers:Record<string,Submission>;startedAt?:number;deadlineAt?:number;endsAt?:number;disputeIds:string[];noShow?:boolean};
+export type FinalState={letterSequence?:number[];revealedAt?:number;purchasedLetters?:Record<string,number[]>;extraLetterUsed?:Record<string,boolean>;audioTail?:CountdownCue;reviewedIds?:string[];feedbackPauseUntil?:number;drafts?:Record<string,string>;purchasedHints?:Record<string,number>;purchasedHintsUsed?:Record<string,number>;revealedHints?:Record<string,number>;id:string;wagers:Record<string,number>;answers:Record<string,Submission>;startedAt?:number;deadlineAt?:number;endsAt?:number;disputeIds:string[];noShow?:boolean};
 export type CategoryVote={round:0|1;id:string;ballots:Record<string,string[]>;totals?:Record<string,number>};
 export type Presentation={kind:'opening'|'round2'|'play'|'final'|'final-play';startedAt:number;endsAt:number};
 export type FinalVote={options:string[];ballots:Record<string,string>;eligible:string[]};
@@ -280,9 +280,10 @@ export function chooseFinalQuestion(s:GameState,now:number){
 }
 
 function beginPresentation(s:GameState,kind:Presentation['kind'],now:number,duration:number){if(s.settings.presentations)s.presentation={kind,startedAt:now,endsAt:now+duration};}
+function newFinalState(id:string):FinalState{const puzzle=getFinalQuestion(id)?.puzzle;return {id,wagers:{},answers:{},disputeIds:[],letterSequence:puzzle?finalLetterSequence(puzzle,()=>randomInt(0,1000000)/1000000):undefined};}
 function beginFinal(s:GameState,now:number){
  const candidates=finalCandidates(s,now);
- if(!s.settings.presentations){const final=chooseFinalQuestion(s,now);(s.selectionAudit??={})[final.id]=auditSelection(s,final.id,candidates);s.final={id:final.id,wagers:{},answers:{},disputeIds:[]};s.phase='final-wager';log(s,'The Final Word: Place your wagers.');return;}
+ if(!s.settings.presentations){const final=chooseFinalQuestion(s,now);(s.selectionAudit??={})[final.id]=auditSelection(s,final.id,candidates);s.final=newFinalState(final.id);s.phase='final-wager';log(s,'The Final Word: Place your wagers.');return;}
  const groups=shuffle([...new Set(candidates.map(q=>q.categoryId))]);
  const options=groups.slice(0,4).map(id=>{const qs=candidates.filter(q=>q.categoryId===id);return (shuffle(qs.filter(q=>!s.recentQuestionIds.includes(q.id)))[0]??shuffle(qs)[0]).id;});
  assert(options.length>0,'No eligible Final Word questions.');
@@ -292,7 +293,7 @@ function beginFinal(s:GameState,now:number){
 }
 export function finalVoteWeight(players:readonly Player[],id:string){const p=players.find(p=>p.id===id);return p?1+players.filter(other=>other.score>p.score).length:0;}
 function closeFinalVote(s:GameState,now:number){const vote=s.finalVote!;const totals=Object.fromEntries(vote.options.map(id=>[id,0]));for(const [id,option] of Object.entries(vote.ballots)){if(vote.eligible.includes(id)&&Object.hasOwn(totals,option))totals[option]+=finalVoteWeight(s.players,id);}
- const id=shuffle(vote.options).sort((a,b)=>totals[b]-totals[a])[0];(s.selectionAudit??={})[id]=auditSelection(s,id,finalCandidates(s,now));s.final={id,wagers:{},answers:{},disputeIds:[]};delete s.finalVote;s.phase='final-wager';beginPresentation(s,'final-play',now,4000);log(s,'The Final Word: Place your wagers.');}
+ const id=shuffle(vote.options).sort((a,b)=>totals[b]-totals[a])[0];(s.selectionAudit??={})[id]=auditSelection(s,id,finalCandidates(s,now));s.final=newFinalState(id);delete s.finalVote;s.phase='final-wager';beginPresentation(s,'final-play',now,4000);log(s,'The Final Word: Place your wagers.');}
 // Reveal every paid hint at the same instant the Final Word question opens.
 function openFinalQuestion(s:GameState,now:number){
  const f=s.final!;s.resolution=undefined;
@@ -342,7 +343,7 @@ export function tick(original:GameState,now=Date.now()):GameState {
  if(s.phase==='results'&&s.resolution&&!s.resolution.disputeIds.length&&now>=s.resolution.endsAt&&now>=(s.resolution.feedbackPauseUntil??0)){
    if(s.resolution.resumePhase){s.phase=s.resolution.resumePhase;delete s.resolution.resumePhase;}
    else if(s.usedKeys.filter(k=>s.selected[s.round].includes(k.split(':')[0])).length===12){
-     if(s.round===0){s.round=1;goDraft(s,now);beginPresentation(s,'round2',now,10000);}else{beginFinal(s,now);}
+     if(s.round===0){s.round=1;goDraft(s,now);beginPresentation(s,'round2',now,11000);}else{beginFinal(s,now);}
    }else{s.phase='board';}
  }
  if(s.phase==='final-question'&&s.final){
@@ -362,7 +363,7 @@ export function tick(original:GameState,now=Date.now()):GameState {
  return s;
 }
 function finishDraft(s:GameState,now=Date.now()){
- nextQuestionChoices(s);s.phase='board';beginPresentation(s,'play',now,s.round===0&&s.settings.showInstructions!==false?7000:2500);s.chooserIndex=s.round===0?0:s.players.length>8?12:4;log(s,`${ROUND_NAMES[s.round]} begins!`);
+ nextQuestionChoices(s);s.phase='board';if(s.round===0&&s.settings.showInstructions!==false)beginPresentation(s,'play',now,9000);s.chooserIndex=s.round===0?0:s.players.length>8?12:4;log(s,`${ROUND_NAMES[s.round]} begins!`);
 }
 function closeCategoryVote(s:GameState,now=Date.now()){
  const vote=s.categoryVote!;
@@ -445,7 +446,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    s.hostFeaturedCategories=[...ids];break;
  }
  case 'start-draft':{
-   host(actor);assert(s.phase==='lobby'&&s.players.length>=2,'At least two players or teams are required.');assert((s.hostFeaturedCategories??[]).every(id=>featureEligible(s,now).some(c=>c.id===id)),'A host-featured category is no longer available. Remove it in the Green Room before starting.');assert(currentCatalog().categories.filter(c=>!c.activeMonths&&!s.disabledCategoryIds?.includes(c.id)&&[1,2,3].every(n=>(c.questionsByLevel[String(n)]??[]).length>=4)).length>=12,'At least 12 year-round categories must be enabled. Ask the developer to update category availability.');assert(new Set(currentCatalog().eligibleFinals.filter(q=>q.categoryId&&!currentCatalog().categoryLookup.get(q.categoryId)?.activeMonths&&!s.disabledCategoryIds?.includes(q.categoryId)).map(q=>q.categoryId)).size>=9,'At least 9 year-round Final Word eligible categories must be enabled. Ask the developer to update category availability.');for(const p of s.players)if(!isAdultAgeBand(p.ageBand))delete p.ageBand;if(s.settings.answerStyle==='recall'){if(!validTimingPair(s.settings))Object.assign(s.settings,TIMING_PRESETS[timingPreset(s.settings)]);for(const p of s.players){p.choiceAccess='off';delete p.pendingChoiceAccess;delete p.requestedChoiceAccess;}}goDraft(s,now);if(s.settings.presentations)s.openingMusicStartedAt=now;beginPresentation(s,'opening',now,24000);break;
+   host(actor);assert(s.phase==='lobby'&&s.players.length>=2,'At least two players or teams are required.');assert((s.hostFeaturedCategories??[]).every(id=>featureEligible(s,now).some(c=>c.id===id)),'A host-featured category is no longer available. Remove it in the Green Room before starting.');assert(currentCatalog().categories.filter(c=>!c.activeMonths&&!s.disabledCategoryIds?.includes(c.id)&&[1,2,3].every(n=>(c.questionsByLevel[String(n)]??[]).length>=4)).length>=12,'At least 12 year-round categories must be enabled. Ask the developer to update category availability.');assert(new Set(currentCatalog().eligibleFinals.filter(q=>q.categoryId&&!currentCatalog().categoryLookup.get(q.categoryId)?.activeMonths&&!s.disabledCategoryIds?.includes(q.categoryId)).map(q=>q.categoryId)).size>=9,'At least 9 year-round Final Word eligible categories must be enabled. Ask the developer to update category availability.');for(const p of s.players)if(!isAdultAgeBand(p.ageBand))delete p.ageBand;if(s.settings.answerStyle==='recall'){if(!validTimingPair(s.settings))Object.assign(s.settings,TIMING_PRESETS[timingPreset(s.settings)]);for(const p of s.players){p.choiceAccess='off';delete p.pendingChoiceAccess;delete p.requestedChoiceAccess;}}goDraft(s,now);if(s.settings.presentations)s.openingMusicStartedAt=now;beginPresentation(s,'opening',now,18000);break;
  }
  case 'draft-category':{
    assert(s.phase==='draft','The category draft is closed.');assert(!s.categoryVote,'This round uses group voting.');const id=action.categoryId;
@@ -597,12 +598,12 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    assert(s.phase==='final-wager'||s.phase==='final-question','Letter purchases are closed.');
    const prior=f.purchasedLetters?.[p.id]??[];
    if(s.phase==='final-wager'){
-    assert(f.wagers[p.id]===undefined,'Your wager is already locked.');assert(prior.length<2,'You already purchased two letters.');assert(p.score>=FINAL_LETTER_PRICE,'Not enough points.');
+    assert(f.wagers[p.id]===undefined,'Your wager is already locked.');assert(prior.length<finalLetterLimit(q.puzzle),'You already purchased the maximum letters before wagering.');assert(p.score>=FINAL_LETTER_PRICE,'Not enough points.');
    }else{
     assert(now>=(f.startedAt??0),'Read the question before purchasing another letter.');
     assert(!f.answers[p.id]&&now<(f.deadlineAt??0),'Your answer window is closed.');assert(!f.extraLetterUsed?.[p.id],'You already purchased your additional letter.');assert(p.score-(f.wagers[p.id]??0)>=FINAL_LETTER_PRICE,'You need 250 unwagered points.');
    }
-   const letter=pickLetter(q.puzzle,prior,()=>randomInt(0,1000000)/1000000);assert(letter!==undefined,'No letters remain.');
+   const sequence=f.letterSequence??=finalLetterSequence(q.puzzle,()=>randomInt(0,1000000)/1000000);const letter=sequence[prior.length];assert(letter!==undefined,'No letters remain.');
    p.score-=FINAL_LETTER_PRICE;(f.purchasedLetters??={})[p.id]=[...prior,letter];if(s.phase==='final-question')(f.extraLetterUsed??={})[p.id]=true;break;
  }
  case 'set-final-hints':{
@@ -699,8 +700,9 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    hintPrice:finalHintPrice(s), maxHints:finalQ.puzzle?1:MAX_FINAL_HINTS,
    puzzleMode:!!finalQ.puzzle,
    tiles:finalQ.puzzle&&['final-question','final-results','finished'].includes(s.phase)?maskPuzzle(finalQ.puzzle,me?s.final.purchasedLetters?.[me.id]??[]:[],s.phase!=='final-question'):undefined,
+   myLetterLimit:me&&finalQ.puzzle&&s.phase==='final-wager'?finalLetterLimit(finalQ.puzzle):0,
    myPurchasedLetters:me&&finalQ.puzzle?(s.final.purchasedLetters?.[me.id]?.length??0):0,
-   myCanBuyExtraLetter:!!(me&&finalQ.puzzle&&s.phase==='final-question'&&!s.final.answers[me.id]&&!s.final.extraLetterUsed?.[me.id]&&me.score-(s.final.wagers[me.id]??0)>=FINAL_LETTER_PRICE),
+   myCanBuyExtraLetter:!!(me&&finalQ.puzzle&&s.phase==='final-question'&&!s.final.answers[me.id]&&!s.final.extraLetterUsed?.[me.id]&&(s.final.purchasedLetters?.[me.id]?.length??0)<(s.final.letterSequence?.length??finalLetterLimit(finalQ.puzzle)+1)&&me.score-(s.final.wagers[me.id]??0)>=FINAL_LETTER_PRICE),
    myExtraLetterUsed:!!(me&&s.final.extraLetterUsed?.[me.id]),
    myUnwageredPoints:me&&s.phase==='final-question'?Math.max(0,me.score-(s.final.wagers[me.id]??0)):undefined,
    myPurchasedHints:me?(s.final.purchasedHints?.[me.id]??0):undefined,

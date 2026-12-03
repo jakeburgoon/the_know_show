@@ -1,3 +1,7 @@
+# v1.17.0 — Stage 3, Refinement 9 (testing update)
+
+Compact host curation, stable Host Controls overlay, shorter presentations and nine-second instructions, responsive question controls, shared nonadjacent Final Word letter reveals, clearer word spacing and visible closing actions. Install over cumulative Refinement 8 on testing only. No SQL. 212 engine, 126 UI source-contract and 9 audio tests pass; strict game types pass. Full Next.js build and live Preview validation pending. See `V117_STAGE3_REFINEMENT_9.md`.
+
 # v1.17.0 — Stage 3, Refinement 8 (cumulative testing update)
 
 Includes all Refinement 7 changes, plus the optional seven-second Round 1 Let’s Play instruction cards and deadline-aligned Clock and Bell fallback with complementary audio gain ramps. Dedicated countdown music overrides the clock. Install directly over Refinement 6 on testing only. No SQL. 209 engine, 123 UI source-contract and 9 audio tests pass; strict game TypeScript and changed UI syntax pass. Full Vercel build and live device/audio verification pending. See `V117_STAGE3_REFINEMENT_8.md`.

@@ -24,13 +24,13 @@ test('host pairing is visible outside additional settings, preserves player cred
  const pair=room.indexOf('<details className="ks-lobby-pair ks-lobby-host-pair">');
  assert.ok(room.indexOf('</details>',extras)<pair);
  assert.match(room,/if\(paired\)\{setSetupStep\(SETUP_STEPS\)/);
- assert.match(room,/setTab\(\(paired\|\|returningToHost\|\|savedTab==='host'\)&&h\?'host':p\?'player':h\?'host':'player'\)/);assert.match(room,/FloatingWindow title="Host Controls" onClose=\{\(\)=>switchTab\('player'\)\}/);assert.match(room,/role==='spectator'&&view.phase!=='lobby'&&hostToken/);
+ assert.match(room,/setTab\(\(paired\|\|returningToHost\|\|savedTab==='host'\)&&h\?'host':p\?'player':h\?'host':'player'\)/);assert.match(room,/FloatingWindow title="Host Controls" onClose=\{closeHostPanel\}/);assert.match(room,/role==='spectator'&&view.phase!=='lobby'&&hostToken/);
  assert.match(room,/if\(p\)localStorage.setItem\(`knowshow:\$\{code\}:player`,p\)/);
 });
 
 test('a host command made from player view does not replace the private player view',()=>{
  assert.match(room,/if\(actingToken===authToken\)\{if\(d.revision>=lastRev.current\)/);
- assert.match(room,/else\{void refresh\(\);\}\s*onResult/);
+ assert.match(room,/else\{if\(actingToken===hostToken&&d.role\?\.kind===\x27host\x27\)setHostSnapshot[\s\S]*?void refresh\(\);\}\s*onResult/);
 });
 test('new private pairing links use fragments, and old query links remain supported',()=>{
  assert.match(room,/fragment.get\('hostToken'\)\|\|query.get\('hostToken'\)/);

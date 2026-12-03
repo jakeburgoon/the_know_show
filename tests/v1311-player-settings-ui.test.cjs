@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const room=fs.readFileSync('src/components/ShowRoom.tsx','utf8');
 test('answer-format review waits for host role and targets the first actionable request',()=>{
  assert.match(room,/setFocusFormatReview\(true\);switchTab\('host'\)/);
- assert.match(room,/if\(!focusFormatReview\|\|!isHost\)return/);
+ assert.match(room,/if\(!focusFormatReview\|\|!panelView\)return/);
  assert.match(room,/formatReviewTargetRef\.current;if\(target\)\{target\.focus\(\{preventScroll:true\}\);target\.scrollIntoView/);
  assert.match(room,/ref=\{i===0\?formatReviewTargetRef:undefined\} tabIndex=\{-1\}/);
  assert.match(room,/Current: \{formatLabel\(p\.choiceAccess\)\} · Requested: \{formatLabel\(p\.pendingChoiceAccess\)\}/);
@@ -13,8 +13,8 @@ test('dispute review targets entire question review panel for both regular and f
  assert.equal((room.match(/ref=\{disputeTargetRef\} tabIndex=\{-1\}/g)||[]).length,2);
  assert.match(room,/view.results.prompt/);assert.match(room,/view.final\?\.prompt/);
  assert.match(room,/autoReturnFromDispute\.current=true;setFocusFormatReview\(false\);setFocusDispute\(true\);switchTab\('host'\)/);
- assert.match(room,/if\(!focusDispute\|\|!isHost\)return/);
- assert.match(room,/if\(!disputes\.length\)\{setFocusDispute\(false\);return;\}/);
+ assert.match(room,/if\(!focusDispute\|\|!panelView\)return/);
+ assert.match(room,/if\(!panelDisputes\.length\)\{setFocusDispute\(false\);return;\}/);
 });
 test('joined-player lobby has names and current format without score or legacy hints',()=>{
  const green=fs.readFileSync('src/components/GreenRoom.tsx','utf8');assert.match(room,/<GreenRoomWelcome view=\{view\} meId=/);assert.match(green,/Waiting for the host to start the show/);assert.match(green,/view\.players\.map\(p=>/);
