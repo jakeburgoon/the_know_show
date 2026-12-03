@@ -1,3 +1,7 @@
+# v1.17.0 — Stage 3, Refinement 10 (testing update)
+
+Oxford Blue variegated halftone board/draft backgrounds, cream/tan print value tiles, one-time blank-back flip, revised pre-question card, Carattere stage announcements, cream answer reveal, compact question-tool status labels and album-art sizing fix. Install over Refinement 9 on testing only. No SQL. 217 engine/transition, 130 UI and 9 audio tests pass; strict game types pass. Full Vercel build and live device validation pending. See `V117_STAGE3_REFINEMENT_10.md`.
+
 # v1.17.0 — Stage 3, Refinement 9 (testing update)
 
 Compact host curation, stable Host Controls overlay, shorter presentations and nine-second instructions, responsive question controls, shared nonadjacent Final Word letter reveals, clearer word spacing and visible closing actions. Install over cumulative Refinement 8 on testing only. No SQL. 212 engine, 126 UI source-contract and 9 audio tests pass; strict game types pass. Full Next.js build and live Preview validation pending. See `V117_STAGE3_REFINEMENT_9.md`.

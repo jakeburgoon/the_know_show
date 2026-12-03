@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Lobster&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Carattere&display=swap');
 :root {--ink:#17252c;--text:#253640;--muted:#6a7a81;--deep:#142932;--deep2:#203d44;--teal:#116c67;--aqua:#b6ede0;--mint:#d8f2e6;--coral:#fcaa80;--cream:#f8f6ee;--paper:#fffefa;--line:#d9e1dd;--shadow:0 14px 55px rgba(21,53,55,.08)}
 * {box-sizing:border-box} html {scroll-behavior:smooth} body {margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',system-ui,-apple-system,sans-serif} button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:'DM Sans',system-ui,-apple-system,sans-serif;letter-spacing:-.035em}h2{font-size:clamp(1.6rem,3vw,2.3rem)}p{line-height:1.6}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e69b63;outline-offset:3px}
 .site-header,.room-header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:26px 0}.brand-mini{display:flex;align-items:center;gap:12px;font-family:'DM Sans',system-ui,-apple-system,sans-serif;font-size:17px;font-weight:800;letter-spacing:.045em;white-space:nowrap}.logo-mark{display:inline-grid;place-items:center;width:37px;height:37px;background:var(--deep);color:#fff;border-radius:12px;font-weight:700;font-size:23px;position:relative;line-height:1}.logo-mark span{font-size:12px;color:var(--coral);position:absolute;right:3px;top:3px}.edition,.eyebrow,.small-cap{font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--teal)}.edition{color:var(--muted)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--coral);margin-right:6px}
@@ -1597,7 +1597,7 @@ body{background:var(--ks-cream)}
 @media(max-width:600px){.ks-r8-instruction-title .ks-r6-rays{width:22px}.ks-r8-instruction-title .ks-r6-letsplay{padding-inline:12px;font-size:clamp(25px,8vw,38px)}}
 
 /* Stage 3 / Refinement 9: compact presentation, readable controls and stable closing layout. */
-.ks-r6-stage .ks-r6-kicker,.ks-r6-stage .ks-r6-tagline,.ks-r6-stage .ks-r6-line{font-family:'Lobster','DM Sans',system-ui,sans-serif;font-weight:400;letter-spacing:0;line-height:1.15}
+.ks-r6-stage .ks-r6-kicker,.ks-r6-stage .ks-r6-tagline,.ks-r6-stage .ks-r6-line{font-family:'Carattere','DM Sans',system-ui,sans-serif;font-weight:400;letter-spacing:0;line-height:1.15}
 .ks-r6-stage-logo>img{width:min(66%,480px)}
 .ks-r6-stage .ks-r6-points.ks-r8-instruction-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin:0;max-width:920px}
 .ks-r6-points.ks-r8-instruction-grid article>div{display:grid;grid-template-columns:1fr;place-items:center;text-align:center;padding:clamp(10px,2vw,24px)}
@@ -1641,3 +1641,90 @@ body{background:var(--ks-cream)}
 
 /* Clear the remaining muted light-blue balance text on the cream cards. */
 .ks-finaldecision .ks-finaldecision-balance strong small{color:#405d70!important}
+
+/* Refinement 10 — Oxford print system. All experimental color/texture rules live here.
+   Changing the two texture variables to none removes the dots without layout changes.
+   Board/draft only: the landing page, timed questions, curtain and soundtrack stay unchanged. */
+:root{
+ --ks-oxford:#b4c6d3;
+ --ks-oxford-print:url('/stage/oxford-halftone.svg');
+ --ks-cream-print:url('/stage/cream-halftone.svg');
+ --ks-script:'Carattere',Georgia,serif;
+}
+body:has(main.v2phone.ks-brand-play),body:has(main.v2tv:is(.ks-tv-board-phase,.ks-tv-draft-compact)),
+.v2phone.ks-brand-play,.v2tv.ks-tv-board-phase,.v2tv.ks-tv-draft-compact{
+ background-color:var(--ks-oxford);background-image:var(--ks-oxford-print);background-size:320px 320px;background-repeat:repeat;
+}
+.ks-oxford-panel{background-color:var(--ks-oxford);background-image:var(--ks-oxford-print);background-size:320px 320px;background-repeat:repeat;border:3px solid var(--ks-navy);border-radius:16px;color:var(--ks-navy);position:relative;min-width:0}
+.ks-r10-script{font-family:var(--ks-script);font-weight:400;letter-spacing:0;line-height:1.12}
+/* Only large display headings get an outline. Paint stroke behind the fill, not across it. */
+.ks-r10-outlined{color:#fff!important;font-weight:850;letter-spacing:.018em;-webkit-text-stroke:1.5px var(--ks-navy);paint-order:stroke fill;text-shadow:0 0 .3px var(--ks-navy)}
+.ks-r10-overlap{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 24px);border:2px solid var(--ks-gold-edge);border-radius:999px;background:var(--ks-navy);color:#fff;font:800 clamp(15px,1.6vw,23px)/1.2 'DM Sans',sans-serif;padding:5px 17px;text-align:center;letter-spacing:0;z-index:2;white-space:normal}
+/* Shared category-only intro. The clock/prompt preview is still a separate screen. */
+.v2phone .ks-r10-intro,.v2tv .ks-r10-intro{margin:22px auto 12px;padding:clamp(28px,4vw,52px) clamp(12px,4vw,48px) clamp(20px,3vw,34px);width:100%;max-width:1280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2vh,24px);text-align:center;overflow:visible;box-shadow:var(--ks-elevation);border:4px solid var(--ks-navy)}
+.ks-r10-intro h2{font-size:clamp(29px,4.3vw,60px);line-height:1.13;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.ks-r10-intro-points{background:var(--ks-cream);border:3px solid var(--ks-gold-edge);border-radius:14px;color:var(--ks-navy);width:clamp(130px,20vw,240px);padding:8px 15px;display:grid;justify-items:center;line-height:1.1;gap:5px}
+.ks-r10-intro-points strong{width:100%;padding-bottom:6px;border-bottom:1px solid var(--ks-gold-edge);font-size:clamp(20px,2.6vw,34px)}
+.ks-r10-intro-points b{font-size:clamp(42px,5.5vw,76px);font-weight:900}.ks-r10-intro-points small{font-size:clamp(11px,1.1vw,15px);font-weight:800;letter-spacing:.08em}
+.ks-r10-intro p{font-size:clamp(27px,3.7vw,49px);margin:0;color:var(--ks-navy);text-wrap:balance}
+.v2tv.ks-phase-intro:has(.ks-r10-intro){background:var(--ks-cream);color:var(--ks-navy)}
+.v2tv.ks-phase-intro:has(.ks-r10-intro) .v2tvmain{background:transparent;border:0;box-shadow:none;padding:0;min-height:0;justify-content:flex-start}
+.v2tv.ks-phase-intro:has(.ks-r10-intro) .v2tvhead{color:var(--ks-navy);border:0}
+.v2tv.ks-phase-intro:has(.ks-r10-intro) .v2tvhead>span{display:none}
+/* Draft: keep the eight original cards, their selected states and the sidebar intact. */
+.ks-compact-draft .v2drafthero.ks-oxford-panel{background-color:var(--ks-oxford);background-image:var(--ks-oxford-print);border:3px solid var(--ks-navy);color:var(--ks-navy);position:relative;overflow:visible;margin-top:12px;padding-top:22px}
+.ks-compact-draft .v2drafthero .v2draftkicker.ks-r10-overlap{color:#fff;font-size:clamp(14px,1.25vw,18px);letter-spacing:0}
+.ks-compact-draft .v2drafthero h1.ks-r10-outlined{font-size:clamp(26px,3vw,43px);line-height:1.15}
+.ks-compact-draft .v2draftprogress strong,.ks-compact-draft .ks-ballot-count{color:var(--ks-navy)}
+.ks-compact-draft .v2draftturn strong.ks-r10-script{font-size:clamp(22px,2.4vw,35px);font-weight:400}
+.v2tv.ks-tv-draft-compact .ks-tv-draft-heading.ks-oxford-panel{padding:8px 12px}.ks-tv-draft-heading .ks-draft-chooser{font-family:var(--ks-script);font-weight:400;color:var(--ks-navy)}
+/* Gold turn strip: outlined round label, navy script chooser. */
+.ks-brand-play .v2boardcard .v2boardheading .ks-board-round.ks-r10-outlined,.ks-board-turn .ks-board-round.ks-r10-outlined{color:#fff!important;letter-spacing:.015em;font-size:clamp(17px,2vw,30px);-webkit-text-stroke:1.3px var(--ks-navy);paint-order:stroke fill}
+.ks-brand-play .v2boardcard .v2boardheading h2.ks-r10-script,.ks-board-turn .ks-r10-script{font-family:var(--ks-script);font-weight:400;font-size:clamp(22px,2.8vw,40px);line-height:1.12;color:var(--ks-navy);min-width:0;overflow-wrap:anywhere}
+.ks-brand-play .v2boardcard .v2boardheading,.ks-board-turn{border-color:var(--ks-navy)}
+/* Gold separator and muted tan dots on the original question-value tiles only. */
+.ks-round-board .v2tile,.v2tv .ks-round-board.ks-tv-gameboard .v2tile,.v2phone .ks-round-board .v2tile{
+ background-color:var(--ks-cream)!important;background-image:var(--ks-cream-print)!important;background-size:320px 320px!important;grid-template-rows:auto auto;justify-items:stretch;place-content:stretch;align-content:center;overflow:hidden;perspective:600px;
+}
+.ks-round-board .v2tile .ks-tile-difficulty,.v2tv .ks-round-board.ks-tv-gameboard .v2tile .ks-tile-difficulty{display:block;align-self:center;text-align:center;width:100%;padding:0 1px 3px;border-bottom:1px solid var(--ks-gold-edge);z-index:1}
+.ks-round-board .v2tile .ks-tile-value{position:relative;text-align:center;z-index:1}
+.ks-round-board .v2tile:not(:disabled):hover,.v2tv .ks-round-board.ks-tv-gameboard .v2tile:not(:disabled):hover{background-color:#f6dc99!important;background-image:var(--ks-cream-print)!important}
+.ks-round-board .v2tile.used,.v2tv .ks-round-board.ks-tv-gameboard .v2tile.used,.v2phone .ks-round-board .v2tile.used{background:var(--ks-navy)!important;border-color:var(--ks-gold-edge)!important;opacity:1;cursor:default}
+.v2tile.used>.ks-tile-difficulty,.v2tile.used>.ks-tile-value{visibility:hidden}
+/* No content is selectable during the flip; the authoritative used flag never changes. */
+.ks-round-board .v2tile.ks-tile-flipping{animation:ks-r10-tile-flip .65s ease-in-out .10s both;transform-origin:center}
+.ks-round-board .v2tile.ks-tile-flipping::before{content:'';position:absolute;inset:0;background:var(--ks-cream) var(--ks-cream-print) repeat;animation:ks-r10-front-hide .65s step-end .10s both;pointer-events:none}
+.ks-round-board .v2tile.ks-tile-flipping>.ks-tile-difficulty,.ks-round-board .v2tile.ks-tile-flipping>.ks-tile-value{color:var(--ks-navy);visibility:visible;animation:ks-r10-front-hide .65s step-end .10s both}
+@keyframes ks-r10-tile-flip{0%{transform:perspective(600px) rotateY(0)}50%{transform:perspective(600px) rotateY(90deg)}50.01%{transform:perspective(600px) rotateY(-90deg)}100%{transform:perspective(600px) rotateY(0)}}
+@keyframes ks-r10-front-hide{0%{opacity:1}50%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ks-round-board .v2tile.ks-tile-flipping,.ks-round-board .v2tile.ks-tile-flipping::before,.ks-round-board .v2tile.ks-tile-flipping>.ks-tile-difficulty,.ks-round-board .v2tile.ks-tile-flipping>.ks-tile-value{animation:none!important}.ks-round-board .v2tile.ks-tile-flipping::before,.ks-round-board .v2tile.ks-tile-flipping>.ks-tile-difficulty,.ks-round-board .v2tile.ks-tile-flipping>.ks-tile-value{visibility:hidden!important}}
+/* Featured category introduction and Final Word assistance: local panels, not a full reskin. */
+.ks-r9-featured-intro.ks-oxford-panel{padding:10px 12px}.ks-r9-featured-intro>strong.ks-r10-outlined{display:block;font-size:clamp(23px,2.6vw,30px);line-height:1.2}
+.ks-finaldecision .ks-finaldecision-section.ks-r10-assistance{background-color:var(--ks-oxford);background-image:var(--ks-oxford-print);border:3px solid var(--ks-navy);padding:24px 12px 12px;position:relative;margin-top:12px;overflow:visible}
+.ks-finaldecision .ks-finaldecision-section.ks-r10-assistance h3.ks-r10-overlap{color:#fff!important;margin:0!important;font-size:clamp(16px,2vw,22px);line-height:1.2}
+.ks-finaldecision .ks-r10-assistance>p,.ks-finaldecision .ks-r10-assistance .ks-finaldecision-cost{color:var(--ks-navy)!important}
+.ks-finaldecision .ks-r10-assistance .ks-finalhint-tile{background:var(--ks-cream);border-color:var(--ks-gold-edge);color:var(--ks-navy)}
+.ks-finaldecision .ks-r10-assistance .ks-finalhint-tile small{color:var(--ks-navy)}
+.ks-finaldecision .ks-r10-assistance .ks-finalhint-tile.purchased{background:var(--ks-gold);color:var(--ks-navy)}
+/* Floating stage announcements, no lines inside capsules or other panels. */
+.ks-r6-stage :is(.ks-r6-kicker,.ks-r6-tagline,.ks-r6-line,.ks-r10-floating){font-family:var(--ks-script);font-weight:400;font-size:clamp(31px,5vw,76px);line-height:1.12;letter-spacing:0;color:#fffdf6!important;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,24px);width:100%;max-width:1050px;text-align:center;text-wrap:balance;border:0;padding:0;background:none;box-shadow:none;border-radius:0}
+.ks-r6-stage :is(.ks-r6-kicker,.ks-r6-tagline,.ks-r6-line,.ks-r10-floating)::before,.ks-r6-stage :is(.ks-r6-kicker,.ks-r6-tagline,.ks-r6-line,.ks-r10-floating)::after{content:'';height:1px;background:#fffdf6;flex:1 1 38px;min-width:12px;max-width:110px}
+.ks-r6-stage .ks-r10-floating{font-size:clamp(23px,3vw,45px)}
+.ks-r6-stage .ks-r6-answer{background:var(--ks-cream);color:var(--ks-navy)!important}
+/* Only the inline art trigger: keep enlarged-art dialog and queue thumbnails unchanged. */
+.ks-native-nowplaying>button.ks-r10-cover-button{padding:0!important;gap:0;overflow:hidden;line-height:0;border:1px solid var(--ks-gold-edge);border-radius:9px;flex:0 0 auto;background:transparent!important;min-height:0;min-width:0}
+.ks-native-nowplaying>button.ks-r10-cover-button>img{display:block;aspect-ratio:1;object-fit:cover;height:auto;margin:0;border-radius:inherit;flex:none}
+.ks-phone-question .ks-question-tool small .ks-r10-tool-status{display:inline;color:var(--ks-gold);font-weight:700;white-space:nowrap}
+.ks-r10-tool-status::before{content:' · '}
+@media(max-width:700px){
+ .ks-phone-question .ks-question-tool small .ks-r10-tool-status{display:block}.ks-r10-tool-status::before{content:none}
+ .ks-round-board .v2tile .ks-tile-difficulty{padding-bottom:2px;line-height:1.1}
+ .ks-r6-stage :is(.ks-r6-kicker,.ks-r6-tagline,.ks-r6-line){font-size:clamp(30px,7vw,48px)}
+ .ks-r6-stage .ks-r10-floating{font-size:clamp(24px,5.5vw,34px)}
+ .ks-compact-draft .v2drafthero h1.ks-r10-outlined{font-size:clamp(23px,6vw,32px)}
+ .ks-brand-play .v2boardcard .v2boardheading h2.ks-r10-script{font-size:clamp(21px,5.5vw,30px)}
+}
+/* Override legacy phase cards explicitly so both phone and shared display use the same print. */
+.v2phone .ks-r10-intro,.v2tv .ks-r10-intro{background-color:var(--ks-oxford);background-image:var(--ks-oxford-print);background-size:320px 320px;color:var(--ks-navy)}
+.ks-r10-intro .ks-r10-overlap{color:#fff}
+.v2board:not(.ks-round-board) .v2tile.used{background:var(--ks-navy)!important;border-color:var(--ks-gold-edge)!important;opacity:1}
