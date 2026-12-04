@@ -1,3 +1,7 @@
+# v1.17.0 — Stage 3, Refinement 11 (testing update)
+
+Patua One headings, warm corner-halftone point tiles, directional raised rims, cream draft header, full-width board and bottom rail on wide devices, larger stage script. Install over Refinement 10 on testing only. No SQL. 363 automated tests pass; full Vercel build and live device checks pending. See `V117_STAGE3_REFINEMENT_11.md`.
+
 # v1.17.0 — Stage 3, Refinement 10 (testing update)
 
 Oxford Blue variegated halftone board/draft backgrounds, cream/tan print value tiles, one-time blank-back flip, revised pre-question card, Carattere stage announcements, cream answer reveal, compact question-tool status labels and album-art sizing fix. Install over Refinement 9 on testing only. No SQL. 217 engine/transition, 130 UI and 9 audio tests pass; strict game types pass. Full Vercel build and live device validation pending. See `V117_STAGE3_REFINEMENT_10.md`.

@@ -314,3 +314,7 @@ The app remembers recent categories and questions within a host browser and reco
 
 - Famous Landmarks: 12 regular questions and one Final Word, all visual.
 - Flags of the World: Hard tier adjusted toward recognizable countries for better playtesting calibration.
+
+
+### Stage 3 Refinement 11 (testing)
+See `V117_STAGE3_REFINEMENT_11.md` for install, visual changes and verification. Apply over Refinement 10.
