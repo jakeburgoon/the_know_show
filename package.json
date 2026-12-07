@@ -15,7 +15,8 @@
     "prebuild": "node scripts/library-sync.cjs --check-live",
     "test:audio": "tsc --module commonjs --moduleResolution node --target es2022 --outDir .audio-build --skipLibCheck --esModuleInterop --resolveJsonModule src/lib/native-soundtrack.ts src/lib/live-audio.ts && node --test tests/v117-soundtrack.test.cjs tests/v117-audio-transport.test.cjs",
     "test:metadata": "tsc --strict --skipLibCheck --module commonjs --target es2022 --outDir .metadata-build src/lib/content-metadata.ts && node --test tests/content-metadata.test.cjs",
-    "test:content-library": "tsc --strict --skipLibCheck --module commonjs --moduleResolution node --target es2022 --esModuleInterop --resolveJsonModule --outDir .content-build src/lib/category-planning.ts src/lib/metadata-management.ts src/lib/category-consolidation.ts && node --test tests/content-library-bundle2.test.cjs"
+    "test:content-library": "tsc --strict --skipLibCheck --module commonjs --moduleResolution node --target es2022 --esModuleInterop --resolveJsonModule --outDir .content-build src/lib/category-planning.ts src/lib/metadata-management.ts src/lib/category-consolidation.ts && node --test tests/content-library-bundle2.test.cjs",
+    "test:blueprints": "tsc --strict --skipLibCheck --module commonjs --target es2022 --outDir .blueprint-build src/lib/blueprint.ts src/lib/category-planning.ts src/lib/content-metadata.ts && node --test tests/content-library-bundle3.test.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.0",

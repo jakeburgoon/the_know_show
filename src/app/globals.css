@@ -1936,3 +1936,22 @@ body:has(main.v2phone.ks-brand-play),body:has(main.v2tv:is(.ks-tv-board-phase,.k
 @media(min-width:900px) and (min-height:720px){.ks-dev-split-workspace>.ks-dev-sidebar{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}}
 @media(max-width:899px){.ks-dev-split-workspace{grid-template-columns:minmax(0,1fr)}.ks-dev-browser-list{max-height:340px}.ks-dev-sidebar .ks-dev-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.ks-dev-sidebar .ks-dev-filters{grid-template-columns:minmax(0,1fr)}.ks-feedback-detail button+button{margin:6px 0 0}}
+
+/* Bundle 3: editorial workspace only. */
+.ks-dev .ks-length-warning{color:#a42c27;font-weight:600;}
+.ks-dev .ks-category-player-preview{border:2px solid #d0a650;border-radius:10px;background:#f8f0e1;color:#102e44;padding:14px;display:grid;gap:8px;text-align:center;min-height:100px;align-content:center;margin:8px 0 16px;overflow-wrap:anywhere;}
+.ks-dev .ks-category-player-preview strong{font-size:1.2rem;}
+.ks-dev .ks-blueprint-depth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.ks-dev .ks-blueprint-depth>div{display:grid;gap:5px;padding:10px;border:1px solid #dbcbaa;border-radius:8px;background:#f8f0e1;min-width:0;}
+.ks-dev .ks-blueprint-table-wrap{overflow-x:auto;max-width:100%;}
+.ks-dev .ks-blueprint-table{border-collapse:collapse;width:100%;font-size:.85rem;}
+.ks-dev .ks-blueprint-table th,.ks-dev .ks-blueprint-table td{border:1px solid #ddcfb3;text-align:left;vertical-align:top;padding:6px;}
+.ks-dev .ks-blueprint-table td input{width:100%;min-width:65px;margin:4px 0;}
+.ks-dev .ks-blueprint-table td small,.ks-dev .ks-blueprint-table td span{display:block;}
+.ks-dev .ks-editorial-characteristics{margin:16px 0;border-top:1px solid #ddcfb3;padding-top:12px;}
+.ks-dev .ks-characteristic-field{display:grid;gap:4px;margin-bottom:12px;}
+.ks-dev .ks-editorial-multi{display:flex;flex-wrap:wrap;gap:6px 12px;}
+.ks-dev .ks-editorial-category-options{max-height:240px;overflow:auto;display:grid;gap:4px;padding:8px;}
+.ks-dev .ks-editorial-preview-list{display:grid;gap:4px;max-height:180px;overflow:auto;overflow-wrap:anywhere;}
+.ks-dev .ks-bulk-classification{margin:10px 0;}
+@media(max-width:700px){.ks-dev .ks-blueprint-depth{grid-template-columns:repeat(2,minmax(0,1fr));}}

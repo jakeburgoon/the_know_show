@@ -4,7 +4,7 @@ export type MetadataKind=typeof metadataKinds[number];
 export type MetadataScope='question'|'category';
 export type MetadataValue=string|string[]|number|boolean;
 export type MetadataOption={id:string;label:string;archived:boolean;sortOrder:number};
-export type MetadataVariable={id:string;label:string;scope:MetadataScope;kind:MetadataKind;filterable:boolean;archived:boolean;sortOrder:number;options:MetadataOption[]};
+export type MetadataVariable={id:string;label:string;scope:MetadataScope;kind:MetadataKind;filterable:boolean;archived:boolean;sortOrder:number;options:MetadataOption[];categoryIds?:string[]};
 export type MetadataAssignment={scope:MetadataScope;subjectId:string;variableId:string;value:MetadataValue};
 export type MetadataRegistry={schemaVersion:1;variables:MetadataVariable[]};
 export const validMetadataId=(v:unknown):v is string=>typeof v==='string'&&/^[a-z][a-z0-9-]{0,79}$/.test(v);
@@ -24,7 +24,9 @@ export function parseMetadataRegistry(input:unknown):MetadataRegistry{
   const optionIds=new Set<string>();
   const options:MetadataOption[]=v.options.map(rawOption=>{const o=record(rawOption),key=id(o.id);if(optionIds.has(key))throw Error('Duplicate option ID.');optionIds.add(key);return {id:key,label:label(o.label),archived:bool(o.archived),sortOrder:order(o.sortOrder)};});
   if(v.kind!=='choice'&&v.kind!=='multi-choice'&&options.length)throw Error('Only choice variables may have options.');
-  return {id:key,label:label(v.label),scope:v.scope,kind:v.kind as MetadataKind,filterable:bool(v.filterable),archived:bool(v.archived),sortOrder:order(v.sortOrder),options:options.sort((a,b)=>a.sortOrder-b.sortOrder||a.id.localeCompare(b.id))};
+  if(v.categoryIds!==undefined&&(!Array.isArray(v.categoryIds)||v.categoryIds.length>500||v.categoryIds.some(x=>!validSubjectId(x))))throw Error('Invalid category restrictions.');
+  const categoryIds=[...new Set((v.categoryIds??[]) as string[])].sort();
+  return {...(categoryIds.length?{categoryIds}:{}),id:key,label:label(v.label),scope:v.scope,kind:v.kind as MetadataKind,filterable:bool(v.filterable),archived:bool(v.archived),sortOrder:order(v.sortOrder),options:options.sort((a,b)=>a.sortOrder-b.sortOrder||a.id.localeCompare(b.id))};
  });
  return {schemaVersion:1,variables:variables.sort((a,b)=>a.sortOrder-b.sortOrder||a.id.localeCompare(b.id))};
 }
