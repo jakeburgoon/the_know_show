@@ -1872,3 +1872,11 @@ body:has(main.v2phone.ks-brand-play),body:has(main.v2tv:is(.ks-tv-board-phase,.k
 }
 .ks-round-board .v2tile.used{background-image:none!important}
 .ks-r10-intro .ks-r11-intro-core{min-width:min(100%,clamp(200px,26vw,420px))}
+
+/* Content Library Bundle 2: private developer workspaces only. */
+.ks-editorial-lab fieldset{border:1px solid #dfd1b8;border-radius:10px;margin:14px 0 0;padding:14px;min-width:0;display:grid;gap:12px;}
+.ks-editorial-lab legend{font-weight:700;padding:0 6px;}
+.ks-editorial-lab label input:not([type=checkbox]),.ks-editorial-lab label select,.ks-editorial-lab label textarea,.ks-editorial-lab .ks-dev-actions input{color:#142941;background:#fff;border:1px solid #cfc2a9;border-radius:7px;padding:8px 10px;max-width:100%;min-width:0;font:inherit;}
+.ks-editorial-lab textarea{min-height:82px;resize:vertical;}
+.ks-editorial-lab label.ks-editorial-check{display:flex;flex-direction:row;align-items:center;gap:7px;font-weight:500;}
+.ks-editorial-lab label.ks-editorial-check input{width:16px;height:16px;accent-color:#b18e4a;}

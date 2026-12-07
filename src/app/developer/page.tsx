@@ -3,7 +3,8 @@ import QuestionVisual from '@/components/QuestionVisual';
 import DeveloperPlaytest from '@/components/DeveloperPlaytest';
 import {recentlyPublishedEntries,type LatestRevision} from '@/lib/recent-revisions';
 import {eligibleForPlaytest} from '@/lib/playtest';
-import CategoryAvailability from '@/components/CategoryAvailability';
+import CategoryLab from '@/components/CategoryLab';
+import VariableLab from '@/components/VariableLab';
 import QuestionEditor,{type EditorTarget,type QuestionDraft} from '@/components/QuestionEditor';
 import type {LibraryRecord,Kind} from '@/lib/library-model';
 import ExposureDashboard from '@/components/ExposureDashboard';
@@ -15,7 +16,7 @@ import type {QuestionImage} from '@/lib/questions';
 import {SUPER_CATEGORIES,tagNames} from '@/lib/category-taxonomy';
 import {isCorrectForQuestion} from '@/lib/answer-matching';
 
-type DevSection='feedback'|'lab'|'categories'|'exposure';
+type DevSection='feedback'|'lab'|'categories'|'variables'|'exposure';
 type LabDifficulty='all'|'easy'|'medium'|'hard'|'final';
 type LabSurface='phone'|'tv';
 type LabAnswerMode='written'|'choices';
@@ -50,6 +51,8 @@ export default function DeveloperPage(){
  const [auth,setAuth]=useState<'loading'|'login'|'yes'|'disabled'>('loading'),[password,setPassword]=useState(''),[rows,setRows]=useState<FeedbackRow[]>([]),[count,setCount]=useState(0),[filter,setFilter]=useState('all'),[status,setStatus]=useState('unresolved'),[question,setQuestion]=useState(''),[offset,setOffset]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(''),[refresh,setRefresh]=useState(0);
  const [LAB_ENTRIES,setLabEntries]=useState<LabEntry[]>([]),[ALL_CATEGORY_OPTIONS,setCategoryOptions]=useState<{id:string;name:string;tags:string[]}[]>([]),[labError,setLabError]=useState(''),[labLoading,setLabLoading]=useState(false);
  const [section,setSection]=useState<DevSection>('feedback');
+ const [editorialDirty,setEditorialDirty]=useState(false);
+ function switchSection(next:DevSection){if(next===section)return;if(editorialDirty&&!window.confirm('Leave this tool and discard unsaved editorial changes?'))return;setEditorialDirty(false);setSection(next);}
  const [editor,setEditor]=useState<EditorTarget|null>(null),[drafts,setDrafts]=useState<QuestionDraft[]>([]),[libraryNotice,setLibraryNotice]=useState(''),[labRefresh,setLabRefresh]=useState(0),[labEnabled,setLabEnabled]=useState('all');
  const [labView,setLabView]=useState<'all'|'revised'>('all');
  const [labListLimit,setLabListLimit]=useState(250);
@@ -147,6 +150,6 @@ export default function DeveloperPage(){
  </div></>;}
  
  return <main className="ks-dev"><header><img src="/know-show-logo.png" alt="The Know Show"/><div><small>PRIVATE · DEVELOPER</small><h1>Developer dashboard</h1></div>{auth==='yes'&&<button onClick={()=>void logout()}>Sign out</button>}</header>
- {auth==='loading'?<p>Checking sign-in…</p>:auth==='disabled'?<p>Configure DEVELOPER_PASSWORD (at least 24 characters) in the server environment to enable the developer dashboard.</p>:auth==='login'?<form className="ks-dev-card" onSubmit={e=>{e.preventDefault();void login();}}><h2>Developer sign-in</h2><label>Private password<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label><button disabled={busy||!password}>Sign in</button></form>:<><nav className="ks-dev-tabs" aria-label="Developer sections"><button className={section==='feedback'?'is-active':''} onClick={()=>setSection('feedback')}>Feedback dashboard</button><button className={section==='lab'?'is-active':''} onClick={()=>setSection('lab')}>Question Lab</button><button className={section==='categories'?'is-active':''} onClick={()=>setSection('categories')}>Category availability</button><button className={section==='exposure'?'is-active':''} onClick={()=>setSection('exposure')}>Show &amp; question statistics</button><a className="ks-dev-audio-link" href="/music-test">Soundtrack Lab ↗</a></nav>{section==='feedback'?renderFeedback():section==='lab'?renderQuestionLab():section==='exposure'?<ExposureDashboard onUnauthorized={()=>setAuth('login')}/>:<CategoryAvailability onUnauthorized={()=>setAuth('login')}/>}{error&&<p className="ks-feedback-error" role="alert">{error}</p>}</>}
+ {auth==='loading'?<p>Checking sign-in…</p>:auth==='disabled'?<p>Configure DEVELOPER_PASSWORD (at least 24 characters) in the server environment to enable the developer dashboard.</p>:auth==='login'?<form className="ks-dev-card" onSubmit={e=>{e.preventDefault();void login();}}><h2>Developer sign-in</h2><label>Private password<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label><button disabled={busy||!password}>Sign in</button></form>:<><nav className="ks-dev-tabs" aria-label="Developer sections"><button className={section==='feedback'?'is-active':''} onClick={()=>switchSection('feedback')}>Feedback dashboard</button><button className={section==='lab'?'is-active':''} onClick={()=>switchSection('lab')}>Question Lab</button><button className={section==='categories'?'is-active':''} onClick={()=>switchSection('categories')}>Category Lab</button><button className={section==='variables'?'is-active':''} onClick={()=>switchSection('variables')}>Variable Lab</button><button className={section==='exposure'?'is-active':''} onClick={()=>switchSection('exposure')}>Show &amp; question statistics</button><a className="ks-dev-audio-link" href="/music-test">Soundtrack Lab ↗</a></nav>{section==='feedback'?renderFeedback():section==='lab'?renderQuestionLab():section==='exposure'?<ExposureDashboard onUnauthorized={()=>setAuth('login')}/>:section==='variables'?<VariableLab onDirtyChange={setEditorialDirty} onUnauthorized={()=>setAuth('login')}/>:<CategoryLab onDirtyChange={setEditorialDirty} onUnauthorized={()=>setAuth('login')} onQuestions={id=>{resetLabFilters();setLabCategory(id);setLabView('all');setEditor(null);setSelectedKey('');setReportedKey(null);setLabScrollPending(false);setSection('lab');}}/>}{error&&<p className="ks-feedback-error" role="alert">{error}</p>}</>}
  </main>;
 }

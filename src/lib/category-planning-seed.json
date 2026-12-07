@@ -1,0 +1,4326 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    {
+      "id": "space",
+      "name": "Across the Universe",
+      "description": "Planets, stars, space missions, and mysteries of the universe.",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-target",
+      "mergeTarget": "",
+      "notes": "Proposed consolidation; review source questions, descriptions and duplicate content before approval.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "animals",
+      "name": "Creature Features",
+      "description": "Animal traits, unusual behaviors, and surprising adaptations.",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-target",
+      "mergeTarget": "",
+      "notes": "Proposed consolidation; review source questions, descriptions and duplicate content before approval.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "world",
+      "name": "Map Quest",
+      "description": "Countries, capitals, continents, and surprising geography.",
+      "scope": "",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "world_geography",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "words",
+      "name": "Word Wizardry",
+      "description": "Vocabulary, word meanings, punctuation, and language puzzles.",
+      "scope": "",
+      "topics": [
+        "literature",
+        "puzzles"
+      ],
+      "primaryTopic": "literature",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "history",
+      "name": "History in a Hurry",
+      "description": "People, events, and important turning points from the past.",
+      "scope": "",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "redistribute",
+      "mergeTarget": "",
+      "notes": "Redistribute into U.S. History and World History.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "science",
+      "name": "Physical Science",
+      "description": "Everyday science, experiments, and scientific ideas.",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-target",
+      "mergeTarget": "",
+      "notes": "Proposed consolidation; review source questions, descriptions and duplicate content before approval.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "food",
+      "name": "Food for Thought",
+      "description": "Ingredients, dishes, cooking methods, and kitchen know-how.",
+      "scope": "",
+      "topics": [
+        "everyday"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-target",
+      "mergeTarget": "",
+      "notes": "Proposed consolidation; review source questions, descriptions and duplicate content before approval.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "movies",
+      "name": "Screen Time",
+      "description": "Movies, TV shows, and recognizable fictional characters.",
+      "scope": "",
+      "topics": [
+        "entertainment"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "movies_tv",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "music",
+      "name": "Sound Check",
+      "description": "Musical instruments, terms, composers, and traditions.",
+      "scope": "",
+      "topics": [
+        "entertainment"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "music_classic",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "math",
+      "name": "Number Crunch",
+      "description": "Arithmetic, number patterns, and a little logical thinking.",
+      "scope": "",
+      "topics": [
+        "puzzles",
+        "science"
+      ],
+      "primaryTopic": "puzzles",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "sports",
+      "name": "Game On",
+      "description": "Sports rules, equipment, terminology, and traditions.",
+      "scope": "",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "sports_classic",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "books",
+      "name": "Book Nook",
+      "description": "Books, authors, and fictional characters across genres.",
+      "scope": "",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-target",
+      "mergeTarget": "",
+      "notes": "Proposed consolidation; review source questions, descriptions and duplicate content before approval.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "nature",
+      "name": "Weather & Climate",
+      "description": "Weather, habitats, ecosystems, and the natural world.",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "rename",
+      "mergeTarget": "",
+      "notes": "Proposed rename; review content scope.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "tech",
+      "name": "Tech Trek",
+      "description": "Computers, digital systems, inventions, and tech vocabulary.",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-target",
+      "mergeTarget": "",
+      "notes": "Proposed consolidation; review source questions, descriptions and duplicate content before approval.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "body",
+      "name": "Body Shop",
+      "description": "Bones, organs, and how the human body works.",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "myths",
+      "name": "Myth Behaving",
+      "description": "Gods, heroes, and legends from mythologies around the world.",
+      "scope": "",
+      "topics": [
+        "literature",
+        "geography"
+      ],
+      "primaryTopic": "literature",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "colors",
+      "name": "A World of Color",
+      "description": "Colors in art, science, nature, and everyday language.",
+      "scope": "",
+      "topics": [
+        "everyday",
+        "science"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "rename",
+      "mergeTarget": "",
+      "notes": "Proposed rename; review content scope.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "landmarks",
+      "name": "Picture This Place",
+      "description": "Famous buildings, monuments, and places around the world.",
+      "scope": "",
+      "topics": [
+        "geography",
+        "history"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "redistribute",
+      "mergeTarget": "",
+      "notes": "Redistribute text-based questions into geography; retain photographic landmarks.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "three",
+      "name": "Three Clues, One Answer",
+      "description": "Use three different clues to work out a single answer.",
+      "scope": "",
+      "topics": [
+        "puzzles",
+        "everyday"
+      ],
+      "primaryTopic": "puzzles",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "rhyme",
+      "name": "Rhyme Time",
+      "description": "Find a word that matches both a definition and a rhyme.",
+      "scope": "",
+      "topics": [
+        "puzzles",
+        "literature"
+      ],
+      "primaryTopic": "puzzles",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "misleading",
+      "name": "Wait, What?",
+      "description": "Trick questions, careful wording, and surprising logic.",
+      "scope": "",
+      "topics": [
+        "puzzles",
+        "everyday"
+      ],
+      "primaryTopic": "puzzles",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "inventions",
+      "name": "Who Thought of That?",
+      "description": "Inventions, inventors, and the origins of familiar tools.",
+      "scope": "",
+      "topics": [
+        "science",
+        "history",
+        "everyday"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "usa",
+      "name": "Across America",
+      "description": "U.S. states, landmarks, national symbols, and regional facts.",
+      "scope": "",
+      "topics": [
+        "geography",
+        "history"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-target",
+      "mergeTarget": "",
+      "notes": "Proposed consolidation; review source questions, descriptions and duplicate content before approval.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "oceans",
+      "name": "Deep Blue",
+      "description": "Oceans, marine creatures, and life underwater.",
+      "scope": "",
+      "topics": [
+        "science",
+        "geography"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "games",
+      "name": "Game Night",
+      "description": "Board games, card games, and classic puzzles.",
+      "scope": "",
+      "topics": [
+        "sports",
+        "puzzles"
+      ],
+      "primaryTopic": "sports",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "earth",
+      "name": "Planet Earth",
+      "description": "Rocks, landforms, volcanoes, and Earth systems.",
+      "scope": "",
+      "topics": [
+        "science",
+        "geography"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "literally",
+      "name": "Literally Speaking",
+      "description": "Common sayings, idioms, and wordplay about everyday things.",
+      "scope": "",
+      "topics": [
+        "literature",
+        "puzzles"
+      ],
+      "primaryTopic": "literature",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "counting",
+      "name": "Count On It",
+      "description": "Quantities, quick counts, and familiar numbers.",
+      "scope": "",
+      "topics": [
+        "puzzles",
+        "science",
+        "everyday"
+      ],
+      "primaryTopic": "puzzles",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "classroom",
+      "name": "Back to School",
+      "description": "A surprise mix of facts from different school subjects.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "everyday"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        8,
+        9
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "us_geography",
+      "name": "U.S. Geography",
+      "description": "States, cities, regions and landmarks",
+      "scope": "",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "usa",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "world_geography",
+      "name": "World Geography",
+      "description": "Countries, capitals, rivers and landforms",
+      "scope": "",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-target",
+      "mergeTarget": "",
+      "notes": "Proposed consolidation; review source questions, descriptions and duplicate content before approval.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "us_history",
+      "name": "U.S. History",
+      "description": "People and events across U.S. history",
+      "scope": "",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "world_history",
+      "name": "World History",
+      "description": "Major eras and events across regions",
+      "scope": "",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "biology",
+      "name": "Biology",
+      "description": "Plants, animals, cells and ecosystems",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "chemistry",
+      "name": "Chemistry",
+      "description": "Elements, molecules and chemical reactions",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "science",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "physics",
+      "name": "Physics",
+      "description": "Motion, light, electricity and forces",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "science",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "astronomy",
+      "name": "Astronomy",
+      "description": "Solar System and the wider universe",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "space",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "sports_classic",
+      "name": "Sports",
+      "description": "Rules, teams, events and terminology",
+      "scope": "",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-target",
+      "mergeTarget": "",
+      "notes": "Proposed consolidation; review source questions, descriptions and duplicate content before approval.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "movies_tv",
+      "name": "Movies & TV",
+      "description": "Film, television and notable characters",
+      "scope": "",
+      "topics": [
+        "entertainment"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-target",
+      "mergeTarget": "",
+      "notes": "Proposed consolidation; review source questions, descriptions and duplicate content before approval.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "music_classic",
+      "name": "Music",
+      "description": "Instruments, styles and music history",
+      "scope": "",
+      "topics": [
+        "entertainment"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-target",
+      "mergeTarget": "",
+      "notes": "Proposed consolidation; review source questions, descriptions and duplicate content before approval.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "literature",
+      "name": "Literature",
+      "description": "Books, authors, genres and characters",
+      "scope": "",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "books",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "food_classic",
+      "name": "Food & Drink",
+      "description": "Ingredients, dishes and cooking techniques",
+      "scope": "",
+      "topics": [
+        "everyday"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "food",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "art_classic",
+      "name": "Art",
+      "description": "Artists, art media and famous works",
+      "scope": "",
+      "topics": [
+        "entertainment"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "technology_classic",
+      "name": "Technology",
+      "description": "Computing, communications and digital concepts",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "tech",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "animals_classic",
+      "name": "Animals",
+      "description": "Animal biology and classification",
+      "scope": "",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "merge-source",
+      "mergeTarget": "animals",
+      "notes": "Proposed source; existing gameplay and questions retained until an approved move.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "thanksgiving",
+      "name": "Thanksgiving Traditions",
+      "description": "Feasts, parades, people, and the history behind the American holiday.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "history",
+        "everyday",
+        "geography"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        11
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "christmas-movies",
+      "name": "Christmas Movies",
+      "description": "Beloved holiday films, characters, casts, and cinema classics.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "entertainment"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        11,
+        12
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "christmas-music",
+      "name": "Christmas Music",
+      "description": "Holiday hits, carols, composers, and festive recordings.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "entertainment"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        11,
+        12
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "winter-holidays",
+      "name": "Winter Holidays",
+      "description": "Hanukkah, Kwanzaa, Lucia Day, and celebrations across cultures.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "geography"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        1,
+        2,
+        12
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "winter-traditions",
+      "name": "Winter Traditions",
+      "description": "Wintertime customs, cozy rituals, ice, snow, and cold-weather curiosities.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "geography",
+        "everyday"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        1,
+        2
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "winter-olympics",
+      "name": "Winter Olympics",
+      "description": "Cold-weather sports, iconic venues, medalists, and Olympic history.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "sports",
+        "history"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "special-event",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "new-years",
+      "name": "New Year Traditions",
+      "description": "Countdowns, calendars, songs, and New Year customs around the world.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "geography",
+        "everyday"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        1,
+        12
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "veterans-military",
+      "name": "Veterans Day & Military Traditions",
+      "description": "Service branches, commemorations, and military customs.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "history"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        11
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "native-american",
+      "name": "Native American History & Culture",
+      "description": "Indigenous nations, history, languages, innovations, and living traditions.",
+      "scope": "",
+      "topics": [
+        "history",
+        "seasonal",
+        "geography"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "Proposed year-round; November emphasis.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "harvest-time",
+      "name": "Harvest Time",
+      "description": "Farming, fall crops, and harvest celebrations around the world.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "everyday",
+        "science",
+        "geography"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "college-football",
+      "name": "College Football Traditions",
+      "description": "Rivalry games, mascots, trophies, and beloved game-day rituals.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "sports"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "The Wide World of Sports",
+      "status": "existing",
+      "disposition": "reserve-expansion",
+      "mergeTarget": "",
+      "notes": "Provisional expansion reservation; no change to live availability.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "villains",
+      "name": "Villains We Love to Hate",
+      "description": "Memorable antagonists from books, movies, television, and comics.",
+      "scope": "",
+      "topics": [
+        "entertainment",
+        "literature"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "celebrities",
+      "name": "Celebrity Spotlight",
+      "description": "Well-known performers, actors, and cultural icons across generations.",
+      "scope": "",
+      "topics": [
+        "entertainment"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "video-games",
+      "name": "Video Game Vault",
+      "description": "Game characters, iconic franchises, consoles, and video-game history.",
+      "scope": "",
+      "topics": [
+        "sports",
+        "entertainment"
+      ],
+      "primaryTopic": "sports",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "brands",
+      "name": "Brands & Slogans",
+      "description": "Advertising catchphrases, company histories, products, and brand identities.",
+      "scope": "",
+      "topics": [
+        "everyday",
+        "entertainment",
+        "history"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "sci-fi",
+      "name": "Sci-Fi Worlds",
+      "description": "Futuristic worlds and characters from science-fiction books, films, and television.",
+      "scope": "",
+      "topics": [
+        "entertainment",
+        "literature"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "fantasy",
+      "name": "Fantasy Realms",
+      "description": "Wizards, enchanted worlds, mythical creatures, and fantasy fiction.",
+      "scope": "",
+      "topics": [
+        "literature",
+        "entertainment"
+      ],
+      "primaryTopic": "literature",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "toys",
+      "name": "The Toy Box",
+      "description": "Classic toys, childhood crazes, famous playthings, and their inventions.",
+      "scope": "",
+      "topics": [
+        "everyday",
+        "sports",
+        "entertainment"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "presidents",
+      "name": "Hail to the Chief",
+      "description": "U.S. presidents, White House traditions, elections, and historic firsts.",
+      "scope": "",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "wars",
+      "name": "Wars & Turning Points",
+      "description": "Battles, conflicts, alliances, and military turning points in world history.",
+      "scope": "",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "reconsider",
+      "mergeTarget": "",
+      "notes": "Wars & Turning Points: reconsider or replace; preserve useful questions.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "headlines",
+      "name": "Extra! Extra!",
+      "description": "Identify historic events from original newspaper-style headlines.",
+      "scope": "",
+      "topics": [
+        "history",
+        "puzzles"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "connections",
+      "name": "Connect the Dots",
+      "description": "Find a shared identity, theme, or category linking three clues.",
+      "scope": "",
+      "topics": [
+        "puzzles",
+        "everyday"
+      ],
+      "primaryTopic": "puzzles",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "before-after",
+      "name": "Before & After",
+      "description": "Blend two recognizable titles or phrases by sharing their overlapping word.",
+      "scope": "",
+      "topics": [
+        "puzzles",
+        "literature",
+        "entertainment"
+      ],
+      "primaryTopic": "puzzles",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "undone",
+      "name": "Un-Done!",
+      "description": "Vocabulary challenges in which every answer begins with the letters UN.",
+      "scope": "",
+      "topics": [
+        "puzzles",
+        "literature"
+      ],
+      "primaryTopic": "puzzles",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "no-show",
+      "name": "The No-Show!",
+      "description": "Famous disappearances, cancellations, unbuilt plans, and things that never quite happened.",
+      "scope": "",
+      "topics": [
+        "everyday",
+        "history",
+        "entertainment"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "christmas-lore",
+      "name": "Christmas Legends & Lore",
+      "description": "Santa origins, holiday folklore, decorations, and surprising Christmas traditions.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "literature",
+        "geography"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Christmas",
+      "status": "existing",
+      "disposition": "reserve-expansion",
+      "mergeTarget": "",
+      "notes": "Provisional expansion reservation; no change to live availability.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "creepy-creatures",
+      "name": "Creepy Creatures",
+      "description": "Famous monsters, supernatural beings, cryptids, and spooky folklore.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "literature"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        9,
+        10
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "finish-that-lyric",
+      "name": "Finish That Lyric!",
+      "description": "Complete missing words from traditional songs and classic standards.",
+      "scope": "",
+      "topics": [
+        "entertainment",
+        "puzzles"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "christmas-sing-along",
+      "name": "Christmas Sing-Along",
+      "description": "Complete the lyrics of familiar Christmas songs and traditional carols.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "entertainment",
+        "puzzles"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        12
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "flags-world",
+      "name": "Flags of the World",
+      "description": "Identify countries from their national flags. Every question includes an image.",
+      "scope": "",
+      "topics": [
+        "visual",
+        "geography"
+      ],
+      "primaryTopic": "visual",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "famous-landmarks",
+      "name": "Picture This: Famous Landmarks",
+      "description": "Identify famous human-made landmarks from real photographs around the world.",
+      "scope": "",
+      "topics": [
+        "visual",
+        "geography",
+        "history"
+      ],
+      "primaryTopic": "visual",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "classic-movie-posters",
+      "name": "Name That Movie: Classic Posters",
+      "description": "Identify classic films from vintage movie posters with their titles concealed.",
+      "scope": "",
+      "topics": [
+        "visual",
+        "entertainment"
+      ],
+      "primaryTopic": "visual",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "picture-this-animals",
+      "name": "Picture This: Animals",
+      "description": "Identify distinctive animals from real photographs.",
+      "scope": "",
+      "topics": [
+        "visual",
+        "science"
+      ],
+      "primaryTopic": "visual",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "christmas-movie-scenes",
+      "name": "Name That Movie: Christmas Classics",
+      "description": "Identify holiday films and beloved Christmas specials from memorable but less obvious scenes.",
+      "scope": "",
+      "topics": [
+        "seasonal",
+        "visual",
+        "entertainment"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        12
+      ],
+      "expansion": "",
+      "status": "existing",
+      "disposition": "retain",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "Bundled category; December 1 working inventory"
+    },
+    {
+      "id": "plan-map-quest",
+      "name": "Map Quest",
+      "description": "",
+      "scope": "Maps, outlines, borders, routes and spatial reasoning; not text-only geography.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-peaks-valleys",
+      "name": "Peaks & Valleys",
+      "description": "",
+      "scope": "Mountains, valleys, deserts, plateaus and landforms.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-waterways-of-the-world",
+      "name": "Waterways of the World",
+      "description": "",
+      "scope": "Rivers, oceans, lakes, seas, canals, straits, waterfalls.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-world-religions",
+      "name": "World Religions",
+      "description": "",
+      "scope": "Neutral comparative traditions, texts, symbols, beliefs, places and history.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-money-around-the-world",
+      "name": "Money Around the World",
+      "description": "",
+      "scope": "Currencies, symbols, banknotes, coins and monetary traditions; distinct from finance.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-nations-governments",
+      "name": "Nations & Governments",
+      "description": "",
+      "scope": "Comparative political systems, monarchies and international institutions.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-customs-cultures",
+      "name": "Customs & Cultures",
+      "description": "",
+      "scope": "Languages, etiquette, clothing, food and cultural traditions.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-world-cities",
+      "name": "World Cities",
+      "description": "",
+      "scope": "Capitals, major cities and defining features.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-islands-archipelagos",
+      "name": "Islands & Archipelagos",
+      "description": "",
+      "scope": "Compare against landforms and landmarks.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-natural-wonders",
+      "name": "Natural Wonders",
+      "description": "",
+      "scope": "Compare against landforms and visual landmarks.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-cryptids-legends",
+      "name": "Cryptids & Legends",
+      "description": "",
+      "scope": "Purported creatures and folklore; distinguish from real animals, mythology and Creepy Creatures; Standard or Halloween.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-medieval-world",
+      "name": "The Medieval World",
+      "description": "",
+      "scope": "Castles, kingdoms, medieval life, religion, trade, inventions and society.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-power-revolution",
+      "name": "Power & Revolution",
+      "description": "",
+      "scope": "Combine Plots & Power / Revolutions & Rebellions; upheavals, coups, conspiracies, independence and historical assassinations; Famous Assassinations is an alternative scope.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-rise-fall-of-empires",
+      "name": "Rise & Fall of Empires",
+      "description": "",
+      "scope": "Formation, expansion and decline; ancient specifics may belong in Ancient Worlds.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-historys-turning-points",
+      "name": "History’s Turning Points",
+      "description": "",
+      "scope": "Alternative to Wars & Turning Points.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-how-government-works",
+      "name": "How Government Works",
+      "description": "",
+      "scope": "Institutions, constitutional powers, branches, checks and balances.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-politics-elections",
+      "name": "Politics & Elections",
+      "description": "",
+      "scope": "Civic processes, Electoral College, voting history, parties and campaigns; factual/nonpartisan. Could merge into Civics & Citizenship.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-everyday-life-in-history",
+      "name": "Everyday Life in History",
+      "description": "",
+      "scope": "Daily life, work, travel, communication and entertainment through time.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-secret-societies",
+      "name": "Secret Societies",
+      "description": "",
+      "scope": "Documented organizations; compare other crime candidates.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-heists-hoaxes",
+      "name": "Heists & Hoaxes",
+      "description": "",
+      "scope": "Theft, fraud and hoaxes; non-operational, documented context.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-crime-punishment",
+      "name": "Crime & Punishment",
+      "description": "",
+      "scope": "Trials and justice; avoid graphic or sensational material.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-criminal-minds",
+      "name": "Criminal Minds",
+      "description": "",
+      "scope": "Investigations and famous cases; consider combining or reserving.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-comics-graphic-novels",
+      "name": "Comics & Graphic Novels",
+      "description": "",
+      "scope": "Strips, manga, creators; also Literature.",
+      "topics": [
+        "entertainment"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-on-stage",
+      "name": "On Stage",
+      "description": "",
+      "scope": "Theater, musicals, opera.",
+      "topics": [
+        "entertainment"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-behind-the-scenes",
+      "name": "Behind the Scenes",
+      "description": "",
+      "scope": "Film, animation, effects, production.",
+      "topics": [
+        "entertainment"
+      ],
+      "primaryTopic": "entertainment",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-sports-legends",
+      "name": "Sports Legends",
+      "description": "",
+      "scope": "Athletes and accomplishments.",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-unusual-sports",
+      "name": "Unusual Sports",
+      "description": "",
+      "scope": "Less common sports.",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-outdoor-adventures",
+      "name": "Outdoor Adventures",
+      "description": "",
+      "scope": "Outdoor recreation; compare seasonal outdoors.",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-sporting-life",
+      "name": "The Sporting Life",
+      "description": "",
+      "scope": "Compare with Sports and sport-specific expansion.",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-whats-the-word",
+      "name": "What’s the Word?",
+      "description": "",
+      "scope": "Engaging vocabulary, context clues, definitions, synonyms.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-word-origins",
+      "name": "Word Origins",
+      "description": "",
+      "scope": "Etymology.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-lost-in-translation-languages-of-the-world",
+      "name": "Lost in Translation / Languages of the World",
+      "description": "",
+      "scope": "Languages and translation.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-once-upon-a-time",
+      "name": "Once Upon a Time",
+      "description": "",
+      "scope": "Fairy tales and folktales.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-whodunit",
+      "name": "Whodunit?",
+      "description": "",
+      "scope": "Fictional mysteries and deduction.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-art-of-investigation",
+      "name": "The Art of Investigation",
+      "description": "",
+      "scope": "Forensics, evidence and fictional deduction.",
+      "topics": [
+        "science"
+      ],
+      "primaryTopic": "science",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-money-matters",
+      "name": "Money Matters",
+      "description": "",
+      "scope": "Personal finance.",
+      "topics": [
+        "everyday"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-big-business",
+      "name": "Big Business",
+      "description": "",
+      "scope": "Companies, entrepreneurs and industries; separate from Brands & Slogans.",
+      "topics": [
+        "everyday"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-economics-in-action",
+      "name": "Economics in Action",
+      "description": "",
+      "scope": "Supply/demand, inflation, trade, decisions.",
+      "topics": [
+        "everyday"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-whats-it-made-of",
+      "name": "What’s It Made Of?",
+      "description": "",
+      "scope": "Materials and composition.",
+      "topics": [
+        "everyday"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-around-the-house",
+      "name": "Around the House",
+      "description": "",
+      "scope": "Everyday household knowledge.",
+      "topics": [
+        "everyday"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-everyday-mysteries",
+      "name": "Everyday Mysteries",
+      "description": "",
+      "scope": "Explanations of familiar phenomena.",
+      "topics": [
+        "everyday"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-unexplained",
+      "name": "The Unexplained",
+      "description": "",
+      "scope": "Documented historical/scientific mysteries; distinguish fact and speculation.",
+      "topics": [
+        "everyday"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-believe-it-or-not",
+      "name": "Believe It or Not!",
+      "description": "",
+      "scope": "Surprising verifiable facts; review branding.",
+      "topics": [
+        "everyday"
+      ],
+      "primaryTopic": "everyday",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-picture-this-works-of-art",
+      "name": "Picture This: Works of Art",
+      "description": "",
+      "scope": "Visual artwork identification; rights review.",
+      "topics": [
+        "visual"
+      ],
+      "primaryTopic": "visual",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-picture-this-cartoon-characters",
+      "name": "Picture This: Cartoon Characters",
+      "description": "",
+      "scope": "Visual character identification; rights review.",
+      "topics": [
+        "visual"
+      ],
+      "primaryTopic": "visual",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-picture-this-what-is-it",
+      "name": "Picture This: What Is It?",
+      "description": "",
+      "scope": "Close-ups and unusual angles.",
+      "topics": [
+        "visual"
+      ],
+      "primaryTopic": "visual",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-picture-this-plants",
+      "name": "Picture This: Plants",
+      "description": "",
+      "scope": "Visual plant identification.",
+      "topics": [
+        "visual"
+      ],
+      "primaryTopic": "visual",
+      "availability": "year-round",
+      "months": [],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-picture-this-winter-wonderland",
+      "name": "Picture This: Winter Wonderland",
+      "description": "",
+      "scope": "Winter locations, snow-covered landmarks, winter phenomena",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        1,
+        2
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-love-friendship",
+      "name": "Love & Friendship",
+      "description": "",
+      "scope": "Famous couples/friends, traditions, literature and entertainment",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        2
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-luck-of-the-irish",
+      "name": "The Luck of the Irish",
+      "description": "",
+      "scope": "Irish history, culture, music, folklore and traditions",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        3
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-spring-celebrations",
+      "name": "Spring Celebrations",
+      "description": "",
+      "scope": "Spring festivals and traditions; variable dates",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        3,
+        4
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-signs-of-spring",
+      "name": "Signs of Spring",
+      "description": "",
+      "scope": "Nature, weather and life cycles",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        3,
+        4,
+        5
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-great-outdoors",
+      "name": "The Great Outdoors",
+      "description": "",
+      "scope": "Camping, hiking, fishing, recreation",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        4,
+        5
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-take-me-out-to-the-ballgame",
+      "name": "Take Me Out to the Ballgame",
+      "description": "",
+      "scope": "Baseball, teams, rules, stadiums and traditions",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-summer-fun",
+      "name": "Summer Fun",
+      "description": "",
+      "scope": "Summer activities, food, entertainment and customs",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        6,
+        7,
+        8
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-picture-this-summer-vacation",
+      "name": "Picture This: Summer Vacation",
+      "description": "",
+      "scope": "Vacation destinations and attractions",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        6,
+        7,
+        8
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-stars-stripes",
+      "name": "Stars & Stripes",
+      "description": "",
+      "scope": "Independence, founding and national symbols",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        6,
+        7
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-fairs-festivals-fireworks",
+      "name": "Fairs, Festivals & Fireworks",
+      "description": "",
+      "scope": "Fairs, rides, foods and celebrations",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        7,
+        8,
+        9
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-halloween-movies",
+      "name": "Halloween Movies",
+      "description": "",
+      "scope": "Family-friendly spooky movies and classic monsters",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "seasonal",
+      "months": [
+        9,
+        10
+      ],
+      "expansion": "",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-christmas-christmas-around-the-world",
+      "name": "Christmas Around the World",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Christmas",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-christmas-in-the-kitchen",
+      "name": "In the Kitchen",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Christmas",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-christmas-literature",
+      "name": "Literature",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Christmas",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-christmas-christmas-story",
+      "name": "Christmas Story",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Christmas",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-christmas-toys-under-the-tree",
+      "name": "Toys Under the Tree",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Christmas",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-christmas-history-of-christmas",
+      "name": "History of Christmas",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Christmas",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-christmas-tv-christmas",
+      "name": "TV Christmas",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Christmas",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-christmas-christmas-wordplay",
+      "name": "Christmas Wordplay",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Christmas",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-halloween-halloween-candy",
+      "name": "Halloween Candy",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Halloween",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-halloween-scary-stories",
+      "name": "Scary Stories",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Halloween",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-halloween-creepy-creatures-cryptids-legends",
+      "name": "Creepy Creatures / Cryptids & Legends",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Halloween",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-halloween-haunted-places",
+      "name": "Haunted Places",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Halloween",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-halloween-classic-monsters",
+      "name": "Classic Monsters",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Halloween",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-halloween-costume-party",
+      "name": "Costume Party",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Halloween",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-halloween-spooky-music",
+      "name": "Spooky Music",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Halloween",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-halloween-movie-monsters",
+      "name": "Movie Monsters",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Halloween",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-halloween-trick-or-trivia",
+      "name": "Trick or Trivia",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Halloween",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-halloween-witchcraft-wizardry",
+      "name": "Witchcraft & Wizardry",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Halloween",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-holidays-celebrations-global-festivals",
+      "name": "Global Festivals",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Holidays & Celebrations",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-holidays-celebrations-holiday-foods",
+      "name": "Holiday Foods",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Holidays & Celebrations",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-holidays-celebrations-calendars",
+      "name": "Calendars",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Holidays & Celebrations",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-holidays-celebrations-national-celebrations",
+      "name": "National Celebrations",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Holidays & Celebrations",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-holidays-celebrations-spring-traditions",
+      "name": "Spring Traditions",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Holidays & Celebrations",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-holidays-celebrations-regional-customs",
+      "name": "Regional Customs",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "seasonal"
+      ],
+      "primaryTopic": "seasonal",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Holidays & Celebrations",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-ancient-worlds-greece-rome",
+      "name": "Greece & Rome",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Ancient Worlds",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-ancient-worlds-ancient-egypt",
+      "name": "Ancient Egypt",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Ancient Worlds",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-ancient-worlds-lost-civilizations",
+      "name": "Lost Civilizations",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Ancient Worlds",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-ancient-worlds-ancient-history",
+      "name": "Ancient History",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Ancient Worlds",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-ancient-worlds-gods-mythology-religion-in-the-ancient-world",
+      "name": "Gods & Mythology / Religion in the Ancient World",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Ancient Worlds",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-ancient-worlds-ancient-literature",
+      "name": "Ancient Literature",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Ancient Worlds",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-ancient-worlds-ancient-inventions",
+      "name": "Ancient Inventions",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Ancient Worlds",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-ancient-worlds-life-in-the-ancient-world",
+      "name": "Life in the Ancient World",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Ancient Worlds",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-ancient-worlds-picture-this-ancient-wonders",
+      "name": "Picture This: Ancient Wonders",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Ancient Worlds",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-ancient-worlds-name-that-movie-ancient-times",
+      "name": "Name That Movie: Ancient Times",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Ancient Worlds",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-wide-world-of-sports-football",
+      "name": "Football",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "The Wide World of Sports",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-wide-world-of-sports-baseball-softball",
+      "name": "Baseball / Softball",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "The Wide World of Sports",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-wide-world-of-sports-basketball",
+      "name": "Basketball",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "The Wide World of Sports",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-wide-world-of-sports-soccer",
+      "name": "Soccer",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "The Wide World of Sports",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-wide-world-of-sports-olympics",
+      "name": "Olympics",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "The Wide World of Sports",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-wide-world-of-sports-courts-courses-tracks",
+      "name": "Courts / Courses / Tracks",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "The Wide World of Sports",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-the-wide-world-of-sports-visual-sports",
+      "name": "Visual Sports",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "sports"
+      ],
+      "primaryTopic": "sports",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "The Wide World of Sports",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-through-the-decades-the-1940s",
+      "name": "The 1940s",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Through the Decades",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-through-the-decades-the-1950s",
+      "name": "The 1950s",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Through the Decades",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-through-the-decades-the-1960s",
+      "name": "The 1960s",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Through the Decades",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-through-the-decades-the-1970s",
+      "name": "The 1970s",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Through the Decades",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-through-the-decades-the-1980s",
+      "name": "The 1980s",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Through the Decades",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-through-the-decades-the-1990s",
+      "name": "The 1990s",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Through the Decades",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-through-the-decades-the-2000s",
+      "name": "The 2000s",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Through the Decades",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-through-the-decades-the-2010s",
+      "name": "The 2010s",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Through the Decades",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-through-the-decades-the-2020s",
+      "name": "The 2020s",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "history"
+      ],
+      "primaryTopic": "history",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Through the Decades",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-bible-trivia-in-the-beginning",
+      "name": "In the Beginning",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Bible Trivia",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-bible-trivia-kings-judges-prophets",
+      "name": "Kings, Judges & Prophets",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Bible Trivia",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-bible-trivia-people-of-the-bible",
+      "name": "People of the Bible",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Bible Trivia",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-bible-trivia-life-of-jesus",
+      "name": "Life of Jesus",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Bible Trivia",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-bible-trivia-parables-miracles",
+      "name": "Parables & Miracles",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Bible Trivia",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-bible-trivia-acts-early-church",
+      "name": "Acts & Early Church",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Bible Trivia",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-bible-trivia-books",
+      "name": "Books",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Bible Trivia",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-bible-trivia-biblical-places",
+      "name": "Biblical Places",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Bible Trivia",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-bible-trivia-finish-that-verse",
+      "name": "Finish That Verse",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "literature"
+      ],
+      "primaryTopic": "literature",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "Bible Trivia",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-world-explorer-world-traveler-europe",
+      "name": "Europe",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "World Explorer / World Traveler",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-world-explorer-world-traveler-asia",
+      "name": "Asia",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "World Explorer / World Traveler",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-world-explorer-world-traveler-africa",
+      "name": "Africa",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "World Explorer / World Traveler",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-world-explorer-world-traveler-north-america",
+      "name": "North America",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "World Explorer / World Traveler",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-world-explorer-world-traveler-latin-america",
+      "name": "Latin America",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "World Explorer / World Traveler",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-world-explorer-world-traveler-australia-pacific",
+      "name": "Australia / Pacific",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "World Explorer / World Traveler",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-world-explorer-world-traveler-regional-maps",
+      "name": "Regional Maps",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "World Explorer / World Traveler",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-world-explorer-world-traveler-destinations",
+      "name": "Destinations",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "World Explorer / World Traveler",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    },
+    {
+      "id": "plan-world-explorer-world-traveler-customs",
+      "name": "Customs",
+      "description": "",
+      "scope": "Illustrative expansion candidate; refine scope and resolve overlap before selection.",
+      "topics": [
+        "geography"
+      ],
+      "primaryTopic": "geography",
+      "availability": "expansion",
+      "months": [],
+      "expansion": "World Explorer / World Traveler",
+      "status": "proposed",
+      "disposition": "candidate",
+      "mergeTarget": "",
+      "notes": "Not a final nine-category allocation; no entitlement assignment.",
+      "artwork": null,
+      "categoryType": "",
+      "source": "December 1 roadmap candidate (retained December 6)"
+    }
+  ],
+  "expansions": [
+    {
+      "name": "Christmas",
+      "status": "priority"
+    },
+    {
+      "name": "Halloween",
+      "status": "priority"
+    },
+    {
+      "name": "Holidays & Celebrations",
+      "status": "priority"
+    },
+    {
+      "name": "Ancient Worlds",
+      "status": "priority"
+    },
+    {
+      "name": "The Wide World of Sports",
+      "status": "priority"
+    },
+    {
+      "name": "Through the Decades",
+      "status": "priority"
+    },
+    {
+      "name": "Bible Trivia",
+      "status": "priority"
+    },
+    {
+      "name": "World Explorer / World Traveler",
+      "status": "priority"
+    },
+    {
+      "name": "The Wild West",
+      "status": "exploratory"
+    },
+    {
+      "name": "At the Movies",
+      "status": "exploratory"
+    },
+    {
+      "name": "Science & Discovery",
+      "status": "exploratory"
+    },
+    {
+      "name": "All About America",
+      "status": "exploratory"
+    },
+    {
+      "name": "Music Through the Ages",
+      "status": "exploratory"
+    },
+    {
+      "name": "Food Around the World",
+      "status": "exploratory"
+    },
+    {
+      "name": "Mysteries/Myths/Mayhem",
+      "status": "exploratory"
+    }
+  ]
+}
