@@ -1,9 +1,10 @@
+import {publicInteraction,gradeInteraction,interactionDuration} from './structured-response';
 import {chooseAvatar,isAvatarId,type AvatarId} from './avatars';
 import {FINAL_LETTER_PRICE,finalLetterLimit,finalLetterSequence,maskPuzzle} from './final-puzzle';
 import {initialAudio,publicAudio,validMusic,isGenre,genreId,setAudioTrack,shuffledGenres,type CountdownMode,type GenreId,type RoomAudio,type MusicAction,type CountdownCue} from './room-soundtrack';
 import {mutateMusic,activeAudioCue,regularAudioDeadline} from './room-soundtrack-server';
 import { randomInt, randomUUID, createHash } from 'node:crypto';
-import { CATEGORIES, CATEGORY_FINALS, currentCatalog, getFinalQuestion, availableCategories, getQuestion, type Category, type FinalQuestion } from './questions';
+import { CATEGORIES, CATEGORY_FINALS, currentCatalog, getFinalQuestion, availableCategories, getQuestion, type Category, type FinalQuestion, type Question } from './questions';
 import {auditSelection,seenCount,type SelectionAudit} from './exposure';
 import {normalize,isCorrect,isCorrectForQuestion} from './answer-matching';
 import {individualCorrectPoints,recallScoring,RECALL_BONUS_RATE} from './playtest';
@@ -55,7 +56,7 @@ export type Action=
  |{type:'set-featured-categories';categoryIds:string[]}
  |{type:'start-draft'}|{type:'draft-category';categoryId:string}
  |{type:'category-ballot';voteId:string;categoryIds:string[]}|{type:'close-category-vote';voteId:string}
- |{type:'open-question';key:string}|{type:'submit-answer';answer:string;doubleTake?:boolean}
+ |{type:'open-question';key:string}|{type:'submit-answer';answer:string;doubleTake?:boolean;key?:string}
  |{type:'save-draft';answer:string;scope:'question'|'final';doubleTake?:boolean;draftContext?:string}
  |{type:'hint';kind:RegularHintKind;key:string}|{type:'pass'}
  |{type:'dispute';questionId?:string}|{type:'feedback-pause';questionId:string}|{type:'resolve-dispute';playerId:string;correct:boolean;questionId?:string}|{type:'dismiss-dispute';playerId:string;questionId?:string}|{type:'skip-question'}
@@ -72,7 +73,8 @@ const roundPoints=(s:GameState,key:string)=>ROUND_VALUES[s.round][Number(key.spl
 export function choicesEnabled(access:ChoiceAccess|undefined,level:number):boolean {
  return access==='all'||(access==='medium-hard'&&level>=1)||(access==='hard'&&level>=2);
 }
-function activeChoices(a:ActiveQuestion,p:Player){return !!a.hintPurchases?.[p.id]?.options||choicesEnabled(a.choiceSnapshot?.[p.id]??p.choiceAccess,Number(a.key.split(':')[1]));}
+function structuredView(q:Question,p:Player){return publicInteraction(q.interaction!,options=>options.sort((a,b)=>createHash('sha256').update(`${q.id}:${p.id}:${a}`).digest('hex').localeCompare(createHash('sha256').update(`${q.id}:${p.id}:${b}`).digest('hex'))));}
+function activeChoices(a:ActiveQuestion,p:Player){if(getQuestion(a.questionId)?.interaction)return false;return !!a.hintPurchases?.[p.id]?.options||choicesEnabled(a.choiceSnapshot?.[p.id]??p.choiceAccess,Number(a.key.split(':')[1]));}
 function answerOptions(answer:string,distractors:string[]|undefined,questionId:string,playerId:string):string[]{
  // All choices are server-authorized and ordered deterministically per player,
  // so polling or switching tabs cannot reshuffle an active question.
@@ -208,7 +210,7 @@ function nextQuestionChoices(s:GameState){
 function everyoneMissed(s:GameState,answers:Record<string,Submission>):boolean {
  return s.players.length>=2&&s.players.every(p=>{
   const submission=answers[p.id];
-  return Boolean(submission&&!submission.correct&&submission.answer.trim()&&submission.answer!=='(no answer)');
+  return Boolean(submission&&!submission.correct&&submission.points<=0&&submission.answer.trim()&&submission.answer!=='(no answer)');
  });
 }
 function closeQuestion(s:GameState,now:number,skipped=false){
@@ -234,6 +236,14 @@ function storeSubmission(s:GameState,p:Player,answer:string,now:number,useDouble
  const a=s.active!,q=getQuestion(a.questionId)!;
  assert(answer.length>0&&answer.length<=200,'Enter an answer (up to 200 characters).');
  assert(!a.answers[p.id],'You already submitted an answer.');
+ if(q.interaction){
+   let result:ReturnType<typeof gradeInteraction>;try{result=gradeInteraction(q.interaction,structuredView(q,p),answer);}catch{throw new GameError('Submit a valid complete response.');}
+   if(useDoubleTake){assert(s.settings.mode==='individual'&&p.doubleTakesRemaining>0,'No Double Takes remaining.');p.doubleTakesRemaining--;}
+   const base=roundPoints(s,a.key),award=(s.settings.mode==='teams'&&a.stealTurn?Math.floor(base/2):base)*(useDoubleTake?2:1);
+   a.answers[p.id]={answer:result.display,at:now,correct:result.correct,points:Math.round(award*result.fraction),baseAward:award,doubleTake:useDoubleTake,hintUsed:false,answerFormat:'choices',assistance:'provided-options',responseMs:Math.max(0,now-(a.startedAt??now)),initialCorrect:result.correct};
+   if(s.settings.mode==='teams'){if(result.fraction>0||a.stealTurn||s.players.length<2)closeQuestion(s,now);else nextSteal(s,now);}else if(s.players.every(pl=>a.answers[pl.id]))closeQuestion(s,now);
+   return;
+ }
  const usesChoices=activeChoices(a,p);
  if(usesChoices)assert(visibleOptions(a,p,q).some(choice=>choice===answer),'Choose one of the displayed answers.');
  const purchases=a.hintPurchases?.[p.id];
@@ -248,7 +258,7 @@ function storeSubmission(s:GameState,p:Player,answer:string,now:number,useDouble
    else nextSteal(s,now);
  }else if(s.players.every(pl=>a.answers[pl.id]))closeQuestion(s,now);
 }
-function nextSteal(s:GameState,now:number){const a=s.active!;a.stealTurn=true;a.stealId=s.players[(s.chooserIndex+1)%s.players.length].id;a.startedAt=now;a.deadlineAt=now+Math.max(10,s.settings.answerSeconds+(s.players.find(p=>p.id===a.stealId)?.bonusTimeSeconds||0))*1000;log(s,`${s.players.find(p=>p.id===a.stealId)!.name} has one chance to steal.`);}
+function nextSteal(s:GameState,now:number){const a=s.active!;a.stealTurn=true;a.stealId=s.players[(s.chooserIndex+1)%s.players.length].id;a.startedAt=now;a.deadlineAt=now+Math.max(10,interactionDuration(getQuestion(a.questionId)?.interaction,s.settings.answerSeconds)+(s.players.find(p=>p.id===a.stealId)?.bonusTimeSeconds||0))*1000;log(s,`${s.players.find(p=>p.id===a.stealId)!.name} has one chance to steal.`);}
 /**
  * Draw from the distinct Final Word bank. A Final Word category must NOT
  * appear anywhere on the board in this show. Prefer unused finales, and when
@@ -315,7 +325,7 @@ export function tick(original:GameState,now=Date.now()):GameState {
  if(original.pausedAt)return original;
  const s:GameState=structuredClone(original);
  if(s.presentation&&now>=s.presentation.endsAt)delete s.presentation;
- if(s.phase==='intro'&&s.active&&now>=s.active.introUntilAt){s.phase='question';s.recentQuestionIds=rememberRecent(s.recentQuestionIds,[s.active.questionId],historyLimit());s.active.startedAt=s.active.introUntilAt;s.active.choiceSnapshot=Object.fromEntries(s.players.map(p=>[p.id,p.choiceAccess??'off']));const p=s.players.find(p=>p.id===s.active?.turnId);s.active.deadlineAt=s.active.introUntilAt+(s.settings.answerSeconds+(s.settings.mode==='teams'?(p?.bonusTimeSeconds||0):0))*1000;}
+ if(s.phase==='intro'&&s.active&&now>=s.active.introUntilAt){s.phase='question';s.recentQuestionIds=rememberRecent(s.recentQuestionIds,[s.active.questionId],historyLimit());s.active.startedAt=s.active.introUntilAt;s.active.choiceSnapshot=Object.fromEntries(s.players.map(p=>[p.id,p.choiceAccess??'off']));const p=s.players.find(p=>p.id===s.active?.turnId);s.active.deadlineAt=s.active.introUntilAt+(interactionDuration(getQuestion(s.active.questionId)?.interaction,s.settings.answerSeconds)+(s.settings.mode==='teams'?(p?.bonusTimeSeconds||0):0))*1000;}
  if(s.phase==='question'&&s.active){const a=s.active;
    if(s.settings.mode==='individual'){
      // The server, not the player's network latency, decides what was in the box at zero.
@@ -482,6 +492,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    assert(action.key===a.key,'That question is no longer open.');
    const due=(a.deadlineAt??0)+(s.settings.mode==='individual'?p.bonusTimeSeconds*1000:0);
    assert(!due||now<due,'Your answer time has expired.');
+   assert(!getQuestion(a.questionId)?.interaction,'Hints are unavailable for this response format.');
    const purchases=(a.hintPurchases??={})[p.id]??{};
    if(action.kind==='options')assert(!activeChoices(a,p),'Answer options are already available.');
    else if(action.kind==='fifty-fifty'){assert(activeChoices(a,p),'Reveal answer options first.');assert(!purchases.fiftyFifty,'Already purchased 50/50.');}
@@ -503,7 +514,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
      const a=s.active;
      if(action.draftContext!==undefined)assert(action.draftContext===`${s.feedbackShowId??s.id}:${s.round}:${a.key}:${a.stealTurn?'steal':'first'}`,'This draft belongs to a previous question.');
      assert(s.settings.mode==='individual'||(a.stealTurn?a.stealId:a.turnId)===p.id,'Not your turn.');
-     assert(!activeChoices(a,p),'This player uses choices.');
+     assert(!getQuestion(a.questionId)?.interaction&&!activeChoices(a,p),'This player uses choices or a structured response.');
      assert(!a.answers[p.id],'Already answered.');
      const due=(a.deadlineAt??0)+(s.settings.mode==='individual'?p.bonusTimeSeconds*1000:0);
      assert(!due||now<=due,'Answer time has expired.');
@@ -521,6 +532,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
  case 'submit-answer':{
    const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='question'&&!!s.active,'Question is not accepting answers.');const a=s.active;
    if(s.settings.mode==='teams')assert((a.stealTurn?a.stealId:a.turnId)===p.id,'It is not your team’s turn.');
+   if(getQuestion(a.questionId)?.interaction)assert(action.key===a.key,'That question is no longer open.');
    const effectiveDeadline=(a.deadlineAt??0)+(s.settings.mode==='individual'?p.bonusTimeSeconds*1000:0);
    assert(!effectiveDeadline||now<=effectiveDeadline,'Your answer time has expired.');
    storeSubmission(s,p,String(action.answer||'').trim(),now,Boolean(action.doubleTake));break;
@@ -551,6 +563,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    host(actor);assert(s.phase==='results'||s.phase==='final-results','No results to review.');assert(!action.questionId||action.questionId===(s.phase==='results'?s.resolution?.questionId:s.final?.id),'That review window has closed.');const p=s.players.find(p=>p.id===action.playerId);assert(p,'Player not found.');
    const r=s.phase==='results'?s.resolution?.answers[p.id]:s.final?.answers[p.id];
    assert(r,'No submitted answer for this player.');
+   assert(s.phase!=='results'||!getQuestion(s.resolution!.questionId)?.interaction,'Structured responses are graded automatically.');
    if(r.correct!==action.correct){r.initialCorrect??=r.correct;r.overturned=true;p.score-=r.points;r.correct=action.correct;
      if(s.phase==='results'){const a=s.resolution!;const base=a.points;r.points=action.correct?(s.settings.mode==='individual'?base*(r.doubleTake?2:1):base):0;
        // A successful written-answer review earns recall, but no speculative speed bonus.
@@ -678,9 +691,11 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    mySubmission:me?s.active.answers[me.id]?.answer:undefined,
    myDraft:me?s.active.drafts?.[me.id]?.answer:undefined,
    myDraftDoubleTake:me?s.active.drafts?.[me.id]?.doubleTake:undefined,
-   myDeadlineAt:me?(s.active.deadlineAt??0)+me.bonusTimeSeconds*1000:undefined,
+   myDeadlineAt:me?(s.active.deadlineAt??0)+(q.interaction&&s.settings.mode==='teams'?0:me.bonusTimeSeconds*1000):undefined,
    myHintPrice:me&&s.settings.answerStyle==='recall'&&!activeChoices(s.active,me)?0:regularHintPrice(roundPoints(s,s.active.key)),
    myHintPurchases:me?s.active.hintPurchases?.[me.id]:undefined,
+   interaction:me&&q.interaction&&(s.settings.mode==='individual'||(s.active.stealTurn?s.active.stealId:s.active.turnId)===me.id)?structuredView(q,me):undefined,
+   responseSeconds:interactionDuration(q.interaction,s.settings.answerSeconds),
    myChoices:(me&&activeChoices(s.active,me)&&(s.settings.mode==='individual'||(s.active.stealTurn?s.active.stealId:s.active.turnId)===me.id))?visibleOptions(s.active,me,q):undefined,
    // Only the purchasing player receives the original four choices after 50/50.
    // myChoices remains the two server-authorized selectable answers.
@@ -688,7 +703,7 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    // Never send the answer before reveal—even to the host, who may also be playing.
    hostAnswer:undefined,
  }:undefined;
- const res=s.phase==='results'&&s.resolution?{...s.resolution,prompt:getQuestion(s.resolution.questionId)?.prompt,image:getQuestion(s.resolution.questionId)?.image,answers:Object.fromEntries(Object.entries(s.resolution.answers).filter(([id])=>actor.kind==='host'||id===me?.id).map(([id,a])=>[id,{...a}]))}:undefined;
+ const res=s.phase==='results'&&s.resolution?{...s.resolution,structured:!!getQuestion(s.resolution.questionId)?.interaction,prompt:getQuestion(s.resolution.questionId)?.prompt,image:getQuestion(s.resolution.questionId)?.image,answers:Object.fromEntries(Object.entries(s.resolution.answers).filter(([id])=>actor.kind==='host'||id===me?.id).map(([id,a])=>[id,{...a}]))}:undefined;
  const finalQ=s.final?getFinalQuestion(s.final.id):undefined;
  const f=s.final&&finalQ?{
    category:finalQ.category,topicPreview:finalQ.topicPreview,prompt:['final-question','final-results','finished'].includes(s.phase)?finalQ.prompt:undefined,

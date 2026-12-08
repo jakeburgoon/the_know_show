@@ -1,3 +1,4 @@
+import {validateInteraction,interactionAnswer} from './structured-response';
 /** Pure library merge/validation shared by server and release tooling. */
 import type {Category,Question,FinalQuestion} from './questions';
 import {hiddenAnswer,letterPositions,type FinalPuzzle} from './final-puzzle';
@@ -22,11 +23,12 @@ export function validateRecord(data:LibraryData,kind:Kind,input:unknown,existing
  const category=data.categories.find(c=>c.id===categoryId);if(!category)throw Error('Choose an existing category.');
  if(existing&&existing.id!==id)throw Error('Question IDs cannot change.');
  const prompt=str(v.prompt,'Question',1500),answer=str(v.answer,'Answer',200);if(!normalize(answer))throw Error('Answer must contain a recognizable word or number.');
+ const interaction=kind==='regular'&&v.interaction!=null?validateInteraction(v.interaction):undefined;
  const aliases=list(v.aliases??[],'Acceptable answers',30),distractors=kind==='regular'?list(v.distractors,'Distractors',3):[];
  const normalized=[answer,...aliases,...distractors].map(normalize);
  if(normalized.some(x=>!x))throw Error('Answer choices must contain recognizable words or numbers.');
  const wrong=distractors.map(normalize),right=[answer,...aliases].map(normalize);
- if(kind==='regular'&&(wrong.length!==3||new Set(wrong).size!==3||wrong.some(x=>right.includes(x))))throw Error('Provide three distinct wrong choices, none matching a correct or acceptable answer.');
+ if(kind==='regular'&&!interaction&&(wrong.length!==3||new Set(wrong).size!==3||wrong.some(x=>right.includes(x))))throw Error('Provide three distinct wrong choices, none matching a correct or acceptable answer.');
  if(typeof v.enabled!=='boolean')throw Error('Choose enabled or disabled.');
  const extraTags=list(v.extraTags??[],'Extra tags',14);if(extraTags.some(t=>!SUPER_CATEGORIES.some(x=>x.id===t)))throw Error('Unknown super-category tag.');
  const common={...existing,id,categoryId,prompt,answer,aliases,distractors,enabled:v.enabled,extraTags:[...new Set(extraTags)]};
@@ -36,8 +38,9 @@ export function validateRecord(data:LibraryData,kind:Kind,input:unknown,existing
  let cleanImage:Question['image'];if(image){const src=str(image.src,'Image path',500),alt=str(image.alt,'Image description',300);if(!/^\/[a-zA-Z0-9_./%-]+$/.test(src)||src.split('/').includes('..')||src.startsWith('//'))throw Error('Image must reference a local game asset.');if(!Number.isInteger(image.width)||!Number.isInteger(image.height)||Number(image.width)<1||Number(image.height)<1||Number(image.width)>10000||Number(image.height)>10000)throw Error('Invalid image dimensions.');cleanImage={src,alt,width:Number(image.width),height:Number(image.height)};}
  if(category.id==='flags-world'||category.id==='famous-landmarks'||category.id==='classic-movie-posters'||category.id==='picture-this-animals'||category.id==='christmas-movie-scenes'){if(kind==='regular'&&!cleanImage)throw Error('This visual category requires an image.');}
  if(kind==='regular'){
+  if(interaction&&(distractors.length||aliases.length||answer!==interactionAnswer(interaction)))throw Error('Structured answers must match the interaction key and have no legacy choices or aliases.');
   if(![1,2,3].includes(Number(v.level)))throw Error('Choose Easy, Medium or Hard.');
-  return {...common,sourceStatus:existing&&existing.prompt===prompt&&existing.answer===answer&&existing.sourceUrl===sourceUrl?('sourceStatus' in existing?existing.sourceStatus:undefined):'Developer revision — source requires review',level:Number(v.level),hint:str(v.hint??'','Hint',500,false),sourceUrl:sourceUrl||undefined,image:cleanImage} as Question;
+  return {...common,interaction,sourceStatus:existing&&existing.prompt===prompt&&existing.answer===answer&&existing.sourceUrl===sourceUrl?('sourceStatus' in existing?existing.sourceStatus:undefined):'Developer revision — source requires review',level:Number(v.level),hint:str(v.hint??'','Hint',500,false),sourceUrl:sourceUrl||undefined,image:cleanImage} as Question;
  }
  // New-format questions have one hint and an explicit display pattern. Historical records retain their original format.
  if(v.puzzle||('puzzle' in (existing??{})&&(existing as FinalQuestion).puzzle)){

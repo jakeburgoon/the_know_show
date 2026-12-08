@@ -1,3 +1,5 @@
+import {interactionDuration} from './structured-response';
+import {getQuestion} from './questions';
 import {randomInt,randomUUID} from 'node:crypto';
 import type {Actor,GameState} from './game';
 import {GameError} from './game';
@@ -44,9 +46,9 @@ export function mutateMusic(s:GameState,action:MusicAction,actor:Actor,now:numbe
  }
 }
 export function regularAudioDeadline(s:GameState){const a=s.active;if(!a)return undefined;const team=s.players.find(p=>p.id===(a.stealTurn?a.stealId:a.turnId));const extra=s.settings.mode==='individual'?Math.max(0,...s.players.map(p=>p.bonusTimeSeconds)):team?.bonusTimeSeconds??0;
- return a.deadlineAt!==undefined?a.deadlineAt+(s.settings.mode==='individual'?extra*1000:0):a.introUntilAt+(s.settings.answerSeconds+extra)*1000;}
+ return a.deadlineAt!==undefined?a.deadlineAt+(s.settings.mode==='individual'?extra*1000:0):a.introUntilAt+(interactionDuration(getQuestion(a.questionId)?.interaction,s.settings.answerSeconds)+extra)*1000;}
 export function activeAudioCue(s:GameState):CountdownCue|undefined{const a=s.active;const scope=s.feedbackShowId??s.id;
- if((s.phase==='intro'||s.phase==='question')&&a){const deadline=regularAudioDeadline(s);if(deadline===undefined)return;const id=`${scope}:${s.round}:${a.key}:${a.stealTurn?'steal':'first'}`;const notBefore=a.stealTurn?(a.startedAt??deadline):(a.previewStartsAt??a.introUntilAt);return (countdownEnabled(s.settings.countdownMusic,'regular',Number(a.key.split(':')[1])===2)?makeCue(id,'regular',s.settings.answerSeconds,deadline,notBefore):undefined)??makeClockCue(id,deadline,a.startedAt??a.introUntilAt);}
+ if((s.phase==='intro'||s.phase==='question')&&a){const deadline=regularAudioDeadline(s);if(deadline===undefined)return;const id=`${scope}:${s.round}:${a.key}:${a.stealTurn?'steal':'first'}`;const notBefore=a.stealTurn?(a.startedAt??deadline):(a.previewStartsAt??a.introUntilAt);return (countdownEnabled(s.settings.countdownMusic,'regular',Number(a.key.split(':')[1])===2)?makeCue(id,'regular',interactionDuration(getQuestion(a.questionId)?.interaction,s.settings.answerSeconds),deadline,notBefore):undefined)??makeClockCue(id,deadline,a.startedAt??a.introUntilAt);}
  if(s.phase==='final-question'&&s.final?.deadlineAt!==undefined){const deadline=s.final.deadlineAt,start=s.final.startedAt??deadline;return (countdownEnabled(s.settings.countdownMusic,'final')?makeCue(`${scope}:final`,'final',s.settings.finalSeconds,deadline,start):undefined)??makeClockCue(`${scope}:final`,deadline,start);}
  if(s.phase==='results')return s.resolution?.audioTail;
  if(s.phase==='final-results')return s.final?.audioTail;

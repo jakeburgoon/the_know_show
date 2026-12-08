@@ -1,9 +1,10 @@
+import type {Interaction} from './structured-response';
 import {buildCatalog,scopedCatalog} from './library-context';
 import type {FinalPuzzle} from './final-puzzle';
 import bank from './question-bank.json';
 import categoryFinalBank from './final-category-bank.json';
 export type QuestionImage = {src:string;alt:string;width:number;height:number};
-export type Question = {enabled?:boolean;extraTags?:string[];libraryRevision?:number;id:string;level:number;prompt:string;answer:string;hint:string;aliases:string[];distractors?:string[];categoryId:string;editorialStatus?:string;sourceStatus?:string;sourceUrl?:string;image?:QuestionImage};
+export type Question = {interaction?:Interaction;enabled?:boolean;extraTags?:string[];libraryRevision?:number;id:string;level:number;prompt:string;answer:string;hint:string;aliases:string[];distractors?:string[];categoryId:string;editorialStatus?:string;sourceStatus?:string;sourceUrl?:string;image?:QuestionImage};
 export type Category = {id:string;name:string;description:string;type:'classic'|'creative';activeMonths?:number[];questionsByLevel: Record<string,Question[]>};
 export const CATEGORIES = bank.categories as Category[];
 /** Seasonal eligibility is determined by the show's server clock in US Eastern time. */
