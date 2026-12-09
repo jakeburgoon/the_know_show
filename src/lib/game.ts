@@ -73,7 +73,7 @@ const roundPoints=(s:GameState,key:string)=>ROUND_VALUES[s.round][Number(key.spl
 export function choicesEnabled(access:ChoiceAccess|undefined,level:number):boolean {
  return access==='all'||(access==='medium-hard'&&level>=1)||(access==='hard'&&level>=2);
 }
-function structuredView(q:Question,p:Player){return publicInteraction(q.interaction!,options=>options.sort((a,b)=>createHash('sha256').update(`${q.id}:${p.id}:${a}`).digest('hex').localeCompare(createHash('sha256').update(`${q.id}:${p.id}:${b}`).digest('hex'))));}
+function structuredView(q:Question,p:Player){return publicInteraction(q.interaction!,options=>options.sort((a,b)=>createHash('sha256').update(`${q.id}:${p.id}:${a}`).digest('hex').localeCompare(createHash('sha256').update(`${q.id}:${p.id}:${b}`).digest('hex'))),q.id);}
 function activeChoices(a:ActiveQuestion,p:Player){if(getQuestion(a.questionId)?.interaction)return false;return !!a.hintPurchases?.[p.id]?.options||choicesEnabled(a.choiceSnapshot?.[p.id]??p.choiceAccess,Number(a.key.split(':')[1]));}
 function answerOptions(answer:string,distractors:string[]|undefined,questionId:string,playerId:string):string[]{
  // All choices are server-authorized and ordered deterministically per player,
