@@ -13,11 +13,11 @@ import {readLiveLibrary,readLibraryExport,readEligibility} from '@/lib/library-s
 import {applyRevisions,assertCoverage,coverage as libraryCoverage,findRecord,validateRecord,type Kind,type LibraryData,type LibraryRecord} from '@/lib/library-model';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-function entries(data:LibraryData){
+function entries(data:LibraryData,forQuestion:Awaited<ReturnType<typeof readEligibility>>['forQuestion']){
  return [...data.categories.flatMap(category=>Object.entries(category.questionsByLevel).flatMap(([level,questions])=>questions.map(q=>({
-  ...q, tags:tagsForQuestion(category.id,q.id,q.extraTags),key:`q:${q.id}`,kind:'regular' as const,categoryName:category.name,level:Number(level),difficulty:Number(level)===1?'easy':Number(level)===2?'medium':'hard',hintText:[q.hint],aliases:q.aliases??[],distractors:q.distractors??[],enabled:q.enabled!==false,libraryRevision:q.libraryRevision??0
+  ...q, eligibility:forQuestion(q,'regular'), tags:tagsForQuestion(category.id,q.id,q.extraTags),key:`q:${q.id}`,kind:'regular' as const,categoryName:category.name,level:Number(level),difficulty:Number(level)===1?'easy':Number(level)===2?'medium':'hard',hintText:[q.hint],aliases:q.aliases??[],distractors:q.distractors??[],enabled:q.enabled!==false,libraryRevision:q.libraryRevision??0
  })))),...data.finals.map(q=>({
-  ...q,topicPreview:q.topicPreview,finalEligible:q.finalEligible,tags:tagsForQuestion(q.categoryId??'',q.id,q.extraTags),key:`f:${q.id}`,kind:'final' as const,categoryName:q.category,level:null,finalDifficulty:q.difficulty??'medium-hard',difficulty:'final',hintText:q.hints??[q.hint],aliases:q.aliases??[],distractors:q.distractors??[],enabled:q.enabled!==false,libraryRevision:q.libraryRevision??0
+  ...q,eligibility:forQuestion(q,'final'),topicPreview:q.topicPreview,finalEligible:q.finalEligible,tags:tagsForQuestion(q.categoryId??'',q.id,q.extraTags),key:`f:${q.id}`,kind:'final' as const,categoryName:q.category,level:null,finalDifficulty:q.difficulty??'medium-hard',difficulty:'final',hintText:q.hints??[q.hint],aliases:q.aliases??[],distractors:q.distractors??[],enabled:q.enabled!==false,libraryRevision:q.libraryRevision??0
  }))];
 }
 async function rawDisabled(){const {data,error}=await db().from('know_show_category_availability').select('category_id').eq('enabled',false);if(error)throw error;return (data??[]).map(r=>String(r.category_id)).sort();}
@@ -34,7 +34,7 @@ export async function GET(request:NextRequest){
   }
   const {data:drafts,error}=await db().from('know_show_question_drafts').select('question_id,kind,payload,base_revision,reason,updated_at').order('updated_at',{ascending:false});if(error)throw error;
   const latest=latestPublishedRevisions(live.exported.revisions);const eligibility=await readEligibility();
-  return NextResponse.json({categories:live.data.categories.map(c=>({id:c.id,name:c.name,tags:tagsForCategory(c.id)})).sort((a,b)=>a.name.localeCompare(b.name)),superCategories:SUPER_CATEGORIES,entries:entries(live.data).map(entry=>({...entry,latestRevision:latest.get(entry.key),eligibility:eligibility.forQuestion(entry,entry.kind)})),drafts:drafts??[],watermark:live.exported.watermark},{headers:noStore});
+  return NextResponse.json({categories:live.data.categories.map(c=>({id:c.id,name:c.name,tags:tagsForCategory(c.id)})).sort((a,b)=>a.name.localeCompare(b.name)),superCategories:SUPER_CATEGORIES,entries:entries(live.data,eligibility.forQuestion).map(entry=>({...entry,latestRevision:latest.get(entry.key)})),drafts:drafts??[],watermark:live.exported.watermark},{headers:noStore});
  }catch(e){console.error('Library read:',e);return jsonError('Could not load the question library. Verify the v1.15 migration.',503);}
 }
 export async function POST(request:NextRequest){
