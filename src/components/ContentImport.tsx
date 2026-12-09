@@ -4,8 +4,8 @@ import type {PreparedImport,StagedDraft} from '@/lib/content-import';
 import {optimizeTriviaImage} from '@/lib/optimize-trivia-image';
 import type {QuestionImage} from '@/lib/questions';
 function download(name:string,data:unknown){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-export default function ContentImport({onUnauthorized,onApplied}:{onUnauthorized:()=>void;onApplied:()=>void}){
- const [input,setInput]=useState(''),[preview,setPreview]=useState<PreparedImport['preview']|null>(null),[token,setToken]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[queue,setQueue]=useState<StagedDraft[]>([]),[draftCount,setDraftCount]=useState(0),[filter,setFilter]=useState(''),[images,setImages]=useState<Record<string,QuestionImage>>({});
+export default function ContentImport({onUnauthorized,onApplied,initialDraftId}:{initialDraftId?:string;onUnauthorized:()=>void;onApplied:()=>void}){
+ const [input,setInput]=useState(''),[preview,setPreview]=useState<PreparedImport['preview']|null>(null),[token,setToken]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[queue,setQueue]=useState<StagedDraft[]>([]),[draftCount,setDraftCount]=useState(0),[filter,setFilter]=useState(initialDraftId??''),[images,setImages]=useState<Record<string,QuestionImage>>({});
  async function request(url:string,options?:RequestInit){const r=await fetch(url,{cache:'no-store',...options});if(r.status===401){onUnauthorized();throw Error('Sign in again.');}const d=await r.json();if(!r.ok)throw Error(d.error??'Request failed.');return d;}
  async function reload(){try{const d=await request('/api/developer/content-import');setQueue(d.staged);setDraftCount(d.draftCount);}catch(e){setError(e instanceof Error?e.message:'Queue read failed.');}}
  useEffect(()=>{void reload();},[]);

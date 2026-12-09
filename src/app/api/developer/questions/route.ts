@@ -10,7 +10,7 @@ import {storedImageName} from '@/lib/trivia-image';
 import {readStoredImage} from '@/lib/trivia-image-server';
 import {latestPublishedRevisions} from '@/lib/recent-revisions';
 import {readLiveLibrary,readLibraryExport} from '@/lib/library-server';
-import {applyRevisions,assertCoverage,findRecord,validateRecord,type Kind,type LibraryData,type LibraryRecord} from '@/lib/library-model';
+import {applyRevisions,assertCoverage,coverage as libraryCoverage,findRecord,validateRecord,type Kind,type LibraryData,type LibraryRecord} from '@/lib/library-model';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 function entries(data:LibraryData){
@@ -39,7 +39,17 @@ export async function GET(request:NextRequest){
 }
 export async function POST(request:NextRequest){
  if(!authorized(request)||request.headers.get('sec-fetch-site')==='cross-site')return jsonError('Not authorized.',401);
- const b=await request.json().catch(()=>null);if(!b||!['regular','final'].includes(b.kind)||!['draft','publish','discard'].includes(b.action))return jsonError('Invalid question request.');
+ let b=await request.json().catch(()=>null);const batch=b?.action==='publish-saved-draft';
+ if(batch){
+  if(process.env.VERCEL_ENV==='production')return jsonError('Batch publication is restricted to testing.',403);
+  if(typeof b.id!=='string'||!/^[a-zA-Z0-9_.-]{1,160}$/.test(b.id)||typeof b.updatedAt!=='string'||typeof b.batchReason!=='string'||!b.batchReason.trim())return jsonError('Invalid saved draft selection.');
+  try{const {data:d,error}=await db().from('know_show_question_drafts').select('*').eq('question_id',b.id).maybeSingle();
+  if(error)return jsonError('Could not read saved draft.',503);
+  if(!d||d.payload?.id!==b.id||d.updated_at!==b.updatedAt)return jsonError('Saved draft changed or was removed. Refresh and review again.',409);
+  b={action:'publish',kind:d.kind,payload:d.payload,baseRevision:d.base_revision,reason:(b.batchReason.trim()+(d.reason?' — '+d.reason:'')).slice(0,1000),resolve:false};
+  }catch(e){console.error('Saved draft read:',e);return jsonError('Could not read saved draft.',503);}
+ }
+ if(!b||!['regular','final'].includes(b.kind)||!['draft','publish','discard'].includes(b.action))return jsonError('Invalid question request.');
  if(!b.payload||typeof b.payload!=='object'||!Number.isSafeInteger(b.baseRevision)||b.baseRevision<0)return jsonError('Invalid question data.');
  const kind=b.kind as Kind;
  try{
@@ -67,7 +77,7 @@ export async function POST(request:NextRequest){
   if(!reason)return jsonError('Enter a reason for publication.');
   const disabled=await rawDisabled();
   let coverage;
-  try{const proposed=applyRevisions(live.data,[{revision:live.exported.watermark+1,question_id:id,kind,payload}]);coverage=assertCoverage(proposed,disabled);}catch(e){return jsonError(e instanceof Error?e.message:'Invalid library coverage.',409);}
+  try{const proposed=applyRevisions(live.data,[{revision:live.exported.watermark+1,question_id:id,kind,payload}]);coverage=assertCoverage(proposed,disabled);if(batch){const before=new Set(libraryCoverage(live.data,disabled).blockedCategories);const newlyBlocked=coverage.blockedCategories.filter(id=>!before.has(id)&&!disabled.includes(id));if(newlyBlocked.length)throw Error(`This revision would make ${newlyBlocked.join(", ")} unplayable. Publish replacements first.`);}}catch(e){return jsonError(e instanceof Error?e.message:'Invalid library coverage.',409);}
   const {data:revision,error}=await db().rpc('ks_publish_question',{p_watermark:live.exported.watermark,p_disabled:disabled,p_id:id,p_kind:kind,p_payload:payload,p_previous:found?.record??null,p_reason:reason,p_resolve:b.resolve===true});
   if(error){if(error.code==='40001')return jsonError('Library changed. Refresh and retry.',409);throw error;}
   return NextResponse.json({id,revision,coverage,ok:true},{headers:noStore});
