@@ -22,5 +22,5 @@ export async function POST(r:NextRequest){if(!authorized(r)||r.headers.get('sec-
  const token=createHash('sha256').update(s.token).update(JSON.stringify(body.package)).digest('hex');
  if(body.action==='preview')return NextResponse.json({token,preview:prepared.preview},{headers:noStore});
  if(body.token!==token)return jsonError('Preview expired. Review the current package again.',409);
- const {preview,...writes}=prepared;const {error}=await db().rpc('ks_content_import_apply',{p_expected:s.token,p_watermark:s.watermark,p_prepared:writes});if(error){if(['40001','23505'].includes(error.code))return jsonError('Library or saved drafts changed. Preview again.',409);throw error;}return NextResponse.json({ok:true,preview},{headers:noStore});
+ const {preview,...writes}=prepared;const {data:receipts,error}=await db().rpc('ks_content_import_apply_receipt',{p_expected:s.token,p_watermark:s.watermark,p_prepared:writes});if(error){if(['40001','23505'].includes(error.code))return jsonError('Library or saved drafts changed. Preview again.',409);throw error;}return NextResponse.json({ok:true,preview,receipts},{headers:noStore});
  }catch(e){console.error('Content import',e);return jsonError('Import failed. No partial import is committed by the import transaction. Verify migration and refresh.',503);}}

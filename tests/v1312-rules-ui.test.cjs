@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const guide=fs.readFileSync('src/app/guide/page.tsx','utf8'),room=fs.readFileSync('src/components/ShowRoom.tsx','utf8');
-test('full rules explain paid hints, prices, and Final Word assistance',()=>{
- for(const term of [/25% of the question’s base value/,/25, 75 or 125/,/50, 150 or 250/,/not refundable/,/remove two incorrect options/,/500 points/,/250 points each/,/Purchases are final/,/unwagered points/,/topic preview/])assert.match(guide,term);
+test('full rules explain reduced 50/50 reward and Final Word assistance',()=>{
+ for(const term of [/half the base points/,/no points are deducted/,/no Speed Bonus/,/removes two incorrect choices/,/500 points/,/250 points each/,/Purchases are final/,/unwagered points/,/topic preview/])assert.match(guide,term);
  assert.doesNotMatch(guide,/free hints|hints remaining|regular written hints/);
 });
 test('full rules distinguish answer disputes and time-limited feedback breaks',()=>{

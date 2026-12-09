@@ -3,7 +3,7 @@ import { getRole,getRoom,updateRoom } from '@/lib/db';
 import { GameError,mutate,tick, type Action,type GameState } from '@/lib/game';
 import {hydrateExposure} from '@/lib/exposure-server';
 import {readDisabledCategories} from '@/lib/category-availability';
-import {pinLiveLibrary,readLiveLibrary,withRoomCatalog,liveLobbyCatalog} from '@/lib/library-server';
+import {pinLiveLibrary,readPlayableLibrary,withRoomCatalog,liveLobbyCatalog} from '@/lib/library-server';
 import {withCatalog} from '@/lib/library-context';
 import {assertCoverage} from '@/lib/library-model';
 import {makeFeedbackView} from '@/lib/feedback-server';
@@ -34,7 +34,7 @@ export async function POST(request:Request,{params}:{params:Promise<{code:string
         catch(e){console.error('Feature category availability:',e);return jsonError('Could not check category availability. Please retry.',503);}
       }
       if(action.type==='start-draft'&&actor.kind==='host'&&state.phase==='lobby'){
-        try{state={...state,disabledCategoryIds:await readDisabledCategories()};const live=await readLiveLibrary();assertCoverage(live.data,state.disabledCategoryIds??[]);startingCatalog=await pinLiveLibrary(live.data);state.catalogId=startingCatalog.id;state=await withCatalog(startingCatalog.catalog,()=>hydrateExposure(state)); }
+        try{state={...state,disabledCategoryIds:await readDisabledCategories()};const live=await readPlayableLibrary();assertCoverage(live.data,state.disabledCategoryIds??[]);startingCatalog=await pinLiveLibrary(live.data);state.catalogId=startingCatalog.id;state=await withCatalog(startingCatalog.catalog,()=>hydrateExposure(state)); }
         catch(e){console.error('Show setup history or category availability:',e);return jsonError('Could not load saved question history or category availability. Check the v1.15.0 and prior Supabase migrations and retry. The show has not started.',503);}
       }
       const commit=async()=>{const next=mutate(state,action,actor,now);

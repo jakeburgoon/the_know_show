@@ -1,7 +1,8 @@
 import type {Settings,ChoiceAccess} from './game';
 
 /** A suggestion, never an automatic change to the next show's settings. */
-export function nextFormatTip(settings:Pick<Settings,'answerStyle'|'mixedAccess'>){
+export function nextFormatTip(settings:Pick<Settings,'answerStyle'|'mixedAccess'|'unifiedChoices'>){
+ if(settings.unifiedChoices)return {title:'Ready for another show?',text:'Try a different mix of categories and question challenges.'};
  switch(settings.answerStyle){
   case 'recall': return {title:'Ready to show what you know again?',text:'Try recalling answers first, or see choices for free whenever you need them.'};
   case 'choices': return {title:'Ready for more of a challenge?',text:'Next show, try writing your answers to Easy questions while keeping answer options for Medium and Hard questions.'};

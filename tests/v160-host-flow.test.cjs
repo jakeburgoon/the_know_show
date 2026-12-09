@@ -7,8 +7,8 @@ const game=fs.readFileSync('src/lib/game.ts','utf8');
 const home=fs.readFileSync('src/app/page.tsx','utf8');
 const guide=fs.readFileSync('src/app/guide/page.tsx','utf8');
 const css=fs.readFileSync('src/app/globals.css','utf8');
-test('individual and phones are defaults; new rooms use recall',()=>{
- assert.match(game,/mode:'individual'/);assert.match(game,/displayMode:'phones'/);assert.match(wizard,/settings.mode:settings.displayMode/);assert.match(wizard,/setSelected\(o.value\)/);assert.match(wizard,/answerStyle:'recall'/);assert.match(fs.readFileSync('src/app/api/rooms/route.ts','utf8'),/state.settings.answerStyle='recall'/);
+test('individual and phones are defaults; new rooms use unified choices',()=>{
+ assert.match(game,/mode:'individual'/);assert.match(game,/displayMode:'phones'/);assert.match(wizard,/settings.mode:settings.displayMode/);assert.match(wizard,/setSelected\(o.value\)/);assert.match(wizard,/answerStyle:'recall'/);assert.match(fs.readFileSync('src/app/api/rooms/route.ts','utf8'),/state.settings.answerStyle='choices'/);
 });
 test('onboarding is six steps and the return path is cumulative',()=>{
  assert.match(room,/setupStep<SETUP_STEPS/);assert.match(room,/setupStep>=SETUP_STEPS/);assert.match(room,/Review show setup/);assert.match(room,/setup16/);assert.match(home,/Set up your show/);assert.match(guide,/review game settings/);

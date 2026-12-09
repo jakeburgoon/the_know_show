@@ -2,7 +2,7 @@ import {validateMetadataValue,validMetadataId,validSubjectId,type MetadataRegist
 export type Target={variableId:string;value:string;level:0|1|2|3;count:number};
 export type Blueprint={categoryId:string;depth:number[];finalTarget:number;targets:Target[];notes:string};
 export type Assignment={scope:'question'|'category';subject_id:string;variable_id:string;value:MetadataValue};
-export type CoverageQuestion={id:string;categoryId:string;level:number|null;enabled:boolean;finalEligible?:boolean;kind:'regular'|'final';prompt:string};
+export type CoverageQuestion={playable?:boolean;verified?:boolean;legacyException?:boolean;id:string;categoryId:string;level:number|null;enabled:boolean;finalEligible?:boolean;kind:'regular'|'final';prompt:string};
 export type EditorialState={token:string;watermark:number;registry:MetadataRegistry;blueprints:Blueprint[];assignments:Assignment[];questions:CoverageQuestion[];categories:{id:string;name:string}[]};
 export const newBlueprint=(categoryId:string):Blueprint=>({categoryId,depth:[20,20,20],finalTarget:0,targets:[],notes:''});
 export const applies=(v:MetadataVariable,categoryId:string)=>!v.categoryIds?.length||v.categoryIds.includes(categoryId);

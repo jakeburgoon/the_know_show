@@ -34,10 +34,10 @@ export type ChoiceAccess='off'|'all'|'medium-hard'|'hard';
 export type AnswerStyle='written'|'choices'|'mixed'|'individual'|'recall';
 export function isChoiceAccess(v:unknown):v is ChoiceAccess{return typeof v==='string'&&['off','all','medium-hard','hard'].includes(v);}
 export function defaultChoiceAccess(s:Settings):ChoiceAccess{return s.answerStyle==='choices'?'all':s.answerStyle==='mixed'?(s.mixedAccess??'hard'):'off';}
-export type Settings={mode:Mode;answerSeconds:number;finalSeconds:number;normalHints:number;music:MusicStyle;arrangement:0|1;effects:boolean;displayMode?:DisplayMode;answerStyle?:AnswerStyle;mixedAccess?:'hard'|'medium-hard';answerFormatConfigured?:boolean;playerMusic?:boolean;countdownMusic?:CountdownMode;presentations?:boolean;showInstructions?:boolean;allowedGenres?:GenreId[]};
+export type Settings={unifiedChoices?:boolean;mode:Mode;answerSeconds:number;finalSeconds:number;normalHints:number;music:MusicStyle;arrangement:0|1;effects:boolean;displayMode?:DisplayMode;answerStyle?:AnswerStyle;mixedAccess?:'hard'|'medium-hard';answerFormatConfigured?:boolean;playerMusic?:boolean;countdownMusic?:CountdownMode;presentations?:boolean;showInstructions?:boolean;allowedGenres?:GenreId[]};
 export type Player={id:string;name:string;avatarId?:AvatarId;age?:number;ageBand?:AgeBand;score:number;hintsRemaining:number;bonusHints:number;bonusTimeSeconds:number;choiceAccess?:ChoiceAccess;requestedChoiceAccess?:ChoiceAccess;pendingChoiceAccess?:ChoiceAccess;joinedAt:number;doubleTakesRemaining:number};
 export type Submission={answer:string;at:number;correct:boolean;points:number;doubleTake:boolean;hintUsed:boolean;answerFormat?:'written'|'choices';assistance?:'written'|'provided-options'|'purchased-options'|'fifty-fifty';optionsPurchased?:boolean;fiftyFiftyPurchased?:boolean;responseMs?:number;initialCorrect?:boolean;overturned?:boolean;optionIndex?:number;recallBonus?:number;speedBonus?:number;baseAward?:number};
-export type ActiveQuestion={hintPurchases?:Record<string,RegularHintPurchases>;choiceSnapshot?:Record<string,ChoiceAccess>;drafts?:Record<string,{answer:string;doubleTake:boolean}>;key:string;questionId:string;introUntilAt:number;previewStartsAt?:number;startedAt?:number;deadlineAt?:number;answers:Record<string,Submission>;hintUsers:string[];turnId?:string;stealId?:string;stealTurn?:boolean};
+export type ActiveQuestion={unifiedChoices?:boolean;hintPurchases?:Record<string,RegularHintPurchases>;choiceSnapshot?:Record<string,ChoiceAccess>;drafts?:Record<string,{answer:string;doubleTake:boolean}>;key:string;questionId:string;introUntilAt:number;previewStartsAt?:number;startedAt?:number;deadlineAt?:number;answers:Record<string,Submission>;hintUsers:string[];turnId?:string;stealId?:string;stealTurn?:boolean};
 export type Resolution={previousRanks?:Record<string,number>;audioTail?:CountdownCue;hintPurchases?:Record<string,RegularHintPurchases>;reviewedIds?:string[];resumePhase?:'board'|'draft'|'final-wager';feedbackPauseUntil?:number;round?:0|1;key:string;questionId:string;answer:string;category:string;points:number;answers:Record<string,Submission>;finishedAt:number;endsAt:number;disputeIds:string[];skipped?:boolean;noShow?:boolean;hintUsers?:string[];eligibleSeats?:number;revealedAt?:number};
 export type FinalState={letterSequence?:number[];revealedAt?:number;purchasedLetters?:Record<string,number[]>;extraLetterUsed?:Record<string,boolean>;audioTail?:CountdownCue;reviewedIds?:string[];feedbackPauseUntil?:number;drafts?:Record<string,string>;purchasedHints?:Record<string,number>;purchasedHintsUsed?:Record<string,number>;revealedHints?:Record<string,number>;id:string;wagers:Record<string,number>;answers:Record<string,Submission>;startedAt?:number;deadlineAt?:number;endsAt?:number;disputeIds:string[];noShow?:boolean};
 export type CategoryVote={round:0|1;id:string;ballots:Record<string,string[]>;totals?:Record<string,number>};
@@ -74,7 +74,7 @@ export function choicesEnabled(access:ChoiceAccess|undefined,level:number):boole
  return access==='all'||(access==='medium-hard'&&level>=1)||(access==='hard'&&level>=2);
 }
 function structuredView(q:Question,p:Player){return publicInteraction(q.interaction!,options=>options.sort((a,b)=>createHash('sha256').update(`${q.id}:${p.id}:${a}`).digest('hex').localeCompare(createHash('sha256').update(`${q.id}:${p.id}:${b}`).digest('hex'))),q.id);}
-function activeChoices(a:ActiveQuestion,p:Player){if(getQuestion(a.questionId)?.interaction)return false;return !!a.hintPurchases?.[p.id]?.options||choicesEnabled(a.choiceSnapshot?.[p.id]??p.choiceAccess,Number(a.key.split(':')[1]));}
+function activeChoices(a:ActiveQuestion,p:Player){if(getQuestion(a.questionId)?.interaction)return false;return !!a.unifiedChoices||!!a.hintPurchases?.[p.id]?.options||choicesEnabled(a.choiceSnapshot?.[p.id]??p.choiceAccess,Number(a.key.split(':')[1]));}
 function answerOptions(answer:string,distractors:string[]|undefined,questionId:string,playerId:string):string[]{
  // All choices are server-authorized and ordered deterministically per player,
  // so polling or switching tabs cannot reshuffle an active question.
@@ -225,6 +225,7 @@ function closeQuestion(s:GameState,now:number,skipped=false){
 }
 function correctPoints(s:GameState,a:ActiveQuestion,p:Player,at:number,doubleTake=false){
  const base=roundPoints(s,a.key);
+ if(s.settings.unifiedChoices){const award=(s.settings.mode==='teams'&&a.stealTurn?Math.floor(base/2):base)*(doubleTake?2:1);if(a.hintPurchases?.[p.id]?.fiftyFifty)return Math.round(award/2);return s.settings.mode==='teams'?award:recallScoring(base,Math.max(0,at-(a.startedAt??at)),s.settings.answerSeconds*1000,true,doubleTake).points;}
  if(s.settings.mode==='teams'){const award=a.stealTurn?Math.floor(base/2):base;return award+(s.settings.answerStyle==='recall'&&!activeChoices(a,p)?Math.round(award*RECALL_BONUS_RATE):0);}
  const duration=s.settings.answerSeconds*1000;
  const elapsed=Math.max(0,at-(a.startedAt??at));
@@ -251,8 +252,8 @@ function storeSubmission(s:GameState,p:Player,answer:string,now:number,useDouble
  if(useDoubleTake){assert(s.settings.mode==='individual'&&p.doubleTakesRemaining>0,'No Double Takes remaining.');p.doubleTakesRemaining--;}
  const points=correct?correctPoints(s,a,p,now,useDoubleTake):0;
  const base=roundPoints(s,a.key),teamBase=a.stealTurn?Math.floor(base/2):base;
- const bonuses=s.settings.answerStyle==='recall'&&correct?(s.settings.mode==='teams'?{recallBonus:usesChoices?0:Math.round(teamBase*RECALL_BONUS_RATE),speedBonus:0}:recallScoring(base,now-(a.startedAt??now),s.settings.answerSeconds*1000,usesChoices,useDoubleTake)):undefined;
- a.answers[p.id]={answer,at:now,correct,points,baseAward:s.settings.answerStyle==='recall'?(s.settings.mode==='teams'?teamBase:base*(useDoubleTake?2:1)):undefined,recallBonus:bonuses?.recallBonus,speedBonus:bonuses?.speedBonus,doubleTake:useDoubleTake,hintUsed:a.hintUsers.includes(p.id),answerFormat:usesChoices?'choices':'written',assistance:purchases?.fiftyFifty?'fifty-fifty':purchases?.options?'purchased-options':usesChoices?'provided-options':'written',optionsPurchased:!!purchases?.options,fiftyFiftyPurchased:!!purchases?.fiftyFifty,responseMs:Math.max(0,now-(a.startedAt??now)),initialCorrect:correct,optionIndex:usesChoices?[q.answer,...(q.distractors??[])].indexOf(answer):undefined};
+ const bonuses=s.settings.unifiedChoices&&correct?{recallBonus:0,speedBonus:s.settings.mode==='teams'||purchases?.fiftyFifty?0:recallScoring(base,now-(a.startedAt??now),s.settings.answerSeconds*1000,true,useDoubleTake).speedBonus}:s.settings.answerStyle==='recall'&&correct?(s.settings.mode==='teams'?{recallBonus:usesChoices?0:Math.round(teamBase*RECALL_BONUS_RATE),speedBonus:0}:recallScoring(base,now-(a.startedAt??now),s.settings.answerSeconds*1000,usesChoices,useDoubleTake)):undefined;
+ a.answers[p.id]={answer,at:now,correct,points,baseAward:s.settings.unifiedChoices?Math.round((s.settings.mode==='teams'?teamBase:base)*(useDoubleTake?2:1)*(purchases?.fiftyFifty?0.5:1)):s.settings.answerStyle==='recall'?(s.settings.mode==='teams'?teamBase:base*(useDoubleTake?2:1)):undefined,recallBonus:bonuses?.recallBonus,speedBonus:bonuses?.speedBonus,doubleTake:useDoubleTake,hintUsed:a.hintUsers.includes(p.id),answerFormat:usesChoices?'choices':'written',assistance:purchases?.fiftyFifty?'fifty-fifty':purchases?.options?'purchased-options':usesChoices?'provided-options':'written',optionsPurchased:!!purchases?.options,fiftyFiftyPurchased:!!purchases?.fiftyFifty,responseMs:Math.max(0,now-(a.startedAt??now)),initialCorrect:correct,optionIndex:usesChoices?[q.answer,...(q.distractors??[])].indexOf(answer):undefined};
  if(s.settings.mode==='teams') {
    if(correct||a.stealTurn||s.players.length<2)closeQuestion(s,now);
    else nextSteal(s,now);
@@ -399,7 +400,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    // Music always plays from a single host/TV embed, not from every player phone.
    if(actor.kind!=='host'){
      player(s,actor);
-     assert(s.settings.answerStyle!=='recall','Request a song rather than interrupting the soundtrack.');
+     assert(!s.settings.unifiedChoices&&s.settings.answerStyle!=='recall','Request a song rather than interrupting the soundtrack.');
      assert(s.settings.playerMusic!==false,'The host has reserved music selections.');
      assert(!s.musicChangedAt||now-s.musicChangedAt>=5000,'Music was just changed. Please try again in a few seconds.');
    }
@@ -416,7 +417,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    if(opts.mode!==undefined){assert(['individual','teams'].includes(opts.mode),'Invalid mode.');assert(s.players.length<=seatLimit(opts.mode),'Teams support up to eight joined seats. Start a new room to change modes.');s.settings.mode=opts.mode;if(opts.mode==='teams')for(const p of s.players)delete p.ageBand;}
    for(const k of ['answerSeconds','finalSeconds'] as const){const v=opts[k];if(v!==undefined){assert(Number.isInteger(v)&&v>=0&&v<=120,`Invalid ${k}.`);s.settings[k]=v;}}
    if(opts.mixedAccess!==undefined){assert(['hard','medium-hard'].includes(opts.mixedAccess),'Invalid mixture.');s.settings.mixedAccess=opts.mixedAccess;}
-   if(opts.answerStyle!==undefined){assert(['written','choices','mixed','individual','recall'].includes(opts.answerStyle),'Invalid answer style.');const changed=!s.settings.answerFormatConfigured||s.settings.answerStyle!==opts.answerStyle||opts.mixedAccess!==undefined&&opts.mixedAccess!==original.settings.mixedAccess;s.settings.answerStyle=opts.answerStyle;s.settings.answerFormatConfigured=true;if(changed)for(const p of s.players){p.choiceAccess=opts.answerStyle==='individual'&&p.requestedChoiceAccess!==undefined?p.requestedChoiceAccess:defaultChoiceAccess(s.settings);delete p.pendingChoiceAccess;}}
+   if(opts.answerStyle!==undefined&&!s.settings.unifiedChoices){assert(['written','choices','mixed','individual','recall'].includes(opts.answerStyle),'Invalid answer style.');const changed=!s.settings.answerFormatConfigured||s.settings.answerStyle!==opts.answerStyle||opts.mixedAccess!==undefined&&opts.mixedAccess!==original.settings.mixedAccess;s.settings.answerStyle=opts.answerStyle;s.settings.answerFormatConfigured=true;if(changed)for(const p of s.players){p.choiceAccess=opts.answerStyle==='individual'&&p.requestedChoiceAccess!==undefined?p.requestedChoiceAccess:defaultChoiceAccess(s.settings);delete p.pendingChoiceAccess;}}
    if(s.settings.answerStyle==='recall'&&(opts.answerSeconds!==undefined||opts.finalSeconds!==undefined))assert(validTimingPair(s.settings),'Choose Standard Time (20/45) or Extended Time (30/60).');
    if(opts.displayMode!==undefined){assert(['tv','phones'].includes(opts.displayMode),'Invalid display mode.');if(s.audio&&opts.displayMode!==s.settings.displayMode){s.audio.blockedUntil=s.audio.owner?.until??s.audio.blockedUntil;delete s.audio.owner;delete s.audio.pair;s.audio.playing=false;}s.settings.displayMode=opts.displayMode;}
    if(opts.music!==undefined){assert(opts.music==='surprise'||validMusic(opts.music),'Invalid music.');const selected=opts.music==='surprise'?shuffledGenres()[0]:genreId(opts.music);s.settings.music=opts.music==='surprise'?selected:opts.music;if(!s.audio)s.audio=initialAudio(selected);else if(s.audio.trackId!==selected)setAudioTrack(s.audio,selected,now);}
@@ -434,13 +435,13 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    host(actor);assert(!['finished','closed'].includes(s.phase),'The show has ended.');assert(s.phase==='lobby'||!!s.pausedAt||(action.bonusHints===undefined&&action.bonusTimeSeconds===undefined),'Pause the game before changing extra time.');const p=s.players.find(p=>p.id===action.playerId);assert(p,'Player not found.');
    assert(action.bonusHints===undefined,'Regular hints are purchased with points.');
    if(action.bonusTimeSeconds!==undefined){assert(Number.isInteger(action.bonusTimeSeconds)&&action.bonusTimeSeconds>=0&&action.bonusTimeSeconds<=30,'Invalid time bonus.');p.bonusTimeSeconds=action.bonusTimeSeconds;}
-   if(action.choiceAccess!==undefined){assert(s.settings.answerStyle!=='recall','Answer choices are available for free to everyone.');assert(['off','all','medium-hard','hard'].includes(action.choiceAccess),'Invalid choice availability.');if(s.active&&s.phase==='question'&&!s.active.choiceSnapshot)s.active.choiceSnapshot=Object.fromEntries(s.players.map(x=>[x.id,x.choiceAccess??'off']));p.choiceAccess=action.choiceAccess;delete p.pendingChoiceAccess;}break;
+   if(action.choiceAccess!==undefined){assert(!s.settings.unifiedChoices&&s.settings.answerStyle!=='recall',s.settings.unifiedChoices?'Everyone uses the same response format.':'Answer choices are available for free to everyone.');assert(['off','all','medium-hard','hard'].includes(action.choiceAccess),'Invalid choice availability.');if(s.active&&s.phase==='question'&&!s.active.choiceSnapshot)s.active.choiceSnapshot=Object.fromEntries(s.players.map(x=>[x.id,x.choiceAccess??'off']));p.choiceAccess=action.choiceAccess;delete p.pendingChoiceAccess;}break;
  }
  case 'request-answer-format':{
-   const p=player(s,actor);assert(s.settings.answerStyle!=='recall','Answer choices are available for free to everyone.');assert(!['finished','closed'].includes(s.phase),'The show has ended.');assert(isChoiceAccess(action.choiceAccess),'Invalid answer format.');p.pendingChoiceAccess=action.choiceAccess===(p.choiceAccess??'off')?undefined:action.choiceAccess;break;
+   const p=player(s,actor);assert(!s.settings.unifiedChoices&&s.settings.answerStyle!=='recall',s.settings.unifiedChoices?'Everyone uses the same response format.':'Answer choices are available for free to everyone.');assert(!['finished','closed'].includes(s.phase),'The show has ended.');assert(isChoiceAccess(action.choiceAccess),'Invalid answer format.');p.pendingChoiceAccess=action.choiceAccess===(p.choiceAccess??'off')?undefined:action.choiceAccess;break;
  }
  case 'resolve-answer-format':{
-   host(actor);assert(s.settings.answerStyle!=='recall','Answer choices are available for free to everyone.');assert(!['finished','closed'].includes(s.phase),'The show has ended.');assert(typeof action.approve==='boolean','Invalid decision.');const p=s.players.find(p=>p.id===action.playerId);assert(p&&p.pendingChoiceAccess!==undefined,'No pending request.');if(action.approve){if(s.active&&s.phase==='question'&&!s.active.choiceSnapshot)s.active.choiceSnapshot=Object.fromEntries(s.players.map(x=>[x.id,x.choiceAccess??'off']));p.choiceAccess=p.pendingChoiceAccess;p.requestedChoiceAccess=p.pendingChoiceAccess;}delete p.pendingChoiceAccess;break;
+   host(actor);assert(!s.settings.unifiedChoices&&s.settings.answerStyle!=='recall',s.settings.unifiedChoices?'Everyone uses the same response format.':'Answer choices are available for free to everyone.');assert(!['finished','closed'].includes(s.phase),'The show has ended.');assert(typeof action.approve==='boolean','Invalid decision.');const p=s.players.find(p=>p.id===action.playerId);assert(p&&p.pendingChoiceAccess!==undefined,'No pending request.');if(action.approve){if(s.active&&s.phase==='question'&&!s.active.choiceSnapshot)s.active.choiceSnapshot=Object.fromEntries(s.players.map(x=>[x.id,x.choiceAccess??'off']));p.choiceAccess=p.pendingChoiceAccess;p.requestedChoiceAccess=p.pendingChoiceAccess;}delete p.pendingChoiceAccess;break;
  }
  case 'player-age-band':{
    host(actor);assert(s.phase==='lobby'&&s.settings.mode==='individual','Age recommendations are available in the individual Green Room.');
@@ -483,7 +484,7 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
  case 'open-question':{
    assert(s.phase==='board','The board is not ready.');assert(actor.kind==='host'||actor.id===currentPlayer(s).id,'Another player is choosing.');
    const key=action.key;const [id,tier]=key.split(':');assert(s.selected[s.round].includes(id)&&/^[0-2]$/.test(tier)&&s.questionMap[key],'Not a question on this board.');assert(!s.usedKeys.includes(key),'That question was already played.');
-   s.resolution=undefined;s.active={key,questionId:s.questionMap[key],introUntilAt:now+CATEGORY_PREVIEW_MS+(s.settings.answerStyle==='recall'?QUESTION_PREVIEW_MS:0),previewStartsAt:s.settings.answerStyle==='recall'?now+CATEGORY_PREVIEW_MS:undefined,answers:{},hintUsers:[],turnId:currentPlayer(s).id};s.phase='intro';log(s,`${currentCatalog().categoryLookup.get(id)!.name} for ${roundPoints(s,key)}!`);break;
+   s.resolution=undefined;s.active={unifiedChoices:s.settings.unifiedChoices,key,questionId:s.questionMap[key],introUntilAt:now+CATEGORY_PREVIEW_MS+(s.settings.answerStyle==='recall'?QUESTION_PREVIEW_MS:0),previewStartsAt:s.settings.answerStyle==='recall'?now+CATEGORY_PREVIEW_MS:undefined,answers:{},hintUsers:[],turnId:currentPlayer(s).id};s.phase='intro';log(s,`${currentCatalog().categoryLookup.get(id)!.name} for ${roundPoints(s,key)}!`);break;
  }
  case 'hint':{
    const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='question'&&!!s.active,'No question is open.');const a=s.active;
@@ -494,11 +495,11 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    assert(!due||now<due,'Your answer time has expired.');
    assert(!getQuestion(a.questionId)?.interaction,'Hints are unavailable for this response format.');
    const purchases=(a.hintPurchases??={})[p.id]??{};
-   if(action.kind==='options')assert(!activeChoices(a,p),'Answer options are already available.');
+   if(action.kind==='options')assert(!s.settings.unifiedChoices&&!activeChoices(a,p),'Answer options are already available.');
    else if(action.kind==='fifty-fifty'){assert(activeChoices(a,p),'Reveal answer options first.');assert(!purchases.fiftyFifty,'Already purchased 50/50.');}
    else throw new GameError('Unknown hint.');
    const q=getQuestion(a.questionId)!;answerOptions(q.answer,q.distractors,q.id,p.id);
-   const price=action.kind==='options'&&s.settings.answerStyle==='recall'?0:regularHintPrice(roundPoints(s,a.key));assert(price===0||p.score>=price,`You need at least ${price} points to purchase this hint.`);
+   const price=s.settings.unifiedChoices||action.kind==='options'&&s.settings.answerStyle==='recall'?0:regularHintPrice(roundPoints(s,a.key));assert(price===0||p.score>=price,`You need at least ${price} points to purchase this hint.`);
    p.score-=price;
    if(action.kind==='options'){purchases.options=true;if(a.drafts)delete a.drafts[p.id];}
    else purchases.fiftyFifty=true;
@@ -692,7 +693,7 @@ export function makeView(original:GameState,actor:Actor,revision:number,now=Date
    myDraft:me?s.active.drafts?.[me.id]?.answer:undefined,
    myDraftDoubleTake:me?s.active.drafts?.[me.id]?.doubleTake:undefined,
    myDeadlineAt:me?(s.active.deadlineAt??0)+(q.interaction&&s.settings.mode==='teams'?0:me.bonusTimeSeconds*1000):undefined,
-   myHintPrice:me&&s.settings.answerStyle==='recall'&&!activeChoices(s.active,me)?0:regularHintPrice(roundPoints(s,s.active.key)),
+   myHintPrice:s.settings.unifiedChoices||me&&s.settings.answerStyle==='recall'&&!activeChoices(s.active,me)?0:regularHintPrice(roundPoints(s,s.active.key)),
    myHintPurchases:me?s.active.hintPurchases?.[me.id]:undefined,
    interaction:me&&q.interaction&&(s.settings.mode==='individual'||(s.active.stealTurn?s.active.stealId:s.active.turnId)===me.id)?structuredView(q,me):undefined,
    responseSeconds:interactionDuration(q.interaction,s.settings.answerSeconds),

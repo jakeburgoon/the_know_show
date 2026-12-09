@@ -22,7 +22,7 @@ export async function POST(request:Request) {
     // Load category availability for the host's lobby picker; start-draft revalidates.
     const disabledCategoryIds=await readDisabledCategories().catch(e=>{console.error('Initial category availability:',e);return undefined;});
     for(let attempt=0;attempt<8;attempt++) {
-      const code=newRoomCode();const hostToken=newToken();const state=makeGame(histories.recentQuestionIds,histories.recentCategoryIds,histories.recentCategoryOffers,hostHistoryId);state.disabledCategoryIds=disabledCategoryIds;state.settings.answerStyle='recall';state.settings.presentations=true;state.settings.showInstructions=true;state.settings.answerFormatConfigured=true;
+      const code=newRoomCode();const hostToken=newToken();const state=makeGame(histories.recentQuestionIds,histories.recentCategoryIds,histories.recentCategoryOffers,hostHistoryId);state.disabledCategoryIds=disabledCategoryIds;state.settings.answerStyle='choices';state.settings.unifiedChoices=true;state.settings.presentations=true;state.settings.showInstructions=true;state.settings.answerFormatConfigured=true;
       const {error}=await db().from('know_show_rooms').insert({code,host_token_hash:tokenHash(hostToken),snapshot:state});
       if(!error) return NextResponse.json({code,token:hostToken,view:makeView(state,{kind:'host'},0)}, {headers:noStore});
       if(error.code!=='23505')throw error;
