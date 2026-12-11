@@ -20162,6 +20162,17 @@
           }
         ]
       }
+    },
+    {
+      "id": "plan-once-upon-a-time",
+      "name": "Once Upon a Time",
+      "description": "Fairy tales, fables, folklore and their popular retellings.",
+      "type": "classic",
+      "questionsByLevel": {
+        "1": [],
+        "2": [],
+        "3": []
+      }
     }
   ]
 }

@@ -597,12 +597,12 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    const p=s.players.find(p=>p.id===action.playerId);assert(p,'Player not found.');p.score+=action.delta;log(s,`${p.name}'s score adjusted by ${action.delta}.`);break;
  }
  case 'buy-final-hint':{
-   const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='final-wager'&&!!s.final,'Final hint purchases are closed.');
-   assert(s.final.wagers[p.id]===undefined,'Purchase hints before locking your wager.');
+   const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='final-wager'&&!!s.final,'Final clue purchases are closed.');
+   assert(s.final.wagers[p.id]===undefined,'Purchase clues before locking your wager.');
    const bought=s.final.purchasedHints?.[p.id]??0;
-   // Final Word is a separate hint economy: regular-round hints never carry over.
-   assert(bought<(getFinalQuestion(s.final.id)?.puzzle?1:MAX_FINAL_HINTS),getFinalQuestion(s.final.id)?.puzzle?'You already purchased the contextual hint.':'You already purchased both Final Word hints.');
-   assert(p.score>=finalHintPrice(s),`You need at least ${finalHintPrice(s)} points to buy a hint.`);
+   // Final Word is a separate clue economy: regular-round clues never carry over.
+   assert(bought<(getFinalQuestion(s.final.id)?.puzzle?1:MAX_FINAL_HINTS),getFinalQuestion(s.final.id)?.puzzle?'You already purchased the contextual clue.':'You already purchased both Final Word clues.');
+   assert(p.score>=finalHintPrice(s),`You need at least ${finalHintPrice(s)} points to buy a clue.`);
    p.score-=finalHintPrice(s);(s.final.purchasedHints??={})[p.id]=bought+1;
    // Assistance is reserved until the question is revealed.
    break;
@@ -621,26 +621,26 @@ export function mutate(original:GameState,action:Action,actor:Actor,now=Date.now
    p.score-=FINAL_LETTER_PRICE;(f.purchasedLetters??={})[p.id]=[...prior,letter];if(s.phase==='final-question')(f.extraLetterUsed??={})[p.id]=true;break;
  }
  case 'set-final-hints':{
-   const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='final-wager'&&!!s.final,'Final hint purchases are closed.');
-   assert(s.final.wagers[p.id]===undefined,'Select hints before locking your wager.');
-   assert(!getFinalQuestion(s.final.id)?.puzzle,'Use the contextual hint purchase for this question.');
-   assert(Number.isInteger(action.count)&&action.count>=0&&action.count<=MAX_FINAL_HINTS,'Select zero, one or two hints.');
+   const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='final-wager'&&!!s.final,'Final clue purchases are closed.');
+   assert(s.final.wagers[p.id]===undefined,'Select clues before locking your wager.');
+   assert(!getFinalQuestion(s.final.id)?.puzzle,'Use the contextual clue purchase for this question.');
+   assert(Number.isInteger(action.count)&&action.count>=0&&action.count<=MAX_FINAL_HINTS,'Select zero, one or two clues.');
    const bought=s.final.purchasedHints?.[p.id]??0;
    const cost=(action.count-bought)*finalHintPrice(s);
-   assert(cost<=0||p.score>=cost,'Not enough points to purchase these hints.');
+   assert(cost<=0||p.score>=cost,'Not enough points to purchase these clues.');
    p.score-=cost;(s.final.purchasedHints??={})[p.id]=action.count;
    break;
  }
  case 'final-hint':{
-   const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='final-question'&&!!s.final,'Final Word hints are not available yet.');
+   const p=player(s,actor);assert(!s.pausedAt,'Game is paused.');assert(s.phase==='final-question'&&!!s.final,'Final Word clues are not available yet.');
    assert(!s.final.answers[p.id],'Your final answer is already locked.');
-   assert(now>=(s.final.startedAt??0),'Read the question before using another hint.');
+   assert(now>=(s.final.startedAt??0),'Read the question before using another clue.');
    assert(now<=(s.final.deadlineAt??0),'Final Word time has expired.');
-   assert(!getFinalQuestion(s.final.id)?.puzzle,'Contextual hints are purchased before wagering.');
+   assert(!getFinalQuestion(s.final.id)?.puzzle,'Contextual clues are purchased before wagering.');
    const shown=s.final.revealedHints?.[p.id]??0;
-   assert(shown<MAX_FINAL_HINTS,'Both hints are already revealed.');
+   assert(shown<MAX_FINAL_HINTS,'Both clues are already revealed.');
    const used=s.final.purchasedHintsUsed?.[p.id]??0;
-   assert(used<(s.final.purchasedHints?.[p.id]??0),'No purchased Final Word hints remaining.');
+   assert(used<(s.final.purchasedHints?.[p.id]??0),'No purchased Final Word clues remaining.');
    (s.final.purchasedHintsUsed??={})[p.id]=used+1;
    (s.final.revealedHints??={})[p.id]=shown+1;
    break;
